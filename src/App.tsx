@@ -5,9 +5,12 @@ import {
   Gem,
   LogIn,
   LogOut,
+  Maximize2,
+  Minimize2,
   PackageOpen,
   Settings,
   Shirt,
+  Smartphone,
   Swords,
   Trophy,
   User,
@@ -21,8 +24,17 @@ import {
   LeaderboardEntry,
   PlayerProfile,
   createStarterProfile,
-  getCatalogItem,
+  normalizeEquipped,
+  setDynamicCatalogItems,
 } from './shared/catalog';
+import {
+  DynamicShopConfig,
+  SiteContentConfig,
+  cloneDefaultSiteContent,
+  createDefaultShopConfig,
+  normalizeShopConfig,
+  normalizeSiteContent,
+} from './shared/siteConfig';
 import {
   BotDifficulty,
   MatchSimulation,
@@ -33,8 +45,13 @@ import {
 import {
   auth,
   fetchFirestoreLeaderboard,
+  getGoogleAdminIdToken,
   loadOrCreateFirestoreProfile,
+  loadShopConfigFromFirestore,
+  loadSiteContentFromFirestore,
   registerWithFirebasePassword,
+  saveShopConfigToFirestore,
+  saveSiteContentToFirestore,
   signInGuestWithFirebase,
   signInWithFacebook,
   signInWithFacebookAccessToken,
@@ -54,17 +71,28 @@ import { LockerView } from './components/LockerView';
 import { ShopCratesView } from './components/ShopCratesView';
 import { LeaderboardView } from './components/LeaderboardView';
 import { SettingsLayoutView } from './components/SettingsLayoutView';
+import { AdminPortalView } from './components/AdminPortalView';
 import { MatchArena, OnlineMatchResult } from './components/MatchArena';
-import { requestFullscreenLandscape } from './game/fullscreen';
+import {
+  exitFullscreenSafe,
+  isFullscreenActive,
+  requestFullscreenLandscape,
+} from './game/fullscreen';
 import { soundFx } from './game/soundFx';
 
 type ArenaTab = 'lobby' | 'locker' | 'shop' | 'leaderboard' | 'settings';
 
 const ARENA_TABS: readonly ArenaTab[] = ['lobby', 'locker', 'shop', 'leaderboard', 'settings'];
 
-function parseRouteState(hash: string, autostart: boolean): { surface: 'rules' | 'hub'; tab: ArenaTab } {
+function parseRouteState(
+  hash: string,
+  autostart: boolean
+): { surface: 'rules' | 'hub' | 'admin'; tab: ArenaTab } {
   if (autostart) return { surface: 'hub', tab: 'lobby' };
   const clean = hash.replace(/^#\/?/, '').toLowerCase();
+  if (clean === 'admin' || clean.startsWith('admin/')) {
+    return { surface: 'admin', tab: 'lobby' };
+  }
   if (clean === 'game' || clean.startsWith('game/')) {
     const maybeTab = clean.split('/')[1] as ArenaTab | undefined;
     const tab = maybeTab && ARENA_TABS.includes(maybeTab) ? maybeTab : 'lobby';
@@ -78,9 +106,60 @@ export function App() {
   const autostart = params.get('autostart') === '1';
 
   const initialRoute = parseRouteState(window.location.hash, autostart);
-  const [surface, setSurface] = useState<'rules' | 'hub'>(initialRoute.surface);
+  const [surface, setSurface] = useState<'rules' | 'hub' | 'admin'>(initialRoute.surface);
   const [arenaTab, setArenaTab] = useState<ArenaTab>(initialRoute.tab);
   const [lang, setLang] = useState<Lang>('bn');
+  const [siteContent, setSiteContent] = useState<SiteContentConfig>(() => cloneDefaultSiteContent());
+  const [shopConfig, setShopConfig] = useState<DynamicShopConfig>(() => createDefaultShopConfig());
+
+  useEffect(() => {
+    setDynamicCatalogItems(shopConfig.items);
+  }, [shopConfig.items]);
+
+  const loadDynamicConfigs = useCallback(async () => {
+    let loadedSite = false;
+    let loadedShop = false;
+    try {
+      const [siteRes, shopRes] = await Promise.all([
+        fetch('/api/site-content'),
+        fetch('/api/shop/catalog'),
+      ]);
+      if (siteRes.ok && (siteRes.headers.get('content-type') || '').includes('application/json')) {
+        const data = (await siteRes.json()) as { siteContent?: unknown };
+        if (data.siteContent) {
+          setSiteContent(normalizeSiteContent(data.siteContent));
+          loadedSite = true;
+        }
+      }
+      if (shopRes.ok && (shopRes.headers.get('content-type') || '').includes('application/json')) {
+        const data = (await shopRes.json()) as { shopConfig?: unknown };
+        if (data.shopConfig) {
+          const normShop = normalizeShopConfig(data.shopConfig);
+          setShopConfig(normShop);
+          setDynamicCatalogItems(normShop.items);
+          loadedShop = true;
+        }
+      }
+    } catch {
+      // Static host fallback below
+    }
+
+    if (!loadedSite) {
+      const fsSite = await loadSiteContentFromFirestore();
+      if (fsSite) setSiteContent(fsSite);
+    }
+    if (!loadedShop) {
+      const fsShop = await loadShopConfigFromFirestore();
+      if (fsShop) {
+        setShopConfig(fsShop);
+        setDynamicCatalogItems(fsShop.items);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadDynamicConfigs();
+  }, [loadDynamicConfigs]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -109,10 +188,36 @@ export function App() {
   const navigateToWebsite = useCallback(() => {
     setActiveMatch(null);
     setSurface('rules');
-    if (window.location.hash.startsWith('#/game')) {
+    if (isFullscreenActive()) {
+      void exitFullscreenSafe();
+    }
+    if (window.location.hash.startsWith('#/game') || window.location.hash.startsWith('#/admin')) {
       window.location.hash = '#/';
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(() => isFullscreenActive());
+  const [portraitHintDismissed, setPortraitHintDismissed] = useState(false);
+
+  useEffect(() => {
+    const syncFs = () => setIsFullscreen(isFullscreenActive());
+    document.addEventListener('fullscreenchange', syncFs);
+    document.addEventListener('webkitfullscreenchange', syncFs);
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFs);
+      document.removeEventListener('webkitfullscreenchange', syncFs);
+    };
+  }, []);
+
+  const toggleGameFullscreen = useCallback(async () => {
+    if (isFullscreenActive()) {
+      await exitFullscreenSafe();
+      setIsFullscreen(false);
+    } else {
+      await requestFullscreenLandscape(document.documentElement);
+      setIsFullscreen(isFullscreenActive());
+    }
   }, []);
 
   const [profile, setProfile] = useState<PlayerProfile>(() =>
@@ -460,6 +565,27 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [surface]);
 
+  // Refresh latest player wallet & stats from server when entering Game Hub
+  useEffect(() => {
+    if (surface !== 'hub' || !serverTokenRef.current) return;
+    let cancelled = false;
+    void fetch('/api/me', {
+      headers: { Authorization: `Bearer ${serverTokenRef.current}` },
+    })
+      .then((res) => (res.ok ? (res.json() as Promise<{ profile?: PlayerProfile }>) : null))
+      .then((data) => {
+        if (!cancelled && data?.profile) {
+          setProfile(data.profile);
+        }
+      })
+      .catch(() => {
+        // Non-fatal
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [surface]);
+
   // Re-sync identity over live WS when profile changes
   useEffect(() => {
     const ws = wsRef.current;
@@ -698,33 +824,35 @@ export function App() {
 
   // Profile / Locker / Shop / Settings mutations
   const handleUpdateEquipped = async (equipped: EquippedLoadout, displayName?: string) => {
+    const cleanEquipped = normalizeEquipped(equipped);
     const nextName = displayName ?? profile.displayName;
     try {
       const { token } = await ensureServerAccount();
       const res = await fetch('/api/profile', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ equipped, displayName: nextName }),
+        body: JSON.stringify({ equipped: cleanEquipped, displayName: nextName }),
       });
       if (res.ok) {
         const data = (await res.json()) as { profile: PlayerProfile };
-        setProfile(data.profile);
+        const syncedProfile = { ...data.profile, equipped: normalizeEquipped(data.profile.equipped) };
+        setProfile(syncedProfile);
         if (authMode === 'firebase') {
-          await updateFirestoreProfile(data.profile.playerId, {
-            equipped: data.profile.equipped,
-            displayName: data.profile.displayName,
+          await updateFirestoreProfile(syncedProfile.playerId, {
+            equipped: syncedProfile.equipped,
+            displayName: syncedProfile.displayName,
           });
-          await syncFirestoreLeaderboard(data.profile);
+          await syncFirestoreLeaderboard(syncedProfile);
         }
         return;
       }
     } catch {
       // Static host fallback below
     }
-    const updated = { ...profile, equipped, displayName: nextName };
+    const updated = { ...profile, equipped: cleanEquipped, displayName: nextName };
     setProfile(updated);
     if (authMode === 'firebase') {
-      await updateFirestoreProfile(updated.playerId, { equipped, displayName: nextName });
+      await updateFirestoreProfile(updated.playerId, { equipped: cleanEquipped, displayName: nextName });
       await syncFirestoreLeaderboard(updated);
     }
   };
@@ -745,6 +873,48 @@ export function App() {
         gems: data.profile.gems,
         ownedItems: data.profile.ownedItems,
         equipped: data.profile.equipped,
+      });
+    }
+  };
+
+  const handleBuyMoneyOffer = async (
+    kind: 'gem_pack' | 'limited_item',
+    offerId: string,
+    equip = true
+  ) => {
+    const { token } = await ensureServerAccount();
+    const res = await fetch('/api/shop/purchase-money', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ kind, offerId, equip }),
+    });
+    const data = (await res.json()) as { profile?: PlayerProfile; error?: string };
+    if (!res.ok || !data.profile) throw new Error(data.error || 'Order failed.');
+    setProfile(data.profile);
+    if (authMode === 'firebase') {
+      await updateFirestoreProfile(data.profile.playerId, {
+        coins: data.profile.coins,
+        gems: data.profile.gems,
+        ownedItems: data.profile.ownedItems,
+        equipped: data.profile.equipped,
+      });
+    }
+  };
+
+  const handleExchangeCoins = async (packId: string) => {
+    const { token } = await ensureServerAccount();
+    const res = await fetch('/api/shop/exchange-coins', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ packId }),
+    });
+    const data = (await res.json()) as { profile?: PlayerProfile; error?: string };
+    if (!res.ok || !data.profile) throw new Error(data.error || 'Exchange failed.');
+    setProfile(data.profile);
+    if (authMode === 'firebase') {
+      await updateFirestoreProfile(data.profile.playerId, {
+        coins: data.profile.coins,
+        gems: data.profile.gems,
       });
     }
   };
@@ -899,46 +1069,91 @@ export function App() {
             navigateToGame(arenaTab);
           }}
         />
+      ) : surface === 'admin' ? (
+        <div key="surface-admin" className="page-transition-enter">
+          <AdminPortalView
+            siteContent={siteContent}
+            shopConfig={shopConfig}
+            onSiteContentUpdated={(next) => {
+              setSiteContent(next);
+              void saveSiteContentToFirestore(next);
+            }}
+            onShopConfigUpdated={(next) => {
+              setShopConfig(next);
+              setDynamicCatalogItems(next.items);
+              void saveShopConfigToFirestore(next);
+            }}
+            onBackToWebsite={navigateToWebsite}
+            onOpenGame={() => navigateToGame('lobby')}
+            onAdminGoogleSignIn={getGoogleAdminIdToken}
+          />
+        </div>
       ) : surface === 'rules' ? (
         <div key="surface-website" className="page-transition-enter">
           <CourtRulesView
             lang={lang}
+            siteContent={siteContent}
             onChangeLang={(next) => setLang(next)}
             playerName={isSignedIn ? profile.displayName : undefined}
-            onOpenArena={(tab) => navigateToGame(tab ?? 'lobby')}
+            onOpenArena={(tab) => {
+              void requestFullscreenLandscape(document.documentElement);
+              navigateToGame(tab ?? 'lobby');
+            }}
           />
         </div>
       ) : (
-        <div key="surface-game-hub" className="page-transition-enter min-h-screen bg-[#071122] text-white flex flex-col">
-          {/* Production Game Hub Top Bar */}
-          <header className="sticky top-0 z-30 bg-[#091529]/95 border-b border-slate-800 backdrop-blur-sm">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
+        <div
+          key="surface-game-hub"
+          className="page-transition-enter h-dvh w-screen overflow-hidden bg-[#050b16] text-white flex flex-col relative select-none"
+        >
+          {/* PUBG-style Floodlit Stadium & Tactical Ambient Backdrop */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(16,185,129,0.12),transparent_58%),radial-gradient(ellipse_at_15%_85%,rgba(245,158,11,0.09),transparent_50%),radial-gradient(ellipse_at_85%_85%,rgba(56,189,248,0.08),transparent_50%)]" />
+            <div
+              className="absolute inset-0 opacity-[0.07]"
+              style={{
+                backgroundImage:
+                  'linear-gradient(to right, rgba(148,163,184,0.35) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.35) 1px, transparent 1px)',
+                backgroundSize: '44px 44px',
+              }}
+            />
+          </div>
+
+          {/* PUBG-style Tactical Top Navigation Bar */}
+          <header className="relative z-30 shrink-0 h-14 bg-[#071020]/95 border-b border-white/10 backdrop-blur-md">
+            <div className="max-w-[1600px] mx-auto px-3 sm:px-5 h-full flex items-center justify-between gap-2 sm:gap-4">
+              {/* Left: Exit to Club Website + Brand Tag */}
+              <div className="flex items-center gap-2.5 shrink-0">
                 <a
                   href="#/"
                   onClick={(e) => {
                     e.preventDefault();
                     navigateToWebsite();
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-white/10 text-[11px] font-bold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>{lang === 'bn' ? 'মাঠের ওয়েবসাইট' : 'Club Website'}</span>
+                  <ArrowLeft className="w-3.5 h-3.5 text-emerald-400" />
+                  <span className="hidden sm:inline">
+                    {lang === 'bn' ? 'মাঠের ওয়েবসাইট' : 'Club Website'}
+                  </span>
                 </a>
-                <span className="font-display font-extrabold text-base sm:text-lg tracking-tight text-white hidden sm:inline">
-                  {lang === 'bn' ? 'PlayBadminton গেম' : 'PlayBadminton'}
-                </span>
+                <div className="hidden md:flex items-center gap-2 pl-2 border-l border-white/10">
+                  <span className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.9)]" />
+                  <span className="font-display font-extrabold text-sm tracking-[0.14em] uppercase text-white">
+                    PLAY<span className="text-amber-400">BADMINTON</span>
+                  </span>
+                </div>
               </div>
 
-              {/* Primary Sub-Navigation */}
-              <nav className="flex items-center gap-1 sm:gap-2 overflow-x-auto">
+              {/* Center: Tactical Uppercase Mode Tabs */}
+              <nav className="flex items-center gap-1 sm:gap-1.5 h-full overflow-x-auto no-scrollbar">
                 {(
                   [
-                    { id: 'lobby', icon: Swords, bn: 'লবি', en: 'Lobby' },
-                    { id: 'locker', icon: Shirt, bn: 'লকার', en: 'Locker' },
-                    { id: 'shop', icon: PackageOpen, bn: 'শপ ও ক্রেট', en: 'Shop & Crates' },
-                    { id: 'leaderboard', icon: Trophy, bn: 'লিডারবোর্ড', en: 'Leaderboard' },
-                    { id: 'settings', icon: Settings, bn: 'সেটিংস', en: 'Settings' },
+                    { id: 'lobby', icon: Swords, bn: 'লবি', en: 'PLAY' },
+                    { id: 'locker', icon: Shirt, bn: 'লকার', en: 'LOADOUT' },
+                    { id: 'shop', icon: PackageOpen, bn: 'শপ ও ক্রেট', en: 'SHOP & CRATES' },
+                    { id: 'leaderboard', icon: Trophy, bn: 'লিডারবোর্ড', en: 'RANKINGS' },
+                    { id: 'settings', icon: Settings, bn: 'সেটিংস', en: 'SETTINGS' },
                   ] as const
                 ).map((item) => {
                   const Icon = item.icon;
@@ -949,29 +1164,45 @@ export function App() {
                       type="button"
                       data-testid={`nav-${item.id}`}
                       onClick={() => navigateToGame(item.id)}
-                      className={`px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
+                      className={`relative h-full px-3 sm:px-4 text-xs font-black uppercase tracking-[0.1em] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-all ${
                         active
-                          ? 'bg-emerald-500 text-slate-950'
-                          : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                          ? 'bg-gradient-to-t from-amber-400/20 via-amber-400/5 to-transparent text-amber-300 border-b-2 border-amber-400'
+                          : 'text-slate-300 hover:text-white hover:bg-white/[0.04] border-b-2 border-transparent'
                       }`}
                     >
-                      <Icon className="w-3.5 h-3.5" />
+                      <Icon className={`w-3.5 h-3.5 ${active ? 'text-amber-300' : 'text-slate-400'}`} />
                       <span>{item[lang]}</span>
                     </button>
                   );
                 })}
               </nav>
 
-              {/* Wallet & Account Controls */}
-              <div className="flex items-center gap-3 shrink-0">
-                <div className="hidden md:flex items-center gap-3 text-xs font-mono-num font-bold bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl">
+              {/* Right: Wallet + Fullscreen Toggle + Player Account */}
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="hidden lg:flex items-center gap-3 text-xs font-mono-num font-bold bg-[#0c162b] border border-white/10 px-3 py-1.5 rounded-lg">
                   <span className="inline-flex items-center gap-1 text-amber-300">
                     <Coins className="w-3.5 h-3.5" /> {profile.coins}
                   </span>
+                  <span className="w-px h-3.5 bg-white/10" />
                   <span className="inline-flex items-center gap-1 text-sky-300">
                     <Gem className="w-3.5 h-3.5" /> {profile.gems}
                   </span>
                 </div>
+
+                <button
+                  type="button"
+                  data-testid="fullscreen-toggle-btn"
+                  onClick={() => void toggleGameFullscreen()}
+                  title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Landscape'}
+                  aria-label={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Landscape'}
+                  className="p-2 rounded-lg bg-[#0c162b] hover:bg-slate-800 border border-white/10 text-slate-200 hover:text-amber-300 cursor-pointer transition-colors"
+                >
+                  {isFullscreen ? (
+                    <Minimize2 className="w-3.5 h-3.5" />
+                  ) : (
+                    <Maximize2 className="w-3.5 h-3.5" />
+                  )}
+                </button>
 
                 {isSignedIn ? (
                   <div className="flex items-center gap-1.5">
@@ -979,16 +1210,16 @@ export function App() {
                       type="button"
                       data-testid="account-btn"
                       onClick={() => setAuthModalOpen(true)}
-                      className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-lg bg-[#0c162b] hover:bg-slate-800 border border-emerald-400/25 text-xs font-bold text-emerald-300 inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <User className="w-3.5 h-3.5" />
-                      <span className="max-w-[90px] truncate">{profile.displayName}</span>
+                      <span className="max-w-[84px] truncate">{profile.displayName}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleSignOut()}
                       aria-label="Sign out"
-                      className="p-2 rounded-xl bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white cursor-pointer"
+                      className="p-2 rounded-lg bg-[#0c162b] hover:bg-rose-600/80 border border-white/10 text-slate-300 hover:text-white cursor-pointer"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                     </button>
@@ -998,18 +1229,18 @@ export function App() {
                     type="button"
                     data-testid="login-open-btn"
                     onClick={() => setAuthModalOpen(true)}
-                    className="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-950 text-xs font-black uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-[0_0_16px_rgba(245,158,11,0.3)]"
                   >
                     <LogIn className="w-3.5 h-3.5" />
-                    <span>{lang === 'bn' ? 'অ্যাকাউন্ট লগইন' : 'Sign In'}</span>
+                    <span>{lang === 'bn' ? 'লগইন' : 'Sign In'}</span>
                   </button>
                 )}
               </div>
             </div>
           </header>
 
-          {/* Active Hub Panel */}
-          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+          {/* Fullscreen Landscape Tactical Workspace */}
+          <main className="relative z-10 flex-1 min-h-0 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-2.5 sm:py-3 overflow-hidden">
             {arenaTab === 'lobby' ? (
               <LobbyView
                 lang={lang}
@@ -1061,7 +1292,10 @@ export function App() {
               <ShopCratesView
                 lang={lang}
                 profile={profile}
+                shopConfig={shopConfig}
                 onBuyItem={handleBuyItem}
+                onBuyMoneyOffer={handleBuyMoneyOffer}
+                onExchangeCoins={handleExchangeCoins}
                 onOpenCrate={handleOpenCrate}
                 onEquipItem={handleEquipItem}
               />
@@ -1083,6 +1317,37 @@ export function App() {
               />
             )}
           </main>
+
+          {/* Non-blocking Portrait Landscape Hint for Narrow Mobile Portrait */}
+          {!portraitHintDismissed && (
+            <div className="sm:hidden portrait:flex hidden items-center justify-between gap-2 px-3 py-2 bg-amber-500/15 border-t border-amber-400/30 text-[11px] text-amber-200 shrink-0 z-20">
+              <div className="flex items-center gap-2 min-w-0">
+                <Smartphone className="w-4 h-4 shrink-0 rotate-90 text-amber-300" />
+                <span className="truncate">
+                  {lang === 'bn'
+                    ? 'সেরা অভিজ্ঞতার জন্য ফোনটি ল্যান্ডস্কেপ মোডে ঘোরান'
+                    : 'Rotate phone or tap Fullscreen for landscape'}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => void toggleGameFullscreen()}
+                  className="px-2 py-1 rounded bg-amber-400 text-slate-950 font-black uppercase text-[10px] cursor-pointer"
+                >
+                  {lang === 'bn' ? 'ফুলস্ক্রিন' : 'Full'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPortraitHintDismissed(true)}
+                  className="px-1.5 py-1 text-slate-300 hover:text-white cursor-pointer"
+                  aria-label="Dismiss"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

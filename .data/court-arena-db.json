@@ -1,0 +1,3504 @@
+{
+  "users": {
+    "gst_f1e037bdc1d7b20b": {
+      "username": "gst_f1e037bdc1d7b20b",
+      "passwordSalt": "",
+      "passwordHash": "",
+      "profile": {
+        "playerId": "gst_f1e037bdc1d7b20b",
+        "displayName": "Guest Player",
+        "authProvider": "guest",
+        "coins": 5380,
+        "gems": 30,
+        "rating": 1000,
+        "wins": 0,
+        "losses": 1,
+        "matchesPlayed": 1,
+        "smashes": 32,
+        "winStreak": 0,
+        "bestStreak": 0,
+        "xp": 35,
+        "level": 1,
+        "equipped": {
+          "archetypeId": "arch_rafi",
+          "skinTone": "#e8b490",
+          "hairColor": "#111827",
+          "eyeColor": "#1f2937",
+          "hairStyle": "spiky",
+          "facialHair": "none",
+          "bodyBuild": "athletic",
+          "sleeveStyle": "wrist_tape",
+          "jerseyId": "jersey_emerald",
+          "headgearId": "head_none",
+          "racketId": "racket_club",
+          "shoesId": "shoes_court",
+          "trailId": "trail_classic"
+        },
+        "ownedItems": [
+          "arch_rafi",
+          "jersey_emerald",
+          "head_none",
+          "racket_club",
+          "shoes_court",
+          "trail_classic"
+        ],
+        "settings": {
+          "masterVolume": 0.75,
+          "sfxEnabled": true,
+          "ambienceEnabled": true,
+          "particles": "high",
+          "screenShake": true,
+          "showPerf": false,
+          "language": "bn"
+        },
+        "buttonLayout": {
+          "preset": "split",
+          "scale": 1,
+          "opacity": 0.88,
+          "leftHanded": false,
+          "touchOffsets": {
+            "joystick": {
+              "x": 14,
+              "y": 71
+            },
+            "dash": {
+              "x": 64,
+              "y": 78
+            },
+            "hit_drive": {
+              "x": 76,
+              "y": 81
+            },
+            "hit_drop": {
+              "x": 79,
+              "y": 58
+            },
+            "hit_clear": {
+              "x": 91,
+              "y": 54
+            },
+            "hit_smash": {
+              "x": 89,
+              "y": 77
+            }
+          },
+          "keyBindings": {
+            "left": "KeyA",
+            "right": "KeyD",
+            "jump": "KeyW",
+            "dash": "ShiftLeft",
+            "hit_clear": "KeyJ",
+            "hit_drop": "KeyK",
+            "hit_drive": "KeyL",
+            "hit_smash": "Space"
+          }
+        },
+        "updatedAt": "2026-12-17T10:41:00.663Z"
+      }
+    },
+    "gst_2e12c78ed99a4100": {
+      "username": "gst_2e12c78ed99a4100",
+      "passwordSalt": "",
+      "passwordHash": "",
+      "profile": {
+        "playerId": "gst_2e12c78ed99a4100",
+        "displayName": "Guest Player",
+        "authProvider": "guest",
+        "coins": 350,
+        "gems": 30,
+        "rating": 1000,
+        "wins": 0,
+        "losses": 0,
+        "matchesPlayed": 0,
+        "smashes": 0,
+        "winStreak": 0,
+        "bestStreak": 0,
+        "xp": 0,
+        "level": 1,
+        "equipped": {
+          "archetypeId": "arch_rafi",
+          "skinTone": "#e8b490",
+          "hairColor": "#111827",
+          "eyeColor": "#1f2937",
+          "hairStyle": "ponytail",
+          "facialHair": "beard",
+          "bodyBuild": "broad",
+          "sleeveStyle": "arm_sleeve",
+          "jerseyId": "jersey_emerald",
+          "headgearId": "head_none",
+          "racketId": "racket_club",
+          "shoesId": "shoes_court",
+          "trailId": "trail_classic"
+        },
+        "ownedItems": [
+          "arch_rafi",
+          "jersey_emerald",
+          "head_none",
+          "racket_club",
+          "shoes_court",
+          "trail_classic"
+        ],
+        "settings": {
+          "masterVolume": 0.75,
+          "sfxEnabled": true,
+          "ambienceEnabled": true,
+          "particles": "high",
+          "screenShake": true,
+          "showPerf": false,
+          "language": "bn"
+        },
+        "buttonLayout": {
+          "preset": "split",
+          "scale": 1,
+          "opacity": 0.88,
+          "leftHanded": false,
+          "touchOffsets": {
+            "joystick": {
+              "x": 14,
+              "y": 71
+            },
+            "dash": {
+              "x": 64,
+              "y": 78
+            },
+            "hit_drive": {
+              "x": 76,
+              "y": 81
+            },
+            "hit_drop": {
+              "x": 79,
+              "y": 58
+            },
+            "hit_clear": {
+              "x": 91,
+              "y": 54
+            },
+            "hit_smash": {
+              "x": 89,
+              "y": 77
+            }
+          },
+          "keyBindings": {
+            "left": "KeyA",
+            "right": "KeyD",
+            "jump": "KeyW",
+            "dash": "ShiftLeft",
+            "hit_clear": "KeyJ",
+            "hit_drop": "KeyK",
+            "hit_drive": "KeyL",
+            "hit_smash": "Space"
+          }
+        },
+        "updatedAt": "2026-12-17T10:33:34.237Z"
+      }
+    },
+    "gst_8d8264a3b177682a": {
+      "username": "gst_8d8264a3b177682a",
+      "passwordSalt": "",
+      "passwordHash": "",
+      "profile": {
+        "playerId": "gst_8d8264a3b177682a",
+        "displayName": "Guest Player",
+        "authProvider": "guest",
+        "coins": 350,
+        "gems": 30,
+        "rating": 1000,
+        "wins": 0,
+        "losses": 0,
+        "matchesPlayed": 0,
+        "smashes": 0,
+        "winStreak": 0,
+        "bestStreak": 0,
+        "xp": 0,
+        "level": 1,
+        "equipped": {
+          "archetypeId": "arch_rafi",
+          "skinTone": "#e8b490",
+          "hairColor": "#111827",
+          "eyeColor": "#1f2937",
+          "hairStyle": "ponytail",
+          "facialHair": "beard",
+          "bodyBuild": "broad",
+          "sleeveStyle": "arm_sleeve",
+          "jerseyId": "jersey_emerald",
+          "headgearId": "head_none",
+          "racketId": "racket_club",
+          "shoesId": "shoes_court",
+          "trailId": "trail_classic"
+        },
+        "ownedItems": [
+          "arch_rafi",
+          "jersey_emerald",
+          "head_none",
+          "racket_club",
+          "shoes_court",
+          "trail_classic"
+        ],
+        "settings": {
+          "masterVolume": 0.75,
+          "sfxEnabled": true,
+          "ambienceEnabled": true,
+          "particles": "high",
+          "screenShake": true,
+          "showPerf": false,
+          "language": "bn"
+        },
+        "buttonLayout": {
+          "preset": "split",
+          "scale": 1,
+          "opacity": 0.88,
+          "leftHanded": false,
+          "touchOffsets": {
+            "joystick": {
+              "x": 14,
+              "y": 71
+            },
+            "dash": {
+              "x": 64,
+              "y": 78
+            },
+            "hit_drive": {
+              "x": 76,
+              "y": 81
+            },
+            "hit_drop": {
+              "x": 79,
+              "y": 58
+            },
+            "hit_clear": {
+              "x": 91,
+              "y": 54
+            },
+            "hit_smash": {
+              "x": 89,
+              "y": 77
+            }
+          },
+          "keyBindings": {
+            "left": "KeyA",
+            "right": "KeyD",
+            "jump": "KeyW",
+            "dash": "ShiftLeft",
+            "hit_clear": "KeyJ",
+            "hit_drop": "KeyK",
+            "hit_drive": "KeyL",
+            "hit_smash": "Space"
+          }
+        },
+        "updatedAt": "2026-12-17T10:34:27.486Z"
+      }
+    },
+    "gst_13f431aa4626d987": {
+      "username": "gst_13f431aa4626d987",
+      "passwordSalt": "",
+      "passwordHash": "",
+      "profile": {
+        "playerId": "gst_13f431aa4626d987",
+        "displayName": "Guest Player",
+        "authProvider": "guest",
+        "coins": 350,
+        "gems": 165,
+        "rating": 1000,
+        "wins": 0,
+        "losses": 0,
+        "matchesPlayed": 0,
+        "smashes": 0,
+        "winStreak": 0,
+        "bestStreak": 0,
+        "xp": 0,
+        "level": 1,
+        "equipped": {
+          "archetypeId": "arch_rafi",
+          "skinTone": "#e8b490",
+          "hairColor": "#111827",
+          "eyeColor": "#1f2937",
+          "hairStyle": "spiky",
+          "facialHair": "none",
+          "bodyBuild": "athletic",
+          "sleeveStyle": "wrist_tape",
+          "jerseyId": "jersey_emerald",
+          "headgearId": "head_none",
+          "racketId": "racket_club",
+          "shoesId": "shoes_court",
+          "trailId": "trail_classic"
+        },
+        "ownedItems": [
+          "arch_rafi",
+          "jersey_emerald",
+          "head_none",
+          "racket_club",
+          "shoes_court",
+          "trail_classic"
+        ],
+        "settings": {
+          "masterVolume": 0.75,
+          "sfxEnabled": true,
+          "ambienceEnabled": true,
+          "particles": "high",
+          "screenShake": true,
+          "showPerf": false,
+          "language": "bn"
+        },
+        "buttonLayout": {
+          "preset": "split",
+          "scale": 1,
+          "opacity": 0.88,
+          "leftHanded": false,
+          "touchOffsets": {
+            "joystick": {
+              "x": 14,
+              "y": 71
+            },
+            "dash": {
+              "x": 64,
+              "y": 78
+            },
+            "hit_drive": {
+              "x": 76,
+              "y": 81
+            },
+            "hit_drop": {
+              "x": 79,
+              "y": 58
+            },
+            "hit_clear": {
+              "x": 91,
+              "y": 54
+            },
+            "hit_smash": {
+              "x": 89,
+              "y": 77
+            }
+          },
+          "keyBindings": {
+            "left": "KeyA",
+            "right": "KeyD",
+            "jump": "KeyW",
+            "dash": "ShiftLeft",
+            "hit_clear": "KeyJ",
+            "hit_drop": "KeyK",
+            "hit_drive": "KeyL",
+            "hit_smash": "Space"
+          }
+        },
+        "updatedAt": "2026-12-17T10:37:12.805Z"
+      }
+    }
+  },
+  "usernameIndex": {},
+  "leaderboard": {
+    "gst_f1e037bdc1d7b20b": {
+      "playerId": "gst_f1e037bdc1d7b20b",
+      "displayName": "Guest Player",
+      "rating": 1000,
+      "wins": 0,
+      "losses": 1,
+      "matchesPlayed": 1,
+      "smashes": 32,
+      "bestStreak": 0,
+      "level": 1,
+      "tier": "bronze",
+      "equipped": {
+        "archetypeId": "arch_rafi",
+        "skinTone": "#e8b490",
+        "hairColor": "#111827",
+        "eyeColor": "#1f2937",
+        "hairStyle": "spiky",
+        "facialHair": "none",
+        "bodyBuild": "athletic",
+        "sleeveStyle": "wrist_tape",
+        "jerseyId": "jersey_emerald",
+        "headgearId": "head_none",
+        "racketId": "racket_club",
+        "shoesId": "shoes_court",
+        "trailId": "trail_classic"
+      },
+      "updatedAt": "2026-12-17T10:41:00.663Z"
+    },
+    "gst_2e12c78ed99a4100": {
+      "playerId": "gst_2e12c78ed99a4100",
+      "displayName": "Guest Player",
+      "rating": 1000,
+      "wins": 0,
+      "losses": 0,
+      "matchesPlayed": 0,
+      "smashes": 0,
+      "bestStreak": 0,
+      "level": 1,
+      "tier": "bronze",
+      "equipped": {
+        "archetypeId": "arch_rafi",
+        "skinTone": "#e8b490",
+        "hairColor": "#111827",
+        "eyeColor": "#1f2937",
+        "hairStyle": "ponytail",
+        "facialHair": "beard",
+        "bodyBuild": "broad",
+        "sleeveStyle": "arm_sleeve",
+        "jerseyId": "jersey_emerald",
+        "headgearId": "head_none",
+        "racketId": "racket_club",
+        "shoesId": "shoes_court",
+        "trailId": "trail_classic"
+      },
+      "updatedAt": "2026-12-17T10:33:34.237Z"
+    },
+    "gst_8d8264a3b177682a": {
+      "playerId": "gst_8d8264a3b177682a",
+      "displayName": "Guest Player",
+      "rating": 1000,
+      "wins": 0,
+      "losses": 0,
+      "matchesPlayed": 0,
+      "smashes": 0,
+      "bestStreak": 0,
+      "level": 1,
+      "tier": "bronze",
+      "equipped": {
+        "archetypeId": "arch_rafi",
+        "skinTone": "#e8b490",
+        "hairColor": "#111827",
+        "eyeColor": "#1f2937",
+        "hairStyle": "ponytail",
+        "facialHair": "beard",
+        "bodyBuild": "broad",
+        "sleeveStyle": "arm_sleeve",
+        "jerseyId": "jersey_emerald",
+        "headgearId": "head_none",
+        "racketId": "racket_club",
+        "shoesId": "shoes_court",
+        "trailId": "trail_classic"
+      },
+      "updatedAt": "2026-12-17T10:34:27.486Z"
+    },
+    "gst_13f431aa4626d987": {
+      "playerId": "gst_13f431aa4626d987",
+      "displayName": "Guest Player",
+      "rating": 1000,
+      "wins": 0,
+      "losses": 0,
+      "matchesPlayed": 0,
+      "smashes": 0,
+      "bestStreak": 0,
+      "level": 1,
+      "tier": "bronze",
+      "equipped": {
+        "archetypeId": "arch_rafi",
+        "skinTone": "#e8b490",
+        "hairColor": "#111827",
+        "eyeColor": "#1f2937",
+        "hairStyle": "spiky",
+        "facialHair": "none",
+        "bodyBuild": "athletic",
+        "sleeveStyle": "wrist_tape",
+        "jerseyId": "jersey_emerald",
+        "headgearId": "head_none",
+        "racketId": "racket_club",
+        "shoesId": "shoes_court",
+        "trailId": "trail_classic"
+      },
+      "updatedAt": "2026-12-17T10:37:12.805Z"
+    }
+  },
+  "siteContent": {
+    "images": {
+      "brandLogo": "",
+      "heroFloodlight": "",
+      "equipmentShowcase": "",
+      "doublesRally": "",
+      "courtSurface": ""
+    },
+    "sections": [
+      {
+        "id": "hero",
+        "enabled": true,
+        "label": {
+          "bn": "হিরো ও প্রধান ব্যানার",
+          "en": "Hero & Floodlight Banner"
+        }
+      },
+      {
+        "id": "walkthrough",
+        "enabled": true,
+        "label": {
+          "bn": "মাঠের ৪টি স্তম্ভ (স্ক্রলিটেলিং)",
+          "en": "4 Club Pillars Walkthrough"
+        }
+      },
+      {
+        "id": "rules",
+        "enabled": true,
+        "label": {
+          "bn": "১৪টি অফিশিয়াল নিয়মাবলী",
+          "en": "Official Court Rules"
+        }
+      },
+      {
+        "id": "checklist",
+        "enabled": true,
+        "label": {
+          "bn": "প্রি-ম্যাচ চেকলিস্ট ও লাইন-কল",
+          "en": "Checklist & Line-Call Protocol"
+        }
+      },
+      {
+        "id": "faq",
+        "enabled": true,
+        "label": {
+          "bn": "সচরাচর জিজ্ঞাসিত প্রশ্ন (FAQ)",
+          "en": "Frequently Asked Questions"
+        }
+      },
+      {
+        "id": "companion",
+        "enabled": true,
+        "label": {
+          "bn": "PlayBadminton গেম পোর্টাল ব্যানার",
+          "en": "Game App Portal Section"
+        }
+      },
+      {
+        "id": "footer",
+        "enabled": true,
+        "label": {
+          "bn": "ফুটার ও কমিটি তথ্য",
+          "en": "Footer & Committee"
+        }
+      }
+    ],
+    "copy": {
+      "bn": {
+        "brand": "ব্যাডমিন্টন খেলার মাঠ",
+        "navStory": "মাঠ পরিচিতি",
+        "navRules": "নিয়মাবলী",
+        "navToolkit": "চেকলিস্ট",
+        "navFaq": "প্রশ্নোত্তর",
+        "navGameApp": "গেম অ্যাপ",
+        "gameCta": "PlayBadminton অ্যাপ",
+        "eyebrow": "অফিশিয়াল মাঠ ওয়েবসাইট · Loser's Squad Badminton Court",
+        "title": "ব্যাডমিন্টন খেলার মাঠের নিয়মাবলী",
+        "tagline": "সবাই মিলে নিয়ম মানি, সুন্দর পরিবেশে খেলা খেলি। সন্ধ্যা ৬:০০ থেকে রাত ১১:৩০ পর্যন্ত ফ্লাডলাইট স্লটে শৃঙ্খল ও প্রাণবন্ত খেলা নিশ্চিত করতে ১৪টি অফিশিয়াল বিধিমালা জানুন।",
+        "primaryCta": "১৪টি নিয়ম দেখুন",
+        "checklistCta": "প্রস্তুতি চেকলিস্ট",
+        "staticScheduleNote": "ফ্লাডলাইট স্লট: সন্ধ্যা ৬:০০ – রাত ১১:৩০ · রাত ১০:০০ এর পর ১৬ বছরের কম নিষেধ",
+        "heroCaptionTitle": "অ্যাক্রিলিক নাইট কোর্ট · সন্ধ্যা ৬:০০ – ১১:৩০",
+        "heroCaptionSub": "নিজস্ব শাটলকক ও নন-মার্কিং জুতা বাধ্যতামূলক",
+        "kpi1Label": "রক্ষণাবেক্ষণ ফি",
+        "kpi1Val": "৳৫০০",
+        "kpi1Note": "এককালীন নির্মাণ ও আলোর খরচ",
+        "kpi2Label": "ম্যাচ ফরম্যাট",
+        "kpi2Val": "১৫ পয়েন্ট",
+        "kpi2Note": "নির্ধারিত সময়ের মধ্যে শেষ",
+        "kpi3Label": "রাতের বয়সসীমা",
+        "kpi3Val": "১০:০০ PM",
+        "kpi3Note": "১৬ বছরের কম খেলোয়াড় নিষেধ",
+        "kpi4Label": "ধূমপান ও মাদক",
+        "kpi4Val": "< ২৫ বছর",
+        "kpi4Note": "মাঠের সীমানায় সম্পূর্ণ নিষিদ্ধ",
+        "storyKicker": "কোর্টের ৪টি মূল স্তম্ভ · স্ক্রল করে পড়ুন",
+        "storyTitle": "মাঠে নামার আগে শৃঙ্খলা ও সৌহার্দ্যের পূর্ণ রূপরেখা",
+        "scrubQuote": "একটি সুন্দর ব্যাডমিন্টন কোর্ট টিকে থাকে খেলোয়াড়দের পারস্পরিক সম্মান, পরিচ্ছন্নতা এবং সময়ানুবর্তিতার ওপর।",
+        "rulesHeading": "মাঠের ১৪টি অফিশিয়াল বিধিমালা",
+        "rulesSub": "কীওয়ার্ড বা বিভাগ সিলেক্ট করে দ্রুত নিয়ম খুঁজে নিন এবং বিস্তারিত নির্দেশনা পড়ুন।",
+        "searchPlaceholder": "নিয়ম খুঁজুন (যেমন: ৫০০, শাটল, লেট, রাত ১০, smoking)...",
+        "allFilter": "সব",
+        "rulePrefix": "নিয়ম",
+        "moreNote": "মাঠের বাস্তব নির্দেশনা",
+        "emptyTitle": "কোনো নিয়ম খুঁজে পাওয়া যায়নি",
+        "emptyDesc": "অন্য কীওয়ার্ড লিখুন অথবা সব বিভাগ সিলেক্ট করুন।",
+        "resetBtn": "ফিল্টার রিসেট করুন",
+        "toolkitKicker": "খেলার প্রস্তুতি ও মাঠের নীতি",
+        "toolkitTitle": "প্রি-ম্যাচ চেকলিস্ট ও কোর্ট নির্দেশিকা",
+        "checklistTitle": "কোর্টে নামার আগে জরুরি যাচাই",
+        "venueCardTitle": "সন্ধ্যার কোর্ট ও সিরিয়াল শৃঙ্খলা",
+        "venueCardSub": "অ্যাক্রিলিক আউটডোর কোর্ট · সন্ধ্যা ৬:০০ – রাত ১১:৩০",
+        "venueSummary": "খেলারত জোড়া ছাড়া সবাই বাউন্ডারি লাইনের বাইরে সাইডলাইনে সিরিয়াল অনুযায়ী অপেক্ষা করবেন এবং খেলার পর নির্ধারিত ডাস্টবিন ব্যবহার করবেন।",
+        "venueHoursLabel": "খেলার সময়",
+        "venueHoursVal": "৬:০০ – ১১:৩০ PM",
+        "venueCurfewLabel": "বয়সসীমা",
+        "venueCurfewVal": "১০:০০ PM",
+        "venueFeeLabel": "মাঠ ফি",
+        "lineCallTitle": "লাইন-কল নীতি (নিয়ম ০৯)",
+        "lineDisputed": "মতভেদ হলে",
+        "lineClear": "স্পষ্ট আউট হলে",
+        "lineDisputedAns": "কোনো তর্ক ছাড়াই পয়েন্টটি \"লেট\" (Let) হিসেবে পুনরায় খেলুন।",
+        "lineClearAns": "প্রতিপক্ষের কল সম্মান করুন এবং পরবর্তী সার্ভিসে মনোযোগ দিন।",
+        "faqKicker": "সচরাচর জিজ্ঞাসিত প্রশ্ন · কোর্ট ও টুর্নামেন্ট",
+        "faqTitle": "কোর্ট বুকিং ও টুর্নামেন্ট সময়সূচী সংক্রান্ত প্রশ্নোত্তর",
+        "faqSub": "কোর্ট সিরিয়াল, গ্রুপ স্লট, উইন্টার টুর্নামেন্ট সময়সূচী ও আবহাওয়া নীতি সম্পর্কে নিয়মিত প্রশ্নগুলোর উত্তর।",
+        "faqAll": "সব প্রশ্ন",
+        "faqReservations": "কোর্ট রিজার্ভেশন",
+        "faqTournaments": "টুর্নামেন্ট সময়সূচী",
+        "faqGeneral": "অতিথি ও নিয়ম",
+        "companionEyebrow": "পৃথক অনলাইন গেম অ্যাপ্লিকেশন (#/game)",
+        "companionTitle": "মাঠের বাইরেও খেলুন PlayBadminton অনলাইন অ্যারেনায়",
+        "companionDesc": "এই ওয়েবসাইটটি কেবল মাঠ পরিচালনা, নিয়মাবলী ও শৃঙ্খলার জন্য নিবেদিত। ১v১ ম্যাচ, স্কিল শট, র‍্যাকেট আনলক এবং লিডারবোর্ডের জন্য আলাদা গেম অ্যাপ চালু করুন।",
+        "companionBtn": "PlayBadminton অ্যাপ খুলুন",
+        "companionLeaderboard": "লিডারবোর্ড",
+        "companionLocker": "লকার ও র‍্যাকেট",
+        "footerTitle": "Loser's Squad Badminton Court · পরিচালনা কমিটি",
+        "footerSub": "মাঠের পরিচ্ছন্নতা, নিরাপত্তা ও সৌহার্দ্য বজায় রাখতে সকলের সহযোগিতা কাম্য।"
+      },
+      "en": {
+        "brand": "Loser's Squad Court",
+        "navStory": "Standards",
+        "navRules": "Rules",
+        "navToolkit": "Checklist",
+        "navFaq": "FAQ",
+        "navGameApp": "Game App",
+        "gameCta": "PlayBadminton App",
+        "eyebrow": "Official Club Website · Loser's Squad Badminton Court",
+        "title": "Badminton Court Rules",
+        "tagline": "Follow ground guidelines together for clean, fair, and safe evening matches. Review all official court regulations, evening floodlight hours, and pre-match standards.",
+        "primaryCta": "Explore Rules",
+        "checklistCta": "Pre-Match Checklist",
+        "staticScheduleNote": "Evening Floodlights: 6:00 PM – 11:30 PM · Under-16 Curfew: 10:00 PM",
+        "heroCaptionTitle": "Acrylic Night Court · 6:00 PM – 11:30 PM",
+        "heroCaptionSub": "Personal shuttles & clean non-marking court shoes required",
+        "kpi1Label": "Maintenance Fee",
+        "kpi1Val": "500 BDT",
+        "kpi1Note": "Court upkeep & floodlights",
+        "kpi2Label": "Match Format",
+        "kpi2Val": "15 Points",
+        "kpi2Note": "Finish sets within slot",
+        "kpi3Label": "Youth Curfew",
+        "kpi3Val": "10:00 PM",
+        "kpi3Note": "No under-16s after 10 PM",
+        "kpi4Label": "Substance Ban",
+        "kpi4Val": "Under 25",
+        "kpi4Note": "Zero smoking & intoxicants",
+        "storyKicker": "4 Core Club Pillars · Scroll Walkthrough",
+        "storyTitle": "How every evening session runs cleanly on our grounds",
+        "scrubQuote": "A great neighborhood court runs on mutual respect, punctual 15-point rotations, clean acrylic lines, and safe floodlit play.",
+        "rulesHeading": "Official Court Regulations",
+        "rulesSub": "Filter by category or search bilingual keywords instantly.",
+        "searchPlaceholder": "Search rules (e.g. 500, shuttle, let, curfew, smoking)...",
+        "allFilter": "All",
+        "rulePrefix": "Rule",
+        "moreNote": "Practical field guidance",
+        "emptyTitle": "No matching rules found",
+        "emptyDesc": "Try a different keyword or reset the active section filter.",
+        "resetBtn": "Reset Filters",
+        "toolkitKicker": "Match Readiness & Ground Standards",
+        "toolkitTitle": "Pre-Match Checklist & Line-Call Protocol",
+        "checklistTitle": "Quick Checks Before Stepping on Court",
+        "venueCardTitle": "Evening Court & Rotation Discipline",
+        "venueCardSub": "Acrylic Outdoor Grounds · 6:00 PM – 11:30 PM",
+        "venueSummary": "Only active players stand inside the boundary lines. Waiting players rotate by sideline serial order and keep waste bins and equipment bays tidy.",
+        "venueHoursLabel": "Court hours",
+        "venueHoursVal": "6:00 – 11:30 PM",
+        "venueCurfewLabel": "Youth curfew",
+        "venueCurfewVal": "10:00 PM",
+        "venueFeeLabel": "Court fee",
+        "lineCallTitle": "Line-Call Protocol (Rule 09)",
+        "lineDisputed": "Close / Disputed",
+        "lineClear": "Clear Call",
+        "lineDisputedAns": "Call an immediate Let and replay the point with zero argument.",
+        "lineClearAns": "Respect the line call courteously and move to the next serve.",
+        "faqKicker": "Frequently Asked Questions · Court & Tournaments",
+        "faqTitle": "Court Reservations & Tournament Schedules",
+        "faqSub": "Quick answers about serial rotation, squad practice windows, seasonal knockouts, and rain postponements.",
+        "faqAll": "All Topics",
+        "faqReservations": "Court Reservations",
+        "faqTournaments": "Tournament Schedules",
+        "faqGeneral": "Guests & Curfew",
+        "companionEyebrow": "Separate Interactive Game App (#/game)",
+        "companionTitle": "Play outside the grounds in the standalone PlayBadminton app",
+        "companionDesc": "This official club website focuses strictly on real-world rules, schedules, and ground standards. Launch the separate PlayBadminton web app for 1v1 matches, gear unlocks, and leaderboards.",
+        "companionBtn": "Open PlayBadminton App",
+        "companionLeaderboard": "Leaderboard",
+        "companionLocker": "Locker & Gear",
+        "footerTitle": "Loser's Squad Badminton Court · Management Committee",
+        "footerSub": "Your cooperation keeps our local outdoor badminton grounds safe, clean, and welcoming for every squad."
+      }
+    },
+    "storySteps": [
+      {
+        "step": "01",
+        "sectionId": "fees",
+        "imageKey": "equipmentShowcase",
+        "imageAlt": {
+          "bn": "ব্যাডমিন্টন র‍্যাকেট ও প্রাকৃতিক ফেদার শাটলকক",
+          "en": "Carbon badminton rackets and feather shuttlecocks on court surface"
+        },
+        "kicker": {
+          "bn": "অধ্যায় ০১ · প্রবেশ ফি ও শাটল",
+          "en": "Chapter 01 · Fee & Equipment"
+        },
+        "title": {
+          "bn": "৫০০ টাকা মাঠ ফি ও নিজস্ব শাটল বাধ্যতামূলক",
+          "en": "500 BDT Ground Upkeep & Personal Shuttles"
+        },
+        "summary": {
+          "bn": "প্রথমবার খেলার আগে নির্ধারিত কোষাধ্যক্ষের কাছে ৫০০ টাকা জমা দিন এবং প্রতি ম্যাচে নিজস্ব ফেদার বা নাইলন শাটল সাথে রাখুন।",
+          "en": "Submit the one-time 500 BDT maintenance fee before your opening match and bring personal feather or nylon shuttles for your sets."
+        },
+        "badge": {
+          "bn": "নিয়ম ০১ – ০২",
+          "en": "Rules 01 – 02"
+        }
+      },
+      {
+        "step": "02",
+        "sectionId": "conduct",
+        "imageKey": "doublesRally",
+        "imageAlt": {
+          "bn": "ফ্লাডলাইটের নিচে ব্যাডমিন্টন নেট শট ও শাটলকক",
+          "en": "Feather shuttlecock gliding above badminton net under night floodlights"
+        },
+        "kicker": {
+          "bn": "অধ্যায় ০২ · সিরিয়াল ও সৌহার্দ্য",
+          "en": "Chapter 02 · Rotation & Fair Play"
+        },
+        "title": {
+          "bn": "১৫ পয়েন্ট সেট, সিরিয়াল বোর্ড ও লেট নীতি",
+          "en": "15-Point Rotation, Sideline Order & Let Calls"
+        },
+        "summary": {
+          "bn": "সাইডলাইনের সিরিয়াল মেনে মাঠে নামুন, নির্ধারিত সময়ের মধ্যে ১৫ পয়েন্টের ম্যাচ শেষ করুন এবং লাইন-কলে সন্দেহ হলেই তর্ক ছাড়া \"লেট\" খেলুন।",
+          "en": "Follow the sideline serial board, finish 15-point sets promptly, stay outside the active boundary while waiting, and call Let on close lines."
+        },
+        "badge": {
+          "bn": "নিয়ম ০৩ – ০৯",
+          "en": "Rules 03 – 09"
+        }
+      },
+      {
+        "step": "03",
+        "sectionId": "age-curfew",
+        "imageKey": "heroFloodlight",
+        "imageAlt": {
+          "bn": "রাতে ফ্লাডলাইটে আলোকিত লুজার্স স্কোয়াড ব্যাডমিন্টন কোর্ট",
+          "en": "Loser's Squad outdoor green badminton court under evening floodlights"
+        },
+        "kicker": {
+          "bn": "অধ্যায় ০৩ · বয়সসীমা ও নিরাপত্তা",
+          "en": "Chapter 03 · Curfew & Zero Tolerance"
+        },
+        "title": {
+          "bn": "ধূমপানমুক্ত পরিবেশ ও রাত ১০টার বয়সসীমা",
+          "en": "Smoke-Free Grounds & 10:00 PM Youth Curfew"
+        },
+        "summary": {
+          "bn": "২৫ বছরের কম বয়সী ও মাঠ সীমানায় যেকোনো ধূমপান বা মাদক সম্পূর্ণ নিষিদ্ধ, এবং রাত ১০:০০ টার পর ১৬ বছরের কম বয়সীদের খেলা বন্ধ থাকে।",
+          "en": "Zero tolerance for smoking, vaping, or intoxicants inside the grounds, and under-16 players wrap up their games before 10:00 PM."
+        },
+        "badge": {
+          "bn": "নিয়ম ১০ – ১১",
+          "en": "Rules 10 – 11"
+        }
+      },
+      {
+        "step": "04",
+        "sectionId": "care-belongings",
+        "imageKey": "courtSurface",
+        "imageAlt": {
+          "bn": "অ্যাক্রিলিক ব্যাডমিন্টন কোর্টের আলোকিত লাইন ও নেট",
+          "en": "Illuminated outdoor acrylic badminton court surface lines"
+        },
+        "kicker": {
+          "bn": "অধ্যায় ০৪ · কোর্টের যত্ন ও সুরক্ষা",
+          "en": "Chapter 04 · Court Care & Gear"
+        },
+        "title": {
+          "bn": "নেট ও অ্যাক্রিলিক সারফেসের যত্ন এবং পরিচ্ছন্নতা",
+          "en": "Protect the Net, Clean Surface & Zip Valuables"
+        },
+        "summary": {
+          "bn": "নেটে ভর দেওয়া বা পোল টানা থেকে বিরত থাকুন, ভাঙা শাটল ও বোতল ডাস্টবিনে ফেলুন এবং মোবাইল-মানিব্যাগ নিজ ব্যাগে সুরক্ষিত রাখুন।",
+          "en": "Keep weight off the net and poles, dispose of shuttles and bottles in waste bins, and zip phones or wallets inside your bag."
+        },
+        "badge": {
+          "bn": "নিয়ম ১২ – ১৪",
+          "en": "Rules 12 – 14"
+        }
+      }
+    ],
+    "rules": [
+      {
+        "id": 1,
+        "sectionId": "fees",
+        "title": {
+          "bn": "কোর্ট নির্মাণ ও রক্ষণাবেক্ষণ ফি",
+          "en": "Court Construction & Maintenance Fee"
+        },
+        "description": {
+          "bn": "খেলতে হলে কোর্ট তৈরি ও রক্ষণাবেক্ষণের জন্য ৫০০ টাকা ফি প্রদান করতে হবে।",
+          "en": "Players must pay a 500 BDT fee for court construction and ongoing maintenance."
+        },
+        "keywords": [
+          "500",
+          "৫০০",
+          "fee",
+          "ফি",
+          "taka",
+          "টাকা",
+          "bdt",
+          "maintenance"
+        ],
+        "guidance": {
+          "bn": "কোর্টের লাইট, নেট, পোল ও রঙ সংরক্ষণের জন্য প্রথমবার খেলার আগে কমিটির নির্ধারিত কোষাধ্যক্ষের কাছে ৫০০ টাকা জমা দিন।",
+          "en": "Submit the 500 BDT maintenance fee to the ground treasurer before your opening session; it covers floodlights, net upkeep, and court painting."
+        }
+      },
+      {
+        "id": 2,
+        "sectionId": "fees",
+        "title": {
+          "bn": "নিজস্ব শাটল/ফেদার",
+          "en": "Bring Your Own Shuttlecock"
+        },
+        "description": {
+          "bn": "প্রত্যেকে খেলার জন্য নিজস্ব ফেদার (শাটলকক) সাথে আনবেন।",
+          "en": "Every player must bring their own feather or shuttlecock to play."
+        },
+        "keywords": [
+          "shuttle",
+          "feather",
+          "শাটল",
+          "ফেদার",
+          "শাটলকক"
+        ],
+        "guidance": {
+          "bn": "কমিটির পক্ষ থেকে শাটল সরবরাহ করা হয় না—প্রতি জোড়া বা খেলোয়াড়কে নিজেদের ম্যাচের জন্য পর্যাপ্ত শাটল সাথে আনতে হবে।",
+          "en": "The court committee does not supply shuttles—each player or pair should carry fresh feather or nylon shuttles for their rotation."
+        }
+      },
+      {
+        "id": 3,
+        "sectionId": "fees",
+        "title": {
+          "bn": "পর্যায়ক্রমে খেলার সুযোগ",
+          "en": "Play in Rotation / Turn Order"
+        },
+        "description": {
+          "bn": "সিরিয়াল অনুযায়ী পর্যায়ক্রমে সবাই খেলার সুযোগ পাবেন।",
+          "en": "Everyone will get their turn to play in order according to the serial queue."
+        },
+        "keywords": [
+          "serial",
+          "turn",
+          "queue",
+          "সিরিয়াল",
+          "পর্যায়ক্রমে"
+        ],
+        "guidance": {
+          "bn": "কোর্টের সাইডলাইনে নাম বা সিরিয়াল লিখে অপেক্ষা করুন; ম্যাচ শেষ হলেই পরবর্তী সিরিয়ালের খেলোয়াড়রা মাঠে নামবেন।",
+          "en": "Log your name on the courtside serial queue; as soon as a 15-point set finishes, the next waiting pair steps onto the court."
+        }
+      },
+      {
+        "id": 4,
+        "sectionId": "fees",
+        "title": {
+          "bn": "ম্যাচের পয়েন্ট",
+          "en": "Match Scoring Format"
+        },
+        "description": {
+          "bn": "প্রতিটি ম্যাচ ১৫ পয়েন্টে অনুষ্ঠিত হবে।",
+          "en": "Every match will be played to 15 points."
+        },
+        "keywords": [
+          "15",
+          "১৫",
+          "point",
+          "points",
+          "পয়েন্ট",
+          "ম্যাচ"
+        ],
+        "guidance": {
+          "bn": "১৪-১৪ সমতায় ২ পয়েন্ট ব্যবধানে জয় নির্ধারণ হবে, তবে দীর্ঘ অপেক্ষা এড়াতে ২১ পয়েন্টে ম্যাচ চূড়ান্তভাবে শেষ ধরা হয়।",
+          "en": "Standard games run to 15 points with win-by-2 on deuce, capped cleanly to keep the evening serial queue moving smoothly."
+        }
+      },
+      {
+        "id": 5,
+        "sectionId": "fees",
+        "title": {
+          "bn": "নির্দিষ্ট সময়ের মধ্যে খেলা",
+          "en": "Finish Within Scheduled Time"
+        },
+        "description": {
+          "bn": "নির্ধারিত সময়ের মধ্যে খেলা শেষ করতে হবে।",
+          "en": "Matches must be completed within the allocated time slot."
+        },
+        "keywords": [
+          "time",
+          "নির্ধারিত",
+          "সময়",
+          "শেষ"
+        ],
+        "guidance": {
+          "bn": "সন্ধ্যা ৬:০০ থেকে রাত ১১:৩০ পর্যন্ত ফ্লাডলাইট স্লট চালু থাকে—অযথা ওয়ার্ম-আপ দীর্ঘ না করে সময়মতো ম্যাচ শেষ করুন।",
+          "en": "Floodlights operate within fixed evening hours—keep warm-ups brief so every group finishes within their scheduled turn."
+        }
+      },
+      {
+        "id": 6,
+        "sectionId": "conduct",
+        "title": {
+          "bn": "শৃঙ্খলা ও চিল্লাচিল্লি নিষেধ",
+          "en": "No Disorder or Shouting"
+        },
+        "description": {
+          "bn": "খেলার সময় কোনো প্রকার বিশৃঙ্খলা, তর্ক বা চিল্লাচিল্লি করা সম্পূর্ণ নিষিদ্ধ।",
+          "en": "Any form of disorder, arguing, or shouting during play is strictly prohibited."
+        },
+        "keywords": [
+          "shouting",
+          "argue",
+          "discipline",
+          "শৃঙ্খলা",
+          "চিল্লাচিল্লি",
+          "তর্ক"
+        ],
+        "guidance": {
+          "bn": "উচ্চস্বরে গালাগালি, চিৎকার বা র‍্যাকেট ছুঁড়ে ফেলা নিষিদ্ধ; শৃঙ্খলা ভঙ্গে কমিটির সিদ্ধান্তে সাময়িক নিষেধাজ্ঞা প্রযোজ্য।",
+          "en": "Loud arguing, abusive language, or racket throwing is forbidden and may result in temporary ground suspension by the committee."
+        }
+      },
+      {
+        "id": 7,
+        "sectionId": "conduct",
+        "title": {
+          "bn": "সৌজন্যমূলক আচরণ",
+          "en": "Courteous Sportsmanship"
+        },
+        "description": {
+          "bn": "সকলের সাথে শালীন, সহনশীল ও সৌজন্যমূলক আচরণ বজায় রাখুন।",
+          "en": "Maintain polite, respectful, and patient behavior with everyone."
+        },
+        "keywords": [
+          "polite",
+          "respect",
+          "behavior",
+          "আচরণ",
+          "সৌজন্যমূলক",
+          "শালীন"
+        ],
+        "guidance": {
+          "bn": "নতুন ও জুনিয়র খেলোয়াড়দের উৎসাহ দিন এবং প্রতিটি ম্যাচ শেষে প্রতিপক্ষের সাথে সৌজন্য বিনিময় করুন।",
+          "en": "Encourage newer players on the grounds and greet opponents respectfully before and after every match."
+        }
+      },
+      {
+        "id": 8,
+        "sectionId": "conduct",
+        "title": {
+          "bn": "কোর্টের বাইরে অবস্থান",
+          "en": "Stay Outside the Playing Court"
+        },
+        "description": {
+          "bn": "দর্শক এবং অপেক্ষারত খেলোয়াড়রা অবশ্যই কোর্টের বাইরে অবস্থান করবেন।",
+          "en": "Spectators and waiting players must remain outside the court area."
+        },
+        "keywords": [
+          "spectator",
+          "outside",
+          "waiting",
+          "দর্শক",
+          "অপেক্ষারত",
+          "বাইরে"
+        ],
+        "guidance": {
+          "bn": "খেলারত জোড়া ছাড়া অন্য সবার সাইড-বেঞ্চ বা বাউন্ডারি লাইনের বাইরে অবস্থান করা বাধ্যতামূলক, যাতে দুর্ঘটনা না ঘটে।",
+          "en": "Only active players may stand inside the perimeter lines; waiting players stay behind the sidelines to prevent collisions."
+        }
+      },
+      {
+        "id": 9,
+        "sectionId": "conduct",
+        "title": {
+          "bn": "লাইন কল ও তর্ক এড়ানো",
+          "en": "Line Calls & Replay (Let)"
+        },
+        "description": {
+          "bn": "ফেদার \"ইন\" না \"আউট\" তা নিয়ে মতভেদ হলে তর্ক না করে পয়েন্টটি পুনরায় খেলতে হবে (লেট)।",
+          "en": "If there is disagreement over whether a shuttle is \"in\" or \"out\", replay the point (let) without arguing."
+        },
+        "keywords": [
+          "in",
+          "out",
+          "let",
+          "line",
+          "ইন",
+          "আউট",
+          "লেট",
+          "লাইন"
+        ],
+        "guidance": {
+          "bn": "সার্ভিস বা ব্যাকলাইনে \"ইন\" না \"আউট\" নিয়ে সামান্য সন্দেহ হলেই সাথে সাথে \"লেট\" ঘোষণা করে পয়েন্ট পুনরায় খেলুন।",
+          "en": "Whenever a sideline or baseline landing is too close to call cleanly, immediately call a Let and replay the rally."
+        }
+      },
+      {
+        "id": 10,
+        "sectionId": "age-curfew",
+        "title": {
+          "bn": "ধূমপান নিষেধাজ্ঞা (২৫ বছরের কম বয়সীদের জন্য)",
+          "en": "Smoking & Intoxicants Ban (Under 25)"
+        },
+        "description": {
+          "bn": "২৫ বছরের কম বয়সীদের মাঠে ধূমপান করা সম্পূর্ণ নিষিদ্ধ এবং মাঠের ভেতর মাদকদ্রব্য সেবন নিষিদ্ধ।",
+          "en": "Smoking by anyone under 25 is strictly prohibited on the grounds, and all intoxicants are banned inside the court premises."
+        },
+        "keywords": [
+          "25",
+          "২৫",
+          "smoking",
+          "drugs",
+          "ধূমপান",
+          "মাদক",
+          "মাদকদ্রব্য"
+        ],
+        "guidance": {
+          "bn": "কোর্ট সীমানার ভেতর ধূমপান, ভ্যাপ বা যেকোনো নেশাজাতীয় দ্রব্য আনা ও ব্যবহার সম্পূর্ণভাবে নিষিদ্ধ।",
+          "en": "Zero tolerance applies to cigarettes, vapes, or intoxicants inside the playing perimeter and spectator area."
+        }
+      },
+      {
+        "id": 11,
+        "sectionId": "age-curfew",
+        "title": {
+          "bn": "সময় ও বয়সসীমা",
+          "en": "Curfew & Age Limit"
+        },
+        "description": {
+          "bn": "রাত ১০:০০ টার পর ১৬ বছরের কম বয়সীদের মাঠে অবস্থান করা নিষেধ।",
+          "en": "Anyone under 16 years old is not allowed to stay on the grounds after 10:00 PM."
+        },
+        "keywords": [
+          "10",
+          "16",
+          "১০",
+          "১৬",
+          "curfew",
+          "রাত",
+          "বয়সসীমা"
+        ],
+        "guidance": {
+          "bn": "রাত ১০:০০ টার ঠিক আগে ১৬ বছরের কম বয়সী খেলোয়াড়দের খেলা শেষ করে বাড়ি ফেরার নির্দেশ দেওয়া হয়।",
+          "en": "Players under 16 conclude their sets before 10:00 PM so younger members return home safely on schedule."
+        }
+      },
+      {
+        "id": 12,
+        "sectionId": "care-belongings",
+        "title": {
+          "bn": "কোর্ট ও সামগ্রীর যত্ন",
+          "en": "Care for Court & Equipment"
+        },
+        "description": {
+          "bn": "কোর্ট, নেট, পোল এবং খেলার অন্যান্য সামগ্রী যত্নসহকারে ব্যবহার করতে হবে।",
+          "en": "The court, net, poles, and all playing equipment must be used with proper care."
+        },
+        "keywords": [
+          "net",
+          "pole",
+          "equipment",
+          "নেট",
+          "পোল",
+          "যত্ন",
+          "সামগ্রী"
+        ],
+        "guidance": {
+          "bn": "নেটে ভর দেওয়া, পোল টানাটানি বা ভেজা জুতায় কোর্টে নামা থেকে বিরত থাকুন।",
+          "en": "Never lean on the net tape, pull the support poles, or step onto the acrylic surface wearing muddy outdoor shoes."
+        }
+      },
+      {
+        "id": 13,
+        "sectionId": "care-belongings",
+        "title": {
+          "bn": "পরিচ্ছন্নতা ও বর্জ্য ব্যবস্থাপনা",
+          "en": "Cleanliness & Waste Disposal"
+        },
+        "description": {
+          "bn": "কোর্ট ও আশেপাশের পরিবেশ পরিষ্কার রাখুন এবং ময়লা নির্ধারিত স্থানে ফেলুন।",
+          "en": "Keep the court and surrounding area clean, and dispose of trash in designated bins."
+        },
+        "keywords": [
+          "clean",
+          "trash",
+          "waste",
+          "পরিষ্কার",
+          "ময়লা",
+          "পরিচ্ছন্নতা"
+        ],
+        "guidance": {
+          "bn": "ভাঙা ফেদার, পানির বোতল ও টিস্যু খেলা শেষে সাথে সাথেই পাশের নির্ধারিত ডাস্টবিনে ফেলুন।",
+          "en": "Place broken shuttles, empty water bottles, and wrappers directly into the courtside waste bins after your match."
+        }
+      },
+      {
+        "id": 14,
+        "sectionId": "care-belongings",
+        "title": {
+          "bn": "ব্যক্তিগত জিনিসপত্র",
+          "en": "Personal Belongings"
+        },
+        "description": {
+          "bn": "ব্যাগ, ফোন ও মানিব্যাগ কোর্টের বাইরে নিরাপদ স্থানে রাখুন—কোনো কিছু হারালে বা চুরি হলে আয়োজক বা কোর্ট কর্তৃপক্ষ দায়ী থাকবে না।",
+          "en": "Keep bags, phones, and wallets in a safe spot outside the court—organizers or management are not liable for any lost or stolen items."
+        },
+        "keywords": [
+          "bag",
+          "phone",
+          "wallet",
+          "ব্যাগ",
+          "ফোন",
+          "মানিব্যাগ",
+          "চুরি"
+        ],
+        "guidance": {
+          "bn": "মোবাইল, ঘড়ি ও মানিব্যাগ নিজস্ব ব্যাগে রেখে চেন আটকান এবং পরিচিত কারো কাছে বা নিরাপদ স্থানে রাখুন।",
+          "en": "Zip valuables securely inside your kit bag and keep them beside your group outside the active court zone."
+        }
+      }
+    ],
+    "checklist": [
+      {
+        "id": "fee",
+        "ruleId": 1,
+        "label": {
+          "bn": "৫০০ টাকা কোর্ট নির্মাণ ও রক্ষণাবেক্ষণ ফি জমা দেওয়া হয়েছে",
+          "en": "500 BDT court maintenance fee settled with committee"
+        }
+      },
+      {
+        "id": "shuttle",
+        "ruleId": 2,
+        "label": {
+          "bn": "নিজস্ব ফেদার বা নাইলন শাটলকক সাথে আনা হয়েছে",
+          "en": "Personal shuttlecock packed for your rotation set"
+        }
+      },
+      {
+        "id": "serial",
+        "ruleId": 3,
+        "label": {
+          "bn": "সাইডলাইন সিরিয়াল বোর্ডে নাম লেখা সম্পন্ন হয়েছে",
+          "en": "Name logged cleanly on the sideline serial queue"
+        }
+      },
+      {
+        "id": "shoes",
+        "ruleId": 12,
+        "label": {
+          "bn": "পরিষ্কার কোর্ট জুতা ও নিজস্ব ব্যাগ বাউন্ডারির বাইরে রাখা হয়েছে",
+          "en": "Clean shoes worn & valuables zipped outside the lines"
+        }
+      },
+      {
+        "id": "curfew",
+        "ruleId": 11,
+        "label": {
+          "bn": "বয়সসীমা (রাত ১০:০০) ও ধূমপানমুক্ত শৃঙ্খলা যাচাই করা হয়েছে",
+          "en": "10:00 PM youth curfew & smoke-free ground rules verified"
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "id": "faq-reservation-serial",
+        "category": "reservations",
+        "tag": {
+          "bn": "কোর্ট বুকিং",
+          "en": "Reservations"
+        },
+        "question": {
+          "bn": "খেলার জন্য কি আগে থেকে অনলাইন বা ফোনে কোর্ট বুকিং দিতে হয়?",
+          "en": "Do players need to reserve a court in advance before arriving?"
+        },
+        "answer": {
+          "bn": "না, সাধারণ সন্ধ্যার সেশনের জন্য কোনো অগ্রিম বুকিংয়ের প্রয়োজন নেই। সন্ধ্যা ৬:০০ থেকে রাত ১১:৩০ পর্যন্ত ফ্লাডলাইট স্লটে কোর্টের সাইডলাইন সিরিয়াল বোর্ডে নাম লিখে নিয়ম ০৩ অনুযায়ী পর্যায়ক্রমে সবাই খেলার সুযোগ পান।",
+          "en": "No advance online booking is required for regular evening play. During floodlit hours (6:00 PM – 11:30 PM), write your name on the courtside serial board and pairs rotate onto the court in fair turn order (Rule 03)."
+        }
+      },
+      {
+        "id": "faq-reservation-squad-slot",
+        "category": "reservations",
+        "tag": {
+          "bn": "গ্রুপ স্লট",
+          "en": "Squad Slots"
+        },
+        "question": {
+          "bn": "দলীয় অনুশীলন বা প্রীতি ম্যাচের জন্য কি আলাদা কোর্ট স্লট নেওয়া যায়?",
+          "en": "Can a squad reserve dedicated practice or friendly challenge slots?"
+        },
+        "answer": {
+          "bn": "হ্যাঁ, নির্দিষ্ট দিনের প্রীতি সিরিজ বা প্র্যাকটিস ম্যাচের জন্য সন্ধ্যা ৬:০০ টার আগে পরিচালনা কমিটির কোষাধ্যক্ষ বা দায়িত্বশীল সদস্যের সাথে সমন্বয় করে প্রাথমিক স্লট নির্ধারণ করা যায়, তবে তা নিয়মিত সিরিয়াল প্লেয়ারদের অধিকার ব্যাহত না করে পরিচালিত হয়।",
+          "en": "Yes—squads planning friendly challenge series or practice drills can coordinate early evening windows with the Ground Committee before 6:00 PM, ensuring regular serial-queue players still receive smooth rotations."
+        }
+      },
+      {
+        "id": "faq-tournament-schedule",
+        "category": "tournaments",
+        "tag": {
+          "bn": "টুর্নামেন্ট সময়সূচী",
+          "en": "Tournaments"
+        },
+        "question": {
+          "bn": "ক্লাবের টুর্নামেন্টগুলো কবে হয় এবং সময়সূচী কীভাবে জানা যায়?",
+          "en": "When are club tournaments held and how are schedules announced?"
+        },
+        "answer": {
+          "bn": "বার্ষিক উইন্টার ফ্লাডলাইট চ্যাম্পিয়নশিপ (ডিসেম্বর–ফেব্রুয়ারি) এবং ত্রৈমাসিক নকআউট টুর্নামেন্ট সাধারণত প্রতি শুক্র ও শনিবার সন্ধ্যা ৬:৩০ থেকে রাত ১১:০০ টা পর্যন্ত অনুষ্ঠিত হয়। ফিক্সচার ও ড্র নোটিশ বোর্ড ও ক্লাব গ্রুপে ৩ দিন আগে প্রকাশ করা হয়।",
+          "en": "The annual Winter Floodlight Championship (Dec–Feb) and quarterly club knockouts run Friday & Saturday evenings from 6:30 PM to 11:00 PM. Official draws and match schedules are posted by the committee at least 3 days prior."
+        }
+      },
+      {
+        "id": "faq-tournament-format",
+        "category": "tournaments",
+        "tag": {
+          "bn": "টুর্নামেন্ট নিয়ম",
+          "en": "Format & Entry"
+        },
+        "question": {
+          "bn": "টুর্নামেন্টে ম্যাচের ফরম্যাট, এন্ট্রি ও শাটল নিয়ম কী?",
+          "en": "What match format, entry eligibility, and shuttle rules apply in tournaments?"
+        },
+        "answer": {
+          "bn": "গ্রুপ পর্বের সব ম্যাচ ১৫ পয়েন্টে (১৪-১৪ ডিউসে ২ পয়েন্ট ব্যবধান, সর্বোচ্চ ২১ পয়েন্ট) এবং সেমিফাইনাল-ফাইনাল বেস্ট অব থ্রি (১৫ পয়েন্ট × ৩ সেট) ফরম্যাটে খেলা হয়। অংশগ্রহণকারীদের ৫০০ টাকা কোর্ট ফি পরিশোধ থাকতে হবে এবং মানসম্মত ফেদার শাটল আনতে হবে।",
+          "en": "Group matches follow 15-point sets (win-by-2 at 14-14, capped at 21), while semifinals and finals use best-of-three 15-point sets. Players must have settled the 500 BDT ground maintenance fee and use tournament-grade shuttles."
+        }
+      },
+      {
+        "id": "faq-rain-reschedule",
+        "category": "tournaments",
+        "tag": {
+          "bn": "আবহাওয়া ও রিশিডিউল",
+          "en": "Weather Policy"
+        },
+        "question": {
+          "bn": "বৃষ্টি বা ভেজা কোর্টের কারণে নির্ধারিত ম্যাচ বাতিল হলে কী হয়?",
+          "en": "What happens if rain or damp weather interrupts a scheduled evening or tournament fixture?"
+        },
+        "answer": {
+          "bn": "আউটডোর অ্যাক্রিলিক কোর্টে নিরাপত্তা সবার আগে—বৃষ্টি বা কুয়াশায় কোর্ট পিচ্ছিল হলে খেলা সাময়িক স্থগিত থাকে। ফিক্সড ম্যাচ ও টুর্নামেন্ট রাউন্ডগুলো পরবর্তী শুষ্ক সন্ধ্যার প্রথম স্লটে আগের স্কোর থেকেই পুনঃনির্ধারিত হয়।",
+          "en": "Player safety comes first on our outdoor acrylic surface. If rain or heavy dew makes lines slick, play pauses immediately and interrupted tournament fixtures resume from their saved score in the next dry evening slot."
+        }
+      },
+      {
+        "id": "faq-curfew-guests",
+        "category": "general",
+        "tag": {
+          "bn": "অতিথি ও বয়সসীমা",
+          "en": "Guests & Curfew"
+        },
+        "question": {
+          "bn": "অতিথি খেলোয়াড় কি খেলতে পারেন এবং অনূর্ধ্ব-১৬ খেলোয়াড়দের সময়সীমা কী?",
+          "en": "Can guest players join a match, and how strictly is the youth curfew enforced?"
+        },
+        "answer": {
+          "bn": "নিয়মিত সদস্যের রেফারেন্সে অতিথি খেলোয়াড় ট্রায়াল ম্যাচ খেলতে পারেন, তবে ধারাবাহিক খেলার জন্য ৫০০ টাকা রক্ষণাবেক্ষণ ফি প্রযোজ্য। রাত ১০:০০ টার পর ১৬ বছরের কম বয়সীদের কোর্ট এলাকায় অবস্থান সম্পূর্ণ নিষিদ্ধ (নিয়ম ১১)।",
+          "en": "Guest players accompanied by a regular member may join trial rotations, while ongoing play requires the 500 BDT court maintenance contribution. Rule 11 is strictly enforced: players under 16 conclude all matches before 10:00 PM."
+        }
+      }
+    ]
+  },
+  "shopConfig": {
+    "items": [
+      {
+        "id": "arch_rafi",
+        "category": "archetype",
+        "name": {
+          "bn": "রাফি \"দুরন্ত\"",
+          "en": "Rafi \"The Dash\""
+        },
+        "description": {
+          "bn": "স্পাইকড হেয়ার ও দ্রুত ফুটওয়ার্ক স্ট্যান্স",
+          "en": "Spiked hair & balanced club striker stance"
+        },
+        "rarity": "common",
+        "price": 0,
+        "currency": "coins",
+        "primaryColor": "#0d7a5f",
+        "secondaryColor": "#34d399",
+        "accentColor": "#ffffff",
+        "starter": true
+      },
+      {
+        "id": "arch_nadia",
+        "category": "archetype",
+        "name": {
+          "bn": "নাদিয়া \"স্কাই এইস\"",
+          "en": "Nadia \"Sky Ace\""
+        },
+        "description": {
+          "bn": "হাই পনিটেইল ও নেট-ড্রপ স্পেশালিস্ট",
+          "en": "High ponytail & nimble net-play silhouette"
+        },
+        "rarity": "rare",
+        "price": 260,
+        "currency": "coins",
+        "primaryColor": "#0ea5e9",
+        "secondaryColor": "#bae6fd",
+        "accentColor": "#f59e0b"
+      },
+      {
+        "id": "arch_tariq",
+        "category": "archetype",
+        "name": {
+          "bn": "তারেক \"আয়রন ওয়াল\"",
+          "en": "Tariq \"Iron Wall\""
+        },
+        "description": {
+          "bn": "চওড়া শোল্ডার ও শক্তিশালী ডিফেন্স লুক",
+          "en": "Broad-shoulder power build with crisp fade"
+        },
+        "rarity": "epic",
+        "price": 520,
+        "currency": "coins",
+        "primaryColor": "#dc2626",
+        "secondaryColor": "#fca5a5",
+        "accentColor": "#fbbf24"
+      },
+      {
+        "id": "arch_zayed",
+        "category": "archetype",
+        "name": {
+          "bn": "জায়েদ \"শ্যাডো\"",
+          "en": "Zayed \"Shadow\""
+        },
+        "description": {
+          "bn": "রহস্যময় প্রো চ্যাম্পিয়ন হেয়ারস্টাইল",
+          "en": "Swept wind-cut hair & intense focused gaze"
+        },
+        "rarity": "legendary",
+        "price": 75,
+        "currency": "gems",
+        "primaryColor": "#4f46e5",
+        "secondaryColor": "#c7d2fe",
+        "accentColor": "#facc15"
+      },
+      {
+        "id": "arch_mehedi",
+        "category": "archetype",
+        "name": {
+          "bn": "মেহেদী \"স্টিল\"",
+          "en": "Mehedi \"Steel\""
+        },
+        "description": {
+          "bn": "ক্লিন স্টাবল ও ডানহাতে স্ম্যাশ স্পেশালিস্ট",
+          "en": "Athletic build, sharp stubble & rally precision"
+        },
+        "rarity": "common",
+        "price": 180,
+        "currency": "coins",
+        "primaryColor": "#0284c7",
+        "secondaryColor": "#cbd5e1",
+        "accentColor": "#38bdf8"
+      },
+      {
+        "id": "arch_farhan",
+        "category": "archetype",
+        "name": {
+          "bn": "ফারহান \"ব্লিটজ\"",
+          "en": "Farhan \"Blitz\""
+        },
+        "description": {
+          "bn": "ডাইনামিক স্প্রিন্টার বডি ও টেক্সচার্ড কার্ল",
+          "en": "Lean sprinter posture built for tight net lunges"
+        },
+        "rarity": "rare",
+        "price": 340,
+        "currency": "coins",
+        "primaryColor": "#059669",
+        "secondaryColor": "#a7f3d0",
+        "accentColor": "#fde047"
+      },
+      {
+        "id": "arch_ananya",
+        "category": "archetype",
+        "name": {
+          "bn": "অনন্যা \"নাইটহক\"",
+          "en": "Ananya \"Nighthawk\""
+        },
+        "description": {
+          "bn": "শ্রেণিবদ্ধ প্রো অ্যাক্রিলিক টার্ন মাস্টার",
+          "en": "Crisp layered bob & aggressive cross-court reach"
+        },
+        "rarity": "epic",
+        "price": 620,
+        "currency": "coins",
+        "primaryColor": "#7c3aed",
+        "secondaryColor": "#ddd6fe",
+        "accentColor": "#f472b6"
+      },
+      {
+        "id": "arch_vikram",
+        "category": "archetype",
+        "name": {
+          "bn": "ভিক্টর \"এপেক্স\" (VIP)",
+          "en": "Viktor \"Apex\" VIP"
+        },
+        "description": {
+          "bn": "এক্সক্লুসিভ গোল্ডেন অরা চ্যাম্পিয়ন অ্যাভাটার",
+          "en": "Limited Sovereign VIP fighter stance & aura"
+        },
+        "rarity": "legendary",
+        "price": 6.99,
+        "currency": "money",
+        "isLimited": true,
+        "limitedTag": {
+          "bn": "লিমিটেড VIP",
+          "en": "LIMITED VIP"
+        },
+        "primaryColor": "#b45309",
+        "secondaryColor": "#fef08a",
+        "accentColor": "#f59e0b"
+      },
+      {
+        "id": "jersey_emerald",
+        "category": "jersey",
+        "name": {
+          "bn": "ক্লাব এমেরাল্ড কিট",
+          "en": "Emerald Club Kit"
+        },
+        "description": {
+          "bn": "স্থানীয় ব্যাডমিন্টন মাঠের অফিশিয়াল সবুজ জার্সি",
+          "en": "Official local court green & slate stripe kit"
+        },
+        "rarity": "common",
+        "price": 0,
+        "currency": "coins",
+        "primaryColor": "#0d7a5f",
+        "secondaryColor": "#ecfdf5",
+        "accentColor": "#34d399",
+        "jerseyPattern": "stripe",
+        "starter": true
+      },
+      {
+        "id": "jersey_navy_club",
+        "category": "jersey",
+        "name": {
+          "bn": "ডাকআউট নেভি কিট",
+          "en": "Dugout Navy Kit"
+        },
+        "description": {
+          "bn": "সন্ধ্যায় অনুশীলনের হালকা নেভি-সাদা কিট",
+          "en": "Breathable evening training navy & pearl kit"
+        },
+        "rarity": "common",
+        "price": 140,
+        "currency": "coins",
+        "primaryColor": "#1e3a8a",
+        "secondaryColor": "#e2e8f0",
+        "accentColor": "#60a5fa",
+        "jerseyPattern": "solid"
+      },
+      {
+        "id": "jersey_coral",
+        "category": "jersey",
+        "name": {
+          "bn": "কোরাল স্প্রিন্ট জার্সি",
+          "en": "Coral Sprint Jersey"
+        },
+        "description": {
+          "bn": "উদ্দীপ্ত কোরাল রেড ও সাদা ব্রেদেবল ফ্যাব্রিক",
+          "en": "High-visibility coral red mesh training top"
+        },
+        "rarity": "common",
+        "price": 170,
+        "currency": "coins",
+        "primaryColor": "#e11d48",
+        "secondaryColor": "#ffe4e6",
+        "accentColor": "#fb7185",
+        "jerseyPattern": "chevron"
+      },
+      {
+        "id": "jersey_olive",
+        "category": "jersey",
+        "name": {
+          "bn": "টার্ফ অলিভ ড্রিফট",
+          "en": "Turf Olive Drift"
+        },
+        "description": {
+          "bn": "অলিভ-মস স্পোর্টস ডাবলস জার্সি",
+          "en": "Tactical olive & mint stripe tournament jersey"
+        },
+        "rarity": "common",
+        "price": 190,
+        "currency": "coins",
+        "primaryColor": "#3f6212",
+        "secondaryColor": "#ecfccb",
+        "accentColor": "#a3e635",
+        "jerseyPattern": "stripe"
+      },
+      {
+        "id": "jersey_crimson",
+        "category": "jersey",
+        "name": {
+          "bn": "ক্রিমসন ড্রাগন জার্সি",
+          "en": "Crimson Dragon Kit"
+        },
+        "description": {
+          "bn": "গোল্ড চেভ্রন ও লাল ম্যাচ-ডে ডিজাইন",
+          "en": "Deep scarlet kit with gold chevron accents"
+        },
+        "rarity": "rare",
+        "price": 220,
+        "currency": "coins",
+        "primaryColor": "#b91c1c",
+        "secondaryColor": "#1e293b",
+        "accentColor": "#fbbf24",
+        "jerseyPattern": "chevron"
+      },
+      {
+        "id": "jersey_midnight",
+        "category": "jersey",
+        "name": {
+          "bn": "ঢাকা নাইট প্রো",
+          "en": "Dhaka Night Pro"
+        },
+        "description": {
+          "bn": "ফ্লাডলাইট নাইট ম্যাচের নেভি-সায়ান কিট",
+          "en": "Floodlight navy kit with electric ice trim"
+        },
+        "rarity": "rare",
+        "price": 280,
+        "currency": "coins",
+        "primaryColor": "#0f172a",
+        "secondaryColor": "#1e3a8a",
+        "accentColor": "#38bdf8",
+        "jerseyPattern": "gradient"
+      },
+      {
+        "id": "jersey_volt_teal",
+        "category": "jersey",
+        "name": {
+          "bn": "আর্কটিক ভোল্ট প্রো",
+          "en": "Arctic Volt Pro"
+        },
+        "description": {
+          "bn": "ঠান্ডা সায়ান ও গোল্ডেন লাইন জ্যামিতিক জার্সি",
+          "en": "Crisp glacier teal with golden collar trim"
+        },
+        "rarity": "rare",
+        "price": 330,
+        "currency": "coins",
+        "primaryColor": "#0e7490",
+        "secondaryColor": "#cffafe",
+        "accentColor": "#facc15",
+        "jerseyPattern": "stripe"
+      },
+      {
+        "id": "jersey_sunset",
+        "category": "jersey",
+        "name": {
+          "bn": "ফ্লাডলাইট অ্যাম্বার কিট",
+          "en": "Floodlight Amber Kit"
+        },
+        "description": {
+          "bn": "গরম সন্ধ্যার গোধূলি রঙের গ্রেডিয়েন্ট কিট",
+          "en": "Dusk-orange gradient court uniform"
+        },
+        "rarity": "rare",
+        "price": 360,
+        "currency": "coins",
+        "primaryColor": "#c2410c",
+        "secondaryColor": "#431407",
+        "accentColor": "#fdba74",
+        "jerseyPattern": "gradient"
+      },
+      {
+        "id": "jersey_tiger",
+        "category": "jersey",
+        "name": {
+          "bn": "রয়্যাল টাইগার স্ট্রাইপ",
+          "en": "Royal Tiger Stripe"
+        },
+        "description": {
+          "bn": "বেঙ্গল টাইগার স্ট্রাইপ প্যাটার্ন প্রো কিট",
+          "en": "Bold amber & obsidian Bengal stripe kit"
+        },
+        "rarity": "epic",
+        "price": 480,
+        "currency": "coins",
+        "primaryColor": "#ea580c",
+        "secondaryColor": "#18181b",
+        "accentColor": "#fde047",
+        "jerseyPattern": "tiger"
+      },
+      {
+        "id": "jersey_phantom",
+        "category": "jersey",
+        "name": {
+          "bn": "ফ্যান্টম ভায়োলেট প্রো",
+          "en": "Phantom Violet Pro"
+        },
+        "description": {
+          "bn": "ইন্ডোর-আউটডোর এপিক গ্র্যাডিয়েন্ট ডাবলস জার্সি",
+          "en": "Sleek ultraviolet gradient uniform"
+        },
+        "rarity": "epic",
+        "price": 540,
+        "currency": "coins",
+        "primaryColor": "#5b21b6",
+        "secondaryColor": "#1e1b4b",
+        "accentColor": "#c4b5fd",
+        "jerseyPattern": "chevron"
+      },
+      {
+        "id": "jersey_carbon_stealth",
+        "category": "jersey",
+        "name": {
+          "bn": "স্টেলথ কার্বন ব্লেড",
+          "en": "Stealth Carbon Weave"
+        },
+        "description": {
+          "bn": "ম্যাট ব্ল্যাক ও নিওন গ্রিন হাই-টেক কিট",
+          "en": "Matte obsidian weave with lime seam lines"
+        },
+        "rarity": "epic",
+        "price": 610,
+        "currency": "coins",
+        "primaryColor": "#111827",
+        "secondaryColor": "#030712",
+        "accentColor": "#84cc16",
+        "jerseyPattern": "stripe"
+      },
+      {
+        "id": "jersey_champion",
+        "category": "jersey",
+        "name": {
+          "bn": "গোল্ডেন চ্যাম্পিয়ন",
+          "en": "Golden Champion Regalia"
+        },
+        "description": {
+          "bn": "সোনালি ও সাদা প্রিমিয়াম টুর্নামেন্ট জার্সি",
+          "en": "Ivory & 24k gold championship uniform"
+        },
+        "rarity": "legendary",
+        "price": 80,
+        "currency": "gems",
+        "primaryColor": "#f8fafc",
+        "secondaryColor": "#0f172a",
+        "accentColor": "#f59e0b",
+        "jerseyPattern": "chevron"
+      },
+      {
+        "id": "jersey_aurora",
+        "category": "jersey",
+        "name": {
+          "bn": "অরোরা ফিনিক্স কিট",
+          "en": "Aurora Phoenix Vest"
+        },
+        "description": {
+          "bn": "রঙিন ক্রিস্টাল ফিনিক্স গ্রেডিয়েন্ট জার্সি",
+          "en": "Iridescent emerald-sapphire tournament vest"
+        },
+        "rarity": "legendary",
+        "price": 110,
+        "currency": "gems",
+        "primaryColor": "#047857",
+        "secondaryColor": "#1e3a8a",
+        "accentColor": "#fbbf24",
+        "jerseyPattern": "gradient"
+      },
+      {
+        "id": "jersey_royal_vip",
+        "category": "jersey",
+        "name": {
+          "bn": "সোভেরেইন রয়েল প্যাকেজ (VIP)",
+          "en": "Sovereign Gold VIP Suit"
+        },
+        "description": {
+          "bn": "সীমিত সংস্করণের ২৪কে গোল্ড ও অবসিডিয়ান কোর্ট কিট",
+          "en": "Limited Real-Money VIP 24K championship suit"
+        },
+        "rarity": "legendary",
+        "price": 4.99,
+        "currency": "money",
+        "isLimited": true,
+        "limitedTag": {
+          "bn": "লিমিটেড এডিশন",
+          "en": "LIMITED $"
+        },
+        "primaryColor": "#18181b",
+        "secondaryColor": "#b45309",
+        "accentColor": "#fde047",
+        "jerseyPattern": "tiger"
+      },
+      {
+        "id": "jersey_cyber_pulse",
+        "category": "jersey",
+        "name": {
+          "bn": "সাইবার নিয়োন স্যুট",
+          "en": "Cyber Neon Pulse"
+        },
+        "description": {
+          "bn": "ইলেকট্রিক পিঙ্ক ও ব্ল্যাক মাস্টার্স কিট",
+          "en": "Cyber crimson & electric blue arena jersey"
+        },
+        "rarity": "epic",
+        "price": 590,
+        "currency": "coins",
+        "primaryColor": "#9d174d",
+        "secondaryColor": "#0f172a",
+        "accentColor": "#22d3ee",
+        "jerseyPattern": "gradient"
+      },
+      {
+        "id": "head_none",
+        "category": "headgear",
+        "name": {
+          "bn": "কোনো হেডগিয়ার নয়",
+          "en": "Classic Clean"
+        },
+        "description": {
+          "bn": "হেডগিয়ার ছাড়া স্বাভাবিক লুক",
+          "en": "No headwear equipped"
+        },
+        "rarity": "common",
+        "price": 0,
+        "currency": "coins",
+        "primaryColor": "#64748b",
+        "secondaryColor": "#cbd5e1",
+        "accentColor": "#ffffff",
+        "headgearStyle": "none",
+        "starter": true
+      },
+      {
+        "id": "head_sweatband",
+        "category": "headgear",
+        "name": {
+          "bn": "অ্যাথলেটিক সোয়েটব্যান্ড",
+          "en": "Pro Sweatband"
+        },
+        "description": {
+          "bn": "কপালে স্পোর্টি টেরি-ক্লথ ব্যান্ড",
+          "en": "Crisp court sweatband for intense rallies"
+        },
+        "rarity": "common",
+        "price": 120,
+        "currency": "coins",
+        "primaryColor": "#e11d48",
+        "secondaryColor": "#ffffff",
+        "accentColor": "#fda4af",
+        "headgearStyle": "sweatband"
+      },
+      {
+        "id": "head_emerald_band",
+        "category": "headgear",
+        "name": {
+          "bn": "এমেরাল্ড হেডব্যান্ড",
+          "en": "Emerald Club Band"
+        },
+        "description": {
+          "bn": "মাঠের অফিশিয়াল সবুজ স্পোর্টস ব্যান্ড",
+          "en": "Official emerald breathable terry headband"
+        },
+        "rarity": "common",
+        "price": 135,
+        "currency": "coins",
+        "primaryColor": "#10b981",
+        "secondaryColor": "#064e3b",
+        "accentColor": "#a7f3d0",
+        "headgearStyle": "sweatband"
+      },
+      {
+        "id": "head_cap_navy",
+        "category": "headgear",
+        "name": {
+          "bn": "স্ট্রিট কোর্ট ক্যাপ",
+          "en": "Court Backwards Cap"
+        },
+        "description": {
+          "bn": "রিভার্স ব্রিম ক্লাসিক স্ট্রিট ক্যাপ",
+          "en": "Reversed-brim classic street badminton cap"
+        },
+        "rarity": "common",
+        "price": 190,
+        "currency": "coins",
+        "primaryColor": "#1e293b",
+        "secondaryColor": "#38bdf8",
+        "accentColor": "#f8fafc",
+        "headgearStyle": "cap"
+      },
+      {
+        "id": "head_ninja",
+        "category": "headgear",
+        "name": {
+          "bn": "ফ্লোটিং হেডব্যান্ড",
+          "en": "Flowing Ninja Band"
+        },
+        "description": {
+          "bn": "পেছনে ওড়া স্টাইলিশ রিবন ব্যান্ড",
+          "en": "Tailed cloth headband reacting to sprints"
+        },
+        "rarity": "rare",
+        "price": 290,
+        "currency": "coins",
+        "primaryColor": "#0f172a",
+        "secondaryColor": "#ef4444",
+        "accentColor": "#f87171",
+        "headgearStyle": "ninja"
+      },
+      {
+        "id": "head_ninja_azure",
+        "category": "headgear",
+        "name": {
+          "bn": "অ্যাজুর উইন্ড রিবন",
+          "en": "Azure Wind Ribbon"
+        },
+        "description": {
+          "bn": "গতিতে পেছনে দুলতে থাকা আকাশী রিবন",
+          "en": "Sky-blue tailed band fluttering mid-rally"
+        },
+        "rarity": "rare",
+        "price": 310,
+        "currency": "coins",
+        "primaryColor": "#0369a1",
+        "secondaryColor": "#38bdf8",
+        "accentColor": "#e0f2fe",
+        "headgearStyle": "ninja"
+      },
+      {
+        "id": "head_cap_crimson",
+        "category": "headgear",
+        "name": {
+          "bn": "রেড ডেভিল প্রো ক্যাপ",
+          "en": "Crimson Striker Cap"
+        },
+        "description": {
+          "bn": "রেসিং স্ট্রাইপসহ অ্যাথলেটিক ক্যাপ",
+          "en": "Racing-trim crimson outdoor cap"
+        },
+        "rarity": "rare",
+        "price": 340,
+        "currency": "coins",
+        "primaryColor": "#b91c1c",
+        "secondaryColor": "#f8fafc",
+        "accentColor": "#fbbf24",
+        "headgearStyle": "cap"
+      },
+      {
+        "id": "head_visor",
+        "category": "headgear",
+        "name": {
+          "bn": "টার্ফ সান ভাইজর",
+          "en": "Court Aero Visor"
+        },
+        "description": {
+          "bn": "হালকা অ্যারোডাইনামিক স্পোর্টস ভাইজর",
+          "en": "Lightweight aerodynamic court visor cap"
+        },
+        "rarity": "epic",
+        "price": 420,
+        "currency": "coins",
+        "primaryColor": "#0284c7",
+        "secondaryColor": "#f8fafc",
+        "accentColor": "#38bdf8",
+        "headgearStyle": "visor"
+      },
+      {
+        "id": "head_visor_gold",
+        "category": "headgear",
+        "name": {
+          "bn": "অ্যাম্বার প্রো ভাইজর",
+          "en": "Amber Floodlight Visor"
+        },
+        "description": {
+          "bn": "হাই-ফ্লাডলাইট গ্লেয়ার প্রোটেকশন ভাইজর",
+          "en": "Glare-shielded translucent amber visor"
+        },
+        "rarity": "epic",
+        "price": 460,
+        "currency": "coins",
+        "primaryColor": "#18181b",
+        "secondaryColor": "#f59e0b",
+        "accentColor": "#fde047",
+        "headgearStyle": "visor"
+      },
+      {
+        "id": "head_shades",
+        "category": "headgear",
+        "name": {
+          "bn": "নাইট শেডস গগলস",
+          "en": "Night Flash Shades"
+        },
+        "description": {
+          "bn": "স্টাইলিশ স্লিক স্পোর্টস সানগ্লাস",
+          "en": "Sleek tinted wraparound court eyewear"
+        },
+        "rarity": "epic",
+        "price": 540,
+        "currency": "coins",
+        "primaryColor": "#111827",
+        "secondaryColor": "#f59e0b",
+        "accentColor": "#fde047",
+        "headgearStyle": "shades"
+      },
+      {
+        "id": "head_shades_cyber",
+        "category": "headgear",
+        "name": {
+          "bn": "হলো ভিশন গগলস",
+          "en": "Holo Cyber Shades"
+        },
+        "description": {
+          "bn": "ফিউচারিস্টিক সায়ান ভিশন স্পোর্টস গ্লাস",
+          "en": "Iridescent cyan court tactical visor shades"
+        },
+        "rarity": "epic",
+        "price": 620,
+        "currency": "coins",
+        "primaryColor": "#0f172a",
+        "secondaryColor": "#22d3ee",
+        "accentColor": "#a5f3fc",
+        "headgearStyle": "shades"
+      },
+      {
+        "id": "head_crown",
+        "category": "headgear",
+        "name": {
+          "bn": "কোর্ট কিং ক্রাউন",
+          "en": "Smash Sovereign Crown"
+        },
+        "description": {
+          "bn": "টুর্নামেন্ট চ্যাম্পিয়নদের রাজকীয় মুকুট",
+          "en": "Gleaming gold crown for court legends"
+        },
+        "rarity": "legendary",
+        "price": 90,
+        "currency": "gems",
+        "primaryColor": "#f59e0b",
+        "secondaryColor": "#fef08a",
+        "accentColor": "#ef4444",
+        "headgearStyle": "crown"
+      },
+      {
+        "id": "head_ice_crown",
+        "category": "headgear",
+        "name": {
+          "bn": "ডায়মন্ড এইস ক্রাউন",
+          "en": "Diamond Ace Tiara"
+        },
+        "description": {
+          "bn": "প্ল্যাটিনাম ও আইস-ক্রিস্টাল চ্যাম্পিয়ন মুকুট",
+          "en": "Platinum-trimmed crystal tournament crown"
+        },
+        "rarity": "legendary",
+        "price": 115,
+        "currency": "gems",
+        "primaryColor": "#e2e8f0",
+        "secondaryColor": "#38bdf8",
+        "accentColor": "#ffffff",
+        "headgearStyle": "crown"
+      },
+      {
+        "id": "head_emperor_halo",
+        "category": "headgear",
+        "name": {
+          "bn": "এম্পেরর গোল্ড হ্যালো (VIP)",
+          "en": "Emperor 24K Crown"
+        },
+        "description": {
+          "bn": "সীমিত রিয়েল-মানি স্পেশাল রাজকীয় মুকুট",
+          "en": "Limited Real-Money VIP golden sovereign crown"
+        },
+        "rarity": "legendary",
+        "price": 3.99,
+        "currency": "money",
+        "isLimited": true,
+        "limitedTag": {
+          "bn": "লিমিটেড VIP",
+          "en": "LIMITED $"
+        },
+        "primaryColor": "#fbbf24",
+        "secondaryColor": "#fffbeb",
+        "accentColor": "#f97316",
+        "headgearStyle": "crown"
+      },
+      {
+        "id": "racket_club",
+        "category": "racket",
+        "name": {
+          "bn": "ক্লাব অ্যালয় র‍্যাকেট",
+          "en": "Club Alloy Racket"
+        },
+        "description": {
+          "bn": "সুস্থির কন্ট্রোলসহ স্ট্যান্ডার্ড র‍্যাকেট",
+          "en": "Reliable balanced aluminum-frame club racket"
+        },
+        "rarity": "common",
+        "price": 0,
+        "currency": "coins",
+        "primaryColor": "#475569",
+        "secondaryColor": "#cbd5e1",
+        "accentColor": "#34d399",
+        "frameShape": "oval",
+        "starter": true,
+        "perkLabel": {
+          "bn": "ব্যালান্সড স্ট্যাটস",
+          "en": "Balanced Control"
+        }
+      },
+      {
+        "id": "racket_breeze",
+        "category": "racket",
+        "name": {
+          "en": "Breeze Steel 100",
+          "bn": "ব্রিজ স্টিল ১০০"
+        },
+        "description": {
+          "en": "Smooth starter steel frame for steady clears",
+          "bn": "নির্ভুল ক্লিয়ারের জন্য টেকসই স্টিল ফ্রেম"
+        },
+        "rarity": "common",
+        "price": 130,
+        "currency": "coins",
+        "primaryColor": "#64748b",
+        "secondaryColor": "#e2e8f0",
+        "accentColor": "#38bdf8",
+        "frameShape": "oval",
+        "perk": {
+          "reachBonus": 2,
+          "powerGainMul": 1.02
+        },
+        "perkLabel": {
+          "en": "+2px Reach · +2% Power",
+          "bn": "+2px রিচ · +2% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_emerald_lite",
+        "category": "racket",
+        "name": {
+          "en": "Emerald Lite 200",
+          "bn": "এমেরাল্ড লাইট ২০০"
+        },
+        "description": {
+          "en": "Club green graphite composite with extra sweet spot",
+          "bn": "বড় সুইট-স্পটসহ গ্রিন গ্রাফাইট র‍্যাকেট"
+        },
+        "rarity": "common",
+        "price": 165,
+        "currency": "coins",
+        "primaryColor": "#065f46",
+        "secondaryColor": "#6ee7b7",
+        "accentColor": "#ffffff",
+        "frameShape": "isometric",
+        "perk": {
+          "reachBonus": 2,
+          "powerGainMul": 1.03
+        },
+        "perkLabel": {
+          "en": "+2px Reach · +3% Power",
+          "bn": "+2px রিচ · +3% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_ash_duo",
+        "category": "racket",
+        "name": {
+          "en": "Ashwood Classic",
+          "bn": "অ্যাশউড ক্লাসিক"
+        },
+        "description": {
+          "en": "Heritage matte frame tuned for crisp drop control",
+          "bn": "নিখুঁত নেট ড্রপের জন্য ক্লাসিক ব্যালান্সড ফ্রেম"
+        },
+        "rarity": "common",
+        "price": 185,
+        "currency": "coins",
+        "primaryColor": "#78350f",
+        "secondaryColor": "#fde68a",
+        "accentColor": "#f59e0b",
+        "frameShape": "oval",
+        "perk": {
+          "reachBonus": 3,
+          "powerGainMul": 1.02
+        },
+        "perkLabel": {
+          "en": "+3px Reach · +2% Power",
+          "bn": "+3px রিচ · +2% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_sparrow",
+        "category": "racket",
+        "name": {
+          "en": "Sparrow Feather 15",
+          "bn": "স্প্যারো ফেদার ১৫"
+        },
+        "description": {
+          "en": "Head-light maneuverable frame for quick defense",
+          "bn": "দ্রুত ডিফেন্সের জন্য হেড-লাইট অ্যারো ফ্রেম"
+        },
+        "rarity": "common",
+        "price": 210,
+        "currency": "coins",
+        "primaryColor": "#334155",
+        "secondaryColor": "#94a3b8",
+        "accentColor": "#f43f5e",
+        "frameShape": "aero",
+        "perk": {
+          "reachBonus": 3,
+          "powerGainMul": 1.03
+        },
+        "perkLabel": {
+          "en": "+3px Reach · +3% Power",
+          "bn": "+3px রিচ · +3% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_graphite_star",
+        "category": "racket",
+        "name": {
+          "en": "Graphite Star 250",
+          "bn": "গ্রাফাইট স্টার ২৫০"
+        },
+        "description": {
+          "en": "Twin-carbon shaft delivering reliable punch",
+          "bn": "স্থির শট ও পাওয়ারের জন্য টুইন-কার্বন শ্যাফ্ট"
+        },
+        "rarity": "common",
+        "price": 240,
+        "currency": "coins",
+        "primaryColor": "#1e293b",
+        "secondaryColor": "#e2e8f0",
+        "accentColor": "#22d3ee",
+        "frameShape": "isometric",
+        "perk": {
+          "reachBonus": 3,
+          "powerGainMul": 1.04
+        },
+        "perkLabel": {
+          "en": "+3px Reach · +4% Power",
+          "bn": "+3px রিচ · +4% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_carbon",
+        "category": "racket",
+        "name": {
+          "en": "Carbon Striker 300",
+          "bn": "কার্বন স্ট্রাইকার ৩০০"
+        },
+        "description": {
+          "en": "Crisp carbon weave with +4px hit reach",
+          "bn": "দ্রুত সুইং ও বাড়তি সুইট-স্পট রেঞ্জ"
+        },
+        "rarity": "rare",
+        "price": 320,
+        "currency": "coins",
+        "primaryColor": "#1e293b",
+        "secondaryColor": "#38bdf8",
+        "accentColor": "#e0f2fe",
+        "frameShape": "isometric",
+        "perk": {
+          "reachBonus": 4,
+          "powerGainMul": 1.05
+        },
+        "perkLabel": {
+          "en": "+4px Reach · +5% Power",
+          "bn": "+4px রিচ · +5% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_falcon_wing",
+        "category": "racket",
+        "name": {
+          "en": "Falcon Wing 400",
+          "bn": "ফ্যালকন উইং ৪০০"
+        },
+        "description": {
+          "en": "Slender aerodynamic bevel slicing through rallies",
+          "bn": "অ্যারোডাইনামিক ফ্রেমে ঝড়ো র‍্যালি স্পিড"
+        },
+        "rarity": "rare",
+        "price": 350,
+        "currency": "coins",
+        "primaryColor": "#0f766e",
+        "secondaryColor": "#5eead4",
+        "accentColor": "#facc15",
+        "frameShape": "aero",
+        "perk": {
+          "reachBonus": 4,
+          "powerGainMul": 1.06
+        },
+        "perkLabel": {
+          "en": "+4px Reach · +6% Power",
+          "bn": "+4px রিচ · +6% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_cobalt_edge",
+        "category": "racket",
+        "name": {
+          "en": "Cobalt Edge 500",
+          "bn": "কোবাল্ট এজ ৫০০"
+        },
+        "description": {
+          "en": "Extended shaft adding 5px net & overhead reach",
+          "bn": "বাড়তি শ্যাফ্ট লেন্থসহ ৫px অতিরিক্ত রিচ"
+        },
+        "rarity": "rare",
+        "price": 380,
+        "currency": "coins",
+        "primaryColor": "#1d4ed8",
+        "secondaryColor": "#93c5fd",
+        "accentColor": "#ffffff",
+        "frameShape": "isometric",
+        "perk": {
+          "reachBonus": 5,
+          "powerGainMul": 1.05
+        },
+        "perkLabel": {
+          "en": "+5px Reach · +5% Power",
+          "bn": "+5px রিচ · +5% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_crimson_swift",
+        "category": "racket",
+        "name": {
+          "en": "Crimson Swift 6",
+          "bn": "ক্রিমসন সুইফট ৬"
+        },
+        "description": {
+          "en": "Stiff frame boosting mid-court flat drive snap",
+          "bn": "মিড-কোর্ট ড্রাইভ শটে বাড়তি গতি"
+        },
+        "rarity": "rare",
+        "price": 410,
+        "currency": "coins",
+        "primaryColor": "#be123c",
+        "secondaryColor": "#fda4af",
+        "accentColor": "#fde047",
+        "frameShape": "teardrop",
+        "perk": {
+          "reachBonus": 4,
+          "powerGainMul": 1.07
+        },
+        "perkLabel": {
+          "en": "+4px Reach · +7% Power",
+          "bn": "+4px রিচ · +7% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_titanium_mesh",
+        "category": "racket",
+        "name": {
+          "en": "Titanium Mesh 77",
+          "bn": "টাইটানিয়াম মেশ ৭৭"
+        },
+        "description": {
+          "en": "Titanium-reinforced crown resisting string torque",
+          "bn": "শক্তিশালী ফ্রেমে স্ট্রিং টেনশন ধরে রাখে"
+        },
+        "rarity": "rare",
+        "price": 440,
+        "currency": "coins",
+        "primaryColor": "#475569",
+        "secondaryColor": "#f1f5f9",
+        "accentColor": "#34d399",
+        "frameShape": "aero",
+        "perk": {
+          "reachBonus": 5,
+          "powerGainMul": 1.06
+        },
+        "perkLabel": {
+          "en": "+5px Reach · +6% Power",
+          "bn": "+5px রিচ · +6% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_monsoon",
+        "category": "racket",
+        "name": {
+          "en": "Monsoon Cut X2",
+          "bn": "মনসুন কাট এক্স২"
+        },
+        "description": {
+          "en": "Teardrop power pocket built for steep drops",
+          "bn": "ডিপ ক্লিয়ার ও শার্প ড্রপের আদর্শ সমন্বয়"
+        },
+        "rarity": "rare",
+        "price": 465,
+        "currency": "coins",
+        "primaryColor": "#0369a1",
+        "secondaryColor": "#0ea5e9",
+        "accentColor": "#a7f3d0",
+        "frameShape": "teardrop",
+        "perk": {
+          "reachBonus": 5,
+          "powerGainMul": 1.07
+        },
+        "perkLabel": {
+          "en": "+5px Reach · +7% Power",
+          "bn": "+5px রিচ · +7% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_jade_wave",
+        "category": "racket",
+        "name": {
+          "en": "Jade Wave 66",
+          "bn": "জেড ওয়েভ ৬৬"
+        },
+        "description": {
+          "en": "High-repulsion jade weave for crisp clear shots",
+          "bn": "হাই-রিপালশন স্ট্রিংসহ গভীর ব্যাককোর্ট শট"
+        },
+        "rarity": "rare",
+        "price": 485,
+        "currency": "coins",
+        "primaryColor": "#047857",
+        "secondaryColor": "#a7f3d0",
+        "accentColor": "#fbbf24",
+        "frameShape": "isometric",
+        "perk": {
+          "reachBonus": 5,
+          "powerGainMul": 1.08
+        },
+        "perkLabel": {
+          "en": "+5px Reach · +8% Power",
+          "bn": "+5px রিচ · +8% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_venom",
+        "category": "racket",
+        "name": {
+          "en": "Venom Fang Pro",
+          "bn": "ভেনম ফ্যাং প্রো"
+        },
+        "description": {
+          "en": "High-tension neon strings · +12% Power gain",
+          "bn": "হাই-টেনশন স্ট্রিং ও দ্রুত পাওয়ার চার্জ"
+        },
+        "rarity": "epic",
+        "price": 580,
+        "currency": "coins",
+        "primaryColor": "#064e3b",
+        "secondaryColor": "#10b981",
+        "accentColor": "#a3e635",
+        "frameShape": "teardrop",
+        "perk": {
+          "reachBonus": 5,
+          "powerGainMul": 1.12
+        },
+        "perkLabel": {
+          "en": "+5px Reach · +12% Power",
+          "bn": "+5px রিচ · +12% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_blaze_force",
+        "category": "racket",
+        "name": {
+          "en": "Blaze Force 880",
+          "bn": "ব্লেজ ফোর্স ৮৮০"
+        },
+        "description": {
+          "en": "Heavy-head smash specialist with molten trim",
+          "bn": "হেভি-হেড স্ম্যাশ স্পেশালিস্ট প্রো র‍্যাকেট"
+        },
+        "rarity": "epic",
+        "price": 620,
+        "currency": "coins",
+        "primaryColor": "#9a3412",
+        "secondaryColor": "#fb923c",
+        "accentColor": "#fef08a",
+        "frameShape": "isometric",
+        "perk": {
+          "reachBonus": 6,
+          "powerGainMul": 1.11
+        },
+        "perkLabel": {
+          "en": "+6px Reach · +11% Power",
+          "bn": "+6px রিচ · +11% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_cyclone_z",
+        "category": "racket",
+        "name": {
+          "en": "Cyclone Z-Force",
+          "bn": "সাইক্লোন জেড-ফোর্স"
+        },
+        "description": {
+          "en": "Vortex frame geometry stabilizing fast drives",
+          "bn": "ফ্ল্যাট ড্রাইভ ও কাউন্টার অ্যাটাকে অসাধারণ"
+        },
+        "rarity": "epic",
+        "price": 660,
+        "currency": "coins",
+        "primaryColor": "#312e81",
+        "secondaryColor": "#818cf8",
+        "accentColor": "#38bdf8",
+        "frameShape": "aero",
+        "perk": {
+          "reachBonus": 6,
+          "powerGainMul": 1.12
+        },
+        "perkLabel": {
+          "en": "+6px Reach · +12% Power",
+          "bn": "+6px রিচ · +12% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_obsidian_arc",
+        "category": "racket",
+        "name": {
+          "en": "Obsidian Arc 9",
+          "bn": "অবসিডিয়ান আর্ক ৯"
+        },
+        "description": {
+          "en": "7px reach advantage across defensive dives",
+          "bn": "ডিফেন্সিভ ডাইভে ৭px অতিরিক্ত রিচ"
+        },
+        "rarity": "epic",
+        "price": 710,
+        "currency": "coins",
+        "primaryColor": "#0f172a",
+        "secondaryColor": "#64748b",
+        "accentColor": "#f43f5e",
+        "frameShape": "isometric",
+        "perk": {
+          "reachBonus": 7,
+          "powerGainMul": 1.1
+        },
+        "perkLabel": {
+          "en": "+7px Reach · +10% Power",
+          "bn": "+7px রিচ · +10% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_glacier_mint",
+        "category": "racket",
+        "name": {
+          "en": "Glacier Mint Pro",
+          "bn": "গ্লেসিয়ার মিন্ট প্রো"
+        },
+        "description": {
+          "en": "Cryo-cured carbon shaft charging smashes faster",
+          "bn": "অति দ্রুত স্ম্যাশ মিটার পূর্ণ করে"
+        },
+        "rarity": "epic",
+        "price": 750,
+        "currency": "coins",
+        "primaryColor": "#0f766e",
+        "secondaryColor": "#2dd4bf",
+        "accentColor": "#ffffff",
+        "frameShape": "aero",
+        "perk": {
+          "reachBonus": 6,
+          "powerGainMul": 1.13
+        },
+        "perkLabel": {
+          "en": "+6px Reach · +13% Power",
+          "bn": "+6px রিচ · +13% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_scarlet_sabre",
+        "category": "racket",
+        "name": {
+          "en": "Scarlet Sabre S",
+          "bn": "স্কারলেট স্যাবার এস"
+        },
+        "description": {
+          "en": "Razor-thin aero edge built for steep net kills",
+          "bn": "নেট কিল ও ক্রস-স্ম্যাশের জন্য সেরা"
+        },
+        "rarity": "epic",
+        "price": 790,
+        "currency": "coins",
+        "primaryColor": "#881337",
+        "secondaryColor": "#f43f5e",
+        "accentColor": "#fde047",
+        "frameShape": "teardrop",
+        "perk": {
+          "reachBonus": 6,
+          "powerGainMul": 1.14
+        },
+        "perkLabel": {
+          "en": "+6px Reach · +14% Power",
+          "bn": "+6px রিচ · +14% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_storm_breaker",
+        "category": "racket",
+        "name": {
+          "en": "Storm Breaker 7",
+          "bn": "স্টর্ম ব্রেকার ৭"
+        },
+        "description": {
+          "en": "Dual-whip flex shaft amplifying overhead smashes",
+          "bn": "ওভারহেড স্ম্যাশে বাড়তি ফ্লেক্স গতি"
+        },
+        "rarity": "epic",
+        "price": 830,
+        "currency": "coins",
+        "primaryColor": "#1e1b4b",
+        "secondaryColor": "#6366f1",
+        "accentColor": "#22d3ee",
+        "frameShape": "isometric",
+        "perk": {
+          "reachBonus": 7,
+          "powerGainMul": 1.13
+        },
+        "perkLabel": {
+          "en": "+7px Reach · +13% Power",
+          "bn": "+7px রিচ · +13% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_dragon_pulse",
+        "category": "racket",
+        "name": {
+          "en": "Dragon Pulse V",
+          "bn": "ড্রাগন পালস ভি"
+        },
+        "description": {
+          "en": "Tournament-grade crimson dragon tension frame",
+          "bn": "টুর্নামেন্ট গ্রেড ড্রাগন স্ট্রিং ফ্রেম"
+        },
+        "rarity": "epic",
+        "price": 55,
+        "currency": "gems",
+        "primaryColor": "#7f1d1d",
+        "secondaryColor": "#ef4444",
+        "accentColor": "#fbbf24",
+        "frameShape": "teardrop",
+        "perk": {
+          "reachBonus": 7,
+          "powerGainMul": 1.14
+        },
+        "perkLabel": {
+          "en": "+7px Reach · +14% Power",
+          "bn": "+7px রিচ · +14% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_thunder",
+        "category": "racket",
+        "name": {
+          "en": "Thunderbolt X",
+          "bn": "থান্ডারবোল্ট এক্স"
+        },
+        "description": {
+          "en": "Twin-carbon frame · +7px Reach · +16% Power",
+          "bn": "অতি দ্রুত স্ম্যাশ চার্জ ও বড় রিচ"
+        },
+        "rarity": "legendary",
+        "price": 85,
+        "currency": "gems",
+        "primaryColor": "#b45309",
+        "secondaryColor": "#fbbf24",
+        "accentColor": "#fef08a",
+        "frameShape": "isometric",
+        "perk": {
+          "reachBonus": 7,
+          "powerGainMul": 1.16
+        },
+        "perkLabel": {
+          "en": "+7px Reach · +16% Power",
+          "bn": "+7px রিচ · +16% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_astrox_apex",
+        "category": "racket",
+        "name": {
+          "en": "Astrox Apex 99",
+          "bn": "অ্যাস্ট্রক্স এপেক্স ৯৯"
+        },
+        "description": {
+          "en": "Pro tungsten balance weighting explosive smashes",
+          "bn": "টাংস্টেন ব্যালেন্সে বিস্ফোরক স্ম্যাশ পাওয়ার"
+        },
+        "rarity": "legendary",
+        "price": 105,
+        "currency": "gems",
+        "primaryColor": "#1e293b",
+        "secondaryColor": "#f97316",
+        "accentColor": "#fde047",
+        "frameShape": "teardrop",
+        "perk": {
+          "reachBonus": 8,
+          "powerGainMul": 1.17
+        },
+        "perkLabel": {
+          "en": "+8px Reach · +17% Power",
+          "bn": "+8px রিচ · +17% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_hyperion_lux",
+        "category": "racket",
+        "name": {
+          "en": "Hyperion Lux Tour",
+          "bn": "হাইপেরিয়ন লাক্স ট্যুর"
+        },
+        "description": {
+          "en": "Ultralight aerospace weave with +8px hit window",
+          "bn": "অ্যারোস্পেস কার্বন উইভে +৮px হিট রেঞ্জ"
+        },
+        "rarity": "legendary",
+        "price": 120,
+        "currency": "gems",
+        "primaryColor": "#4c1d95",
+        "secondaryColor": "#a855f7",
+        "accentColor": "#e0f2fe",
+        "frameShape": "aero",
+        "perk": {
+          "reachBonus": 8,
+          "powerGainMul": 1.18
+        },
+        "perkLabel": {
+          "en": "+8px Reach · +18% Power",
+          "bn": "+8px রিচ · +18% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_valkyrie_frost",
+        "category": "racket",
+        "name": {
+          "en": "Valkyrie Frost IX",
+          "bn": "ভালকিরি ফ্রস্ট ৯"
+        },
+        "description": {
+          "en": "Glacial precision head for unstoppable cross-drops",
+          "bn": "আইসি ক্রস-ড্রপ ও স্ম্যাশের মাস্টার র‍্যাকেট"
+        },
+        "rarity": "legendary",
+        "price": 135,
+        "currency": "gems",
+        "primaryColor": "#0c4a6e",
+        "secondaryColor": "#38bdf8",
+        "accentColor": "#f8fafc",
+        "frameShape": "isometric",
+        "perk": {
+          "reachBonus": 9,
+          "powerGainMul": 1.17
+        },
+        "perkLabel": {
+          "en": "+9px Reach · +17% Power",
+          "bn": "+9px রিচ · +17% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_inferno_phoenix",
+        "category": "racket",
+        "name": {
+          "en": "Inferno Phoenix Z",
+          "bn": "ইনফার্নো ফিনিক্স জেড"
+        },
+        "description": {
+          "en": "Blazing +20% smash meter fill on every rally hit",
+          "bn": "প্রতি হিটে +২০% দ্রুত পাওয়ার চার্জ"
+        },
+        "rarity": "legendary",
+        "price": 150,
+        "currency": "gems",
+        "primaryColor": "#7c2d12",
+        "secondaryColor": "#ef4444",
+        "accentColor": "#facc15",
+        "frameShape": "teardrop",
+        "perk": {
+          "reachBonus": 8,
+          "powerGainMul": 1.2
+        },
+        "perkLabel": {
+          "en": "+8px Reach · +20% Power",
+          "bn": "+8px রিচ · +20% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_eclipse_prime",
+        "category": "racket",
+        "name": {
+          "en": "Eclipse Prime 01",
+          "bn": "এক্লিপ্স প্রাইম ০১"
+        },
+        "description": {
+          "en": "Stealth pro signature carbon blade",
+          "bn": "প্রো সিগনেচার ব্ল্যাক-নিওন কার্বন ব্লেড"
+        },
+        "rarity": "legendary",
+        "price": 165,
+        "currency": "gems",
+        "primaryColor": "#09090b",
+        "secondaryColor": "#a855f7",
+        "accentColor": "#34d399",
+        "frameShape": "aero",
+        "perk": {
+          "reachBonus": 9,
+          "powerGainMul": 1.19
+        },
+        "perkLabel": {
+          "en": "+9px Reach · +19% Power",
+          "bn": "+9px রিচ · +19% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_zenith_emerald",
+        "category": "racket",
+        "name": {
+          "en": "Zenith Emerald Tour",
+          "bn": "জেনিথ এমেরাল্ড ট্যুর"
+        },
+        "description": {
+          "en": "Master series club flagship celebrating the court",
+          "bn": "ক্লাব ফ্ল্যাগশিপ মাস্টার সিরিজ র‍্যাকেট"
+        },
+        "rarity": "legendary",
+        "price": 175,
+        "currency": "gems",
+        "primaryColor": "#022c22",
+        "secondaryColor": "#10b981",
+        "accentColor": "#fde047",
+        "frameShape": "isometric",
+        "perk": {
+          "reachBonus": 9,
+          "powerGainMul": 1.2
+        },
+        "perkLabel": {
+          "en": "+9px Reach · +20% Power",
+          "bn": "+9px রিচ · +20% পাওয়ার"
+        }
+      },
+      {
+        "id": "racket_sovereign_gold",
+        "category": "racket",
+        "name": {
+          "bn": "সোভেরেইন গোল্ড ২৪কে (VIP)",
+          "en": "Sovereign 24K Gold VIP"
+        },
+        "description": {
+          "bn": "লিমিটেড রিয়েল-মানি স্পেশাল — সর্বোচ্চ +১০px রিচ ও +২২% পাওয়ার",
+          "en": "Limited Real-Money Masterpiece · +10px Reach · +22% Power"
+        },
+        "rarity": "legendary",
+        "price": 7.99,
+        "currency": "money",
+        "isLimited": true,
+        "limitedTag": {
+          "bn": "লিমিটেড VIP",
+          "en": "LIMITED $"
+        },
+        "primaryColor": "#78350f",
+        "secondaryColor": "#facc15",
+        "accentColor": "#ffffff",
+        "frameShape": "aero",
+        "perk": {
+          "reachBonus": 10,
+          "powerGainMul": 1.22
+        },
+        "perkLabel": {
+          "bn": "+১০px রিচ · +২২% পাওয়ার",
+          "en": "+10px Reach · +22% Power"
+        }
+      },
+      {
+        "id": "racket_celestial_dragon",
+        "category": "racket",
+        "name": {
+          "bn": "সেলেস্টিয়াল ড্রাগন X (VIP)",
+          "en": "Celestial Dragon X VIP"
+        },
+        "description": {
+          "bn": "লিমিটেড রিয়েল-মানি ক্রিমসন ড্রাগন অ্যারো ব্লেড",
+          "en": "Limited Real-Money Dragon Aero · +9px Reach · +24% Power"
+        },
+        "rarity": "legendary",
+        "price": 9.99,
+        "currency": "money",
+        "isLimited": true,
+        "limitedTag": {
+          "bn": "এক্সক্লুসিভ $",
+          "en": "VIP DROP"
+        },
+        "primaryColor": "#450a0a",
+        "secondaryColor": "#f59e0b",
+        "accentColor": "#38bdf8",
+        "frameShape": "teardrop",
+        "perk": {
+          "reachBonus": 9,
+          "powerGainMul": 1.24
+        },
+        "perkLabel": {
+          "bn": "+৯px রিচ · +২৪% পাওয়ার",
+          "en": "+9px Reach · +24% Power"
+        }
+      },
+      {
+        "id": "shoes_court",
+        "category": "shoes",
+        "name": {
+          "bn": "ক্লাসিক কোর্ট ট্রেইনার",
+          "en": "Classic Court Trainers"
+        },
+        "description": {
+          "bn": "নন-মার্কিং সোল ও স্বাভাবিক গ্রিপ",
+          "en": "Standard non-marking court grip sneakers"
+        },
+        "rarity": "common",
+        "price": 0,
+        "currency": "coins",
+        "primaryColor": "#f8fafc",
+        "secondaryColor": "#334155",
+        "accentColor": "#0d7a5f",
+        "starter": true,
+        "perkLabel": {
+          "bn": "স্ট্যান্ডার্ড স্পিড",
+          "en": "Standard Footwork"
+        }
+      },
+      {
+        "id": "shoes_gum_basic",
+        "category": "shoes",
+        "name": {
+          "bn": "গাম-সোল ক্লাব গ্রিপ",
+          "en": "Gum-Sole Club Grip"
+        },
+        "description": {
+          "bn": "হালকা অ্যাক্রিলিক কোর্ট ট্র্যাকশন",
+          "en": "Reliable gum rubber tread · +2% Speed"
+        },
+        "rarity": "common",
+        "price": 160,
+        "currency": "coins",
+        "primaryColor": "#cbd5e1",
+        "secondaryColor": "#92400e",
+        "accentColor": "#0f172a",
+        "perk": {
+          "speedMul": 1.02,
+          "staminaRegenMul": 1.03
+        },
+        "perkLabel": {
+          "bn": "+২% স্পিড · +৩% স্ট্যামিনা",
+          "en": "+2% Speed · +3% Stamina"
+        }
+      },
+      {
+        "id": "shoes_aero",
+        "category": "shoes",
+        "name": {
+          "bn": "স্প্রিন্ট অ্যারো ৯",
+          "en": "Sprint Aero IX"
+        },
+        "description": {
+          "bn": "হালকা জাল বডি ও +৪% মুভমেন্ট স্পিড",
+          "en": "Featherweight mesh · +4% court speed"
+        },
+        "rarity": "rare",
+        "price": 250,
+        "currency": "coins",
+        "primaryColor": "#0284c7",
+        "secondaryColor": "#ffffff",
+        "accentColor": "#7dd3fc",
+        "perk": {
+          "speedMul": 1.04,
+          "staminaRegenMul": 1.06
+        },
+        "perkLabel": {
+          "bn": "+৪% স্পিড · +৬% স্ট্যামিনা",
+          "en": "+4% Speed · +6% Stamina"
+        }
+      },
+      {
+        "id": "shoes_emerald_glide",
+        "category": "shoes",
+        "name": {
+          "bn": "এমেরাল্ড গ্লাইড প্রো",
+          "en": "Emerald Glide Pro"
+        },
+        "description": {
+          "bn": "উন্নত কুশনিং ও দ্রুত কর্নার টার্ন",
+          "en": "Cushioned heel · +5% Speed · +8% Stamina"
+        },
+        "rarity": "rare",
+        "price": 340,
+        "currency": "coins",
+        "primaryColor": "#059669",
+        "secondaryColor": "#0f172a",
+        "accentColor": "#6ee7b7",
+        "perk": {
+          "speedMul": 1.05,
+          "staminaRegenMul": 1.08
+        },
+        "perkLabel": {
+          "bn": "+৫% স্পিড · +৮% স্ট্যামিনা",
+          "en": "+5% Speed · +8% Stamina"
+        }
+      },
+      {
+        "id": "shoes_magma",
+        "category": "shoes",
+        "name": {
+          "bn": "ম্যাগমা ড্যাশ বুট",
+          "en": "Magma Dash Runners"
+        },
+        "description": {
+          "bn": "দ্রুত ড্যাশ রিকভারি ও +৬% স্পিড",
+          "en": "Responsive sole · +6% speed & +12% regen"
+        },
+        "rarity": "epic",
+        "price": 490,
+        "currency": "coins",
+        "primaryColor": "#991b1b",
+        "secondaryColor": "#f97316",
+        "accentColor": "#fde047",
+        "perk": {
+          "speedMul": 1.06,
+          "staminaRegenMul": 1.12
+        },
+        "perkLabel": {
+          "bn": "+৬% স্পিড · +১২% স্ট্যামিনা",
+          "en": "+6% Speed · +12% Stamina"
+        }
+      },
+      {
+        "id": "shoes_carbon_step",
+        "category": "shoes",
+        "name": {
+          "bn": "কার্বন স্টেপ এক্স",
+          "en": "Carbon Step X"
+        },
+        "description": {
+          "bn": "কার্বন প্লেট সাপোর্ট ও +৭% ফুটওয়ার্ক স্পিড",
+          "en": "Carbon torsion plate · +7% Speed · +12% Stamina"
+        },
+        "rarity": "epic",
+        "price": 620,
+        "currency": "coins",
+        "primaryColor": "#1e1b4b",
+        "secondaryColor": "#6366f1",
+        "accentColor": "#38bdf8",
+        "perk": {
+          "speedMul": 1.07,
+          "staminaRegenMul": 1.12
+        },
+        "perkLabel": {
+          "bn": "+৭% স্পিড · +১২% স্ট্যামিনা",
+          "en": "+7% Speed · +12% Stamina"
+        }
+      },
+      {
+        "id": "shoes_volt",
+        "category": "shoes",
+        "name": {
+          "bn": "ভোল্ট গোল্ড রানার্স",
+          "en": "Volt Gold Runners"
+        },
+        "description": {
+          "bn": "সর্বোচ্চ ফুটওয়ার্ক ও অ্যারেনা গ্রিপ",
+          "en": "Pro elite tread · +8% speed & +15% regen"
+        },
+        "rarity": "legendary",
+        "price": 70,
+        "currency": "gems",
+        "primaryColor": "#18181b",
+        "secondaryColor": "#facc15",
+        "accentColor": "#ffffff",
+        "perk": {
+          "speedMul": 1.08,
+          "staminaRegenMul": 1.15
+        },
+        "perkLabel": {
+          "bn": "+৮% স্পিড · +১৫% স্ট্যামিনা",
+          "en": "+8% Speed · +15% Stamina"
+        }
+      },
+      {
+        "id": "shoes_phantom_air",
+        "category": "shoes",
+        "name": {
+          "bn": "ফ্যান্টম এয়ার এলিট",
+          "en": "Phantom Air Elite"
+        },
+        "description": {
+          "bn": "অতি হালকা প্রো বাউন্স ও +৯% স্পিড",
+          "en": "Air-chamber sole · +9% Speed · +16% Stamina"
+        },
+        "rarity": "legendary",
+        "price": 95,
+        "currency": "gems",
+        "primaryColor": "#312e81",
+        "secondaryColor": "#22d3ee",
+        "accentColor": "#e0f2fe",
+        "perk": {
+          "speedMul": 1.09,
+          "staminaRegenMul": 1.16
+        },
+        "perkLabel": {
+          "bn": "+৯% স্পিড · +১৬% স্ট্যামিনা",
+          "en": "+9% Speed · +16% Stamina"
+        }
+      },
+      {
+        "id": "shoes_crimson_jet",
+        "category": "shoes",
+        "name": {
+          "bn": "ক্রিমসন জেট প্রো",
+          "en": "Crimson Jet Stride"
+        },
+        "description": {
+          "bn": "বিস্ফোরক লঞ্জ গ্রিপ ও +৮% স্পিড",
+          "en": "Zero-slip court sole · +8% Speed · +18% Stamina"
+        },
+        "rarity": "legendary",
+        "price": 110,
+        "currency": "gems",
+        "primaryColor": "#7f1d1d",
+        "secondaryColor": "#f8fafc",
+        "accentColor": "#fbbf24",
+        "perk": {
+          "speedMul": 1.08,
+          "staminaRegenMul": 1.18
+        },
+        "perkLabel": {
+          "bn": "+৮% স্পিড · +১৮% স্ট্যামিনা",
+          "en": "+8% Speed · +18% Stamina"
+        }
+      },
+      {
+        "id": "shoes_titanium_apex",
+        "category": "shoes",
+        "name": {
+          "bn": "টাইটানিয়াম এপেক্স বুট (VIP)",
+          "en": "Titanium Apex Boots VIP"
+        },
+        "description": {
+          "bn": "লিমিটেড রিয়েল-মানি স্পেশাল — +১১% স্পিড ও +২০% স্ট্যামিনা",
+          "en": "Limited Real-Money VIP tread · +11% Speed · +20% Regen"
+        },
+        "rarity": "legendary",
+        "price": 4.49,
+        "currency": "money",
+        "isLimited": true,
+        "limitedTag": {
+          "bn": "লিমিটেড VIP",
+          "en": "LIMITED $"
+        },
+        "primaryColor": "#09090b",
+        "secondaryColor": "#f59e0b",
+        "accentColor": "#fde047",
+        "perk": {
+          "speedMul": 1.11,
+          "staminaRegenMul": 1.2
+        },
+        "perkLabel": {
+          "bn": "+১১% স্পিড · +২০% স্ট্যামিনা",
+          "en": "+11% Speed · +20% Stamina"
+        }
+      },
+      {
+        "id": "shoes_mint_pulse",
+        "category": "shoes",
+        "name": {
+          "bn": "মিন্ট পালস স্প্রিন্টার",
+          "en": "Mint Pulse Sprinters"
+        },
+        "description": {
+          "bn": "দ্রুত পায়ের মুভমেন্টের জন্য মিন্ট-হোয়াইট জুতা",
+          "en": "Breathable mint sprint shoes · +5% Speed"
+        },
+        "rarity": "rare",
+        "price": 295,
+        "currency": "coins",
+        "primaryColor": "#14b8a6",
+        "secondaryColor": "#f8fafc",
+        "accentColor": "#0f172a",
+        "perk": {
+          "speedMul": 1.05,
+          "staminaRegenMul": 1.05
+        },
+        "perkLabel": {
+          "bn": "+৫% স্পিড · +৫% স্ট্যামিনা",
+          "en": "+5% Speed · +5% Stamina"
+        }
+      },
+      {
+        "id": "trail_classic",
+        "category": "trail",
+        "name": {
+          "bn": "ক্লাসিক হোয়াইট ফেদার",
+          "en": "Classic Feather Breeze"
+        },
+        "description": {
+          "bn": "পরিচ্ছন্ন সাদা শাটল ট্রেইল",
+          "en": "Clean white shuttle flight arc"
+        },
+        "rarity": "common",
+        "price": 0,
+        "currency": "coins",
+        "primaryColor": "#f8fafc",
+        "secondaryColor": "#cbd5e1",
+        "accentColor": "#94a3b8",
+        "starter": true
+      },
+      {
+        "id": "trail_mist",
+        "category": "trail",
+        "name": {
+          "bn": "আকাশী মিস্ট ট্রেইল",
+          "en": "Sky Mist Arc"
+        },
+        "description": {
+          "bn": "নরম নীলাভ শাটল বাতাসের রেখা",
+          "en": "Soft sky-blue airflow streak behind clears"
+        },
+        "rarity": "common",
+        "price": 150,
+        "currency": "coins",
+        "primaryColor": "#bae6fd",
+        "secondaryColor": "#38bdf8",
+        "accentColor": "#f0f9ff"
+      },
+      {
+        "id": "trail_emerald",
+        "category": "trail",
+        "name": {
+          "bn": "এমেরাল্ড উইন্ড ট্রেইল",
+          "en": "Emerald Wind Stream"
+        },
+        "description": {
+          "bn": "সবুজ ঝলমলে শাটল বাতাস ট্রেইল",
+          "en": "Crisp mint-green wind ribbons behind shots"
+        },
+        "rarity": "rare",
+        "price": 240,
+        "currency": "coins",
+        "primaryColor": "#34d399",
+        "secondaryColor": "#10b981",
+        "accentColor": "#d1fae5"
+      },
+      {
+        "id": "trail_crimson_cut",
+        "category": "trail",
+        "name": {
+          "bn": "ক্রিমসন স্ল্যাশ ট্রেইল",
+          "en": "Crimson Slash Arc"
+        },
+        "description": {
+          "bn": "তীক্ষ্ণ লাল রিবন শাটল ফ্লাইট",
+          "en": "Sharp ruby ribbon trailing fast flat drives"
+        },
+        "rarity": "rare",
+        "price": 310,
+        "currency": "coins",
+        "primaryColor": "#fb7185",
+        "secondaryColor": "#e11d48",
+        "accentColor": "#ffe4e6"
+      },
+      {
+        "id": "trail_inferno",
+        "category": "trail",
+        "name": {
+          "bn": "ইনফার্নো ফ্লেম ট্রেইল",
+          "en": "Inferno Flame Trail"
+        },
+        "description": {
+          "bn": "আগুনের ফুলকিসহ বিধ্বংসী স্ম্যাশ ট্রেইল",
+          "en": "Blazing amber embers on every smash"
+        },
+        "rarity": "epic",
+        "price": 510,
+        "currency": "coins",
+        "primaryColor": "#f97316",
+        "secondaryColor": "#ef4444",
+        "accentColor": "#fef08a"
+      },
+      {
+        "id": "trail_void_violet",
+        "category": "trail",
+        "name": {
+          "bn": "ভয়েড প্লাজমা ট্রেইল",
+          "en": "Void Plasma Stream"
+        },
+        "description": {
+          "bn": "নিওন বেগুনি প্লাজমা শাটল ট্রেইল",
+          "en": "Deep ultraviolet plasma wake on power shots"
+        },
+        "rarity": "epic",
+        "price": 580,
+        "currency": "coins",
+        "primaryColor": "#a855f7",
+        "secondaryColor": "#6366f1",
+        "accentColor": "#f3e8ff"
+      },
+      {
+        "id": "trail_frost_spark",
+        "category": "trail",
+        "name": {
+          "bn": "আইস ক্রিস্টাল ট্রেইল",
+          "en": "Frost Crystal Wake"
+        },
+        "description": {
+          "bn": "তুষারকণার ঝিকিমিকি শাটল স্ট্রিম",
+          "en": "Crystalline frost glint along high lobs"
+        },
+        "rarity": "epic",
+        "price": 640,
+        "currency": "coins",
+        "primaryColor": "#67e8f9",
+        "secondaryColor": "#0284c7",
+        "accentColor": "#ffffff"
+      },
+      {
+        "id": "trail_lightning",
+        "category": "trail",
+        "name": {
+          "bn": "আর্ক লাইটনিং ট্রেইল",
+          "en": "Arc Lightning Trail"
+        },
+        "description": {
+          "bn": "বিদ্যুৎ চমকানো ইলেকট্রিক ট্রেইল",
+          "en": "Crackling sky-blue electric arcs on impact"
+        },
+        "rarity": "legendary",
+        "price": 65,
+        "currency": "gems",
+        "primaryColor": "#38bdf8",
+        "secondaryColor": "#6366f1",
+        "accentColor": "#e0f2fe"
+      },
+      {
+        "id": "trail_phoenix_nova",
+        "category": "trail",
+        "name": {
+          "bn": "ফিনিক্স সুপারনোভা",
+          "en": "Phoenix Supernova"
+        },
+        "description": {
+          "bn": "সোনালি ও রুবি আগুনের ঝড়",
+          "en": "Radiant gold-and-ruby comet arc on every smash"
+        },
+        "rarity": "legendary",
+        "price": 85,
+        "currency": "gems",
+        "primaryColor": "#fbbf24",
+        "secondaryColor": "#dc2626",
+        "accentColor": "#fffbeb"
+      },
+      {
+        "id": "trail_celestial_gold",
+        "category": "trail",
+        "name": {
+          "bn": "সেলেস্টিয়াল স্টারডাস্ট (VIP)",
+          "en": "Celestial 24K Stardust VIP"
+        },
+        "description": {
+          "bn": "লিমিটেড রিয়েল-মানি স্পেশাল সোনার তারকা ট্রেইল",
+          "en": "Limited Real-Money 24K golden stardust stream"
+        },
+        "rarity": "legendary",
+        "price": 3.49,
+        "currency": "money",
+        "isLimited": true,
+        "limitedTag": {
+          "bn": "লিমিটেড $",
+          "en": "LIMITED $"
+        },
+        "primaryColor": "#facc15",
+        "secondaryColor": "#f59e0b",
+        "accentColor": "#ffffff"
+      }
+    ],
+    "crates": [
+      {
+        "id": "crate_club",
+        "name": {
+          "bn": "ক্লাব মেম্বার ক্রেট",
+          "en": "Club Member Crate"
+        },
+        "description": {
+          "bn": "সাধারণ ও রেয়ার জার্সি, হেডগিয়ার এবং জুতার জন্য সাশ্রয়ী বক্স",
+          "en": "Affordable starter box for jerseys, headwear & court shoes"
+        },
+        "cost": 160,
+        "currency": "coins",
+        "accentColor": "#0d7a5f",
+        "odds": {
+          "common": 45,
+          "rare": 40,
+          "epic": 13,
+          "legendary": 2
+        }
+      },
+      {
+        "id": "crate_champion",
+        "name": {
+          "bn": "চ্যাম্পিয়ন প্রো ক্রেট",
+          "en": "Champion Pro Crate"
+        },
+        "description": {
+          "bn": "উচ্চ এপিক ও লেজেন্ডারি চান্সসহ র‍্যাকেট ও ট্রেইল ক্রেট",
+          "en": "Elevated Epic & Legendary odds featuring pro rackets & trails"
+        },
+        "cost": 420,
+        "currency": "coins",
+        "accentColor": "#0284c7",
+        "odds": {
+          "common": 10,
+          "rare": 45,
+          "epic": 35,
+          "legendary": 10
+        }
+      },
+      {
+        "id": "crate_mythic",
+        "name": {
+          "bn": "মিথিক এইস ভল্ট",
+          "en": "Mythic Ace Vault"
+        },
+        "description": {
+          "bn": "গ্যারান্টিড এপিক অথবা লেজেন্ডারি আইটেম!",
+          "en": "Guaranteed Epic or Legendary showcase drop!"
+        },
+        "cost": 45,
+        "currency": "gems",
+        "accentColor": "#d97706",
+        "odds": {
+          "common": 0,
+          "rare": 0,
+          "epic": 62,
+          "legendary": 38
+        }
+      }
+    ],
+    "gemPacks": [
+      {
+        "id": "gem_pack_starter",
+        "name": {
+          "bn": "ক্লাব স্টার্টার জেমস",
+          "en": "Club Starter Pouch"
+        },
+        "description": {
+          "bn": "দ্রুত একটি নতুন র‍্যাকেট বা ক্রেট খোলার জন্য সেরা প্যাক",
+          "en": "Quick boost for crates & rare court gear"
+        },
+        "gems": 120,
+        "bonusGems": 15,
+        "moneyPriceUsd": 1.99,
+        "badge": {
+          "bn": "জনপ্রিয়",
+          "en": "STARTER"
+        },
+        "accentColor": "#0284c7"
+      },
+      {
+        "id": "gem_pack_pro",
+        "name": {
+          "bn": "টুর্নামেন্ট প্রো জেম ভল্ট",
+          "en": "Tournament Pro Vault"
+        },
+        "description": {
+          "bn": "এপিক র‍্যাকেট ও ট্রেইল আনলকের জন্য সবচেয়ে জনপ্রিয়",
+          "en": "Most popular pack for Epic & Legendary drops"
+        },
+        "gems": 550,
+        "bonusGems": 90,
+        "moneyPriceUsd": 4.99,
+        "badge": {
+          "bn": "সেরা ভ্যালু",
+          "en": "BEST VALUE"
+        },
+        "accentColor": "#7c3aed"
+      },
+      {
+        "id": "gem_pack_champion",
+        "name": {
+          "bn": "চ্যাম্পিয়ন্স গোল্ড চেস্ট",
+          "en": "Champions Chest"
+        },
+        "description": {
+          "bn": "সম্পূর্ণ স্কোয়াড গিয়ার ও মিথিক ক্রেটের বড় সংগ্রহ",
+          "en": "Heavy supply for full pro loadouts & vaults"
+        },
+        "gems": 1400,
+        "bonusGems": 260,
+        "moneyPriceUsd": 9.99,
+        "badge": {
+          "bn": "+২৬০ বোনাস",
+          "en": "+260 BONUS"
+        },
+        "accentColor": "#d97706"
+      },
+      {
+        "id": "gem_pack_legend",
+        "name": {
+          "bn": "সোভেরেইন গ্র্যান্ড মাস্টার প্যাক",
+          "en": "Sovereign Grand Bundle"
+        },
+        "description": {
+          "bn": "সকল প্রো লকার গিয়ার ও মিথিক ভল্ট আনলকের সর্বোচ্চ বান্ডেল",
+          "en": "Ultimate tournament vault with maximum bonus gems"
+        },
+        "gems": 3500,
+        "bonusGems": 850,
+        "moneyPriceUsd": 19.99,
+        "badge": {
+          "bn": "হাই ভ্যালু",
+          "en": "MEGA PACK"
+        },
+        "accentColor": "#f59e0b"
+      }
+    ],
+    "coinPacks": [
+      {
+        "id": "coin_ex_small",
+        "name": {
+          "bn": "কোর্ট কয়েন ব্যাগ",
+          "en": "Court Coin Bag"
+        },
+        "description": {
+          "bn": "জেমস দিয়ে দ্রুত ৫০০ কয়েন সংগ্রহ করুন",
+          "en": "Instant coin top-up for club shop gear"
+        },
+        "coins": 500,
+        "bonusCoins": 50,
+        "gemCost": 25,
+        "accentColor": "#d97706"
+      },
+      {
+        "id": "coin_ex_medium",
+        "name": {
+          "bn": "নাইট সিরিজ কয়েন কেস",
+          "en": "Night Series Coin Case"
+        },
+        "description": {
+          "bn": "রেয়ার ও এপিক র‍্যাকেটের জন্য সেরা বিনিময়",
+          "en": "Strong exchange rate for rare & epic rackets"
+        },
+        "coins": 1500,
+        "bonusCoins": 250,
+        "gemCost": 60,
+        "badge": {
+          "bn": "+২৫০ ফ্রি",
+          "en": "+250 FREE"
+        },
+        "accentColor": "#ea580c"
+      },
+      {
+        "id": "coin_ex_large",
+        "name": {
+          "bn": "লকার মাস্টার গোল্ড ট্রে",
+          "en": "Locker Master Hoard"
+        },
+        "description": {
+          "bn": "একসাথে ৫,০০০ কয়েন + ১,০০০ বোনাস কয়েন!",
+          "en": "Stock up with 5,000 Coins + 1,000 extra bonus"
+        },
+        "coins": 5000,
+        "bonusCoins": 1000,
+        "gemCost": 175,
+        "badge": {
+          "bn": "সর্বোচ্চ বোনাস",
+          "en": "MAX BONUS"
+        },
+        "accentColor": "#f59e0b"
+      }
+    ]
+  },
+  "adminAuth": null
+}

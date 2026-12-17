@@ -61,11 +61,11 @@
         },
         "equipped": {
           "type": "object",
-          "description": "Equipped character customization slots (archetypeId, skinTone, hairColor, jerseyId, headgearId, racketId, shoesId, trailId)."
+          "description": "Equipped character customization slots (archetypeId, skinTone, hairColor, jerseyId, headgearId, racketId, shoesId, trailId, plus optional hairStyle, eyeColor, facialHair, bodyBuild, sleeveStyle)."
         },
         "ownedItems": {
           "type": "array",
-          "description": "List of owned cosmetic/equipment item IDs (max 150)."
+          "description": "List of owned cosmetic/equipment item IDs (max 200)."
         },
         "settings": {
           "type": "object",
@@ -171,6 +171,23 @@
         "equipped",
         "updatedAt"
       ]
+    },
+    "AppConfigDoc": {
+      "title": "AppConfigDoc",
+      "description": "Serialized website CMS content or dynamic game shop catalog managed exclusively by the verified admin.",
+      "type": "object",
+      "properties": {
+        "payloadJson": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 450000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["payloadJson", "updatedAt"]
     }
   },
   "firestore": {
@@ -181,6 +198,10 @@
     "/leaderboard/{playerId}": {
       "schema": { "$ref": "#/entities/LeaderboardEntry" },
       "description": "Public competitive leaderboard entries without email or private fields."
+    },
+    "/config/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfigDoc" },
+      "description": "Admin-managed siteContent and shopCatalog configuration documents."
     }
   }
 }

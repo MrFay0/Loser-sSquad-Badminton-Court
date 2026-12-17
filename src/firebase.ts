@@ -38,8 +38,15 @@ import {
   createStarterProfile,
   getRankTier,
   normalizeButtonLayout,
+  normalizeEquipped,
   sanitizeDisplayName,
 } from './shared/catalog';
+import {
+  DynamicShopConfig,
+  SiteContentConfig,
+  normalizeShopConfig,
+  normalizeSiteContent,
+} from './shared/siteConfig';
 
 const app = initializeApp(firebaseConfig);
 export const db: Firestore = getFirestore(app, firebaseConfig.firestoreDatabaseId);
@@ -204,6 +211,7 @@ export async function loadOrCreateFirestoreProfile(
     if (snap.exists()) {
       const data = snap.data() as PlayerProfile;
       const normalizedLayout = normalizeButtonLayout(data.buttonLayout);
+      const normalizedEquipped = normalizeEquipped(data.equipped);
       if (
         preferredDisplayName &&
         preferredDisplayName.trim().length >= 2 &&
@@ -219,12 +227,13 @@ export async function loadOrCreateFirestoreProfile(
           ...data,
           playerId,
           displayName: cleanName,
+          equipped: normalizedEquipped,
           buttonLayout: normalizedLayout,
         };
         await syncFirestoreLeaderboard(updated);
         return updated;
       }
-      return { ...data, playerId, buttonLayout: normalizedLayout };
+      return { ...data, playerId, equipped: normalizedEquipped, buttonLayout: normalizedLayout };
     }
 
     const baseName = sanitizeDisplayName(
@@ -285,9 +294,12 @@ export async function updateFirestoreProfile(
 ): Promise<void> {
   if (!auth.currentUser || auth.currentUser.uid !== playerId) return;
   const path = `players/${playerId}`;
+  const safePatch = patch.equipped
+    ? { ...patch, equipped: normalizeEquipped(patch.equipped) }
+    : patch;
   try {
     await updateDoc(doc(db, 'players', playerId), {
-      ...patch,
+      ...safePatch,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
@@ -309,7 +321,7 @@ export async function syncFirestoreLeaderboard(profile: PlayerProfile): Promise<
     bestStreak: Math.round(profile.bestStreak),
     level: Math.round(profile.level),
     tier: getRankTier(profile.rating),
-    equipped: profile.equipped,
+    equipped: normalizeEquipped(profile.equipped),
     updatedAt: serverTimestamp(),
   };
   try {
@@ -342,3 +354,57 @@ export async function fetchFirestoreLeaderboard(
     handleFirestoreError(error, OperationType.LIST, path);
   }
 }
+
+export async function getGoogleAdminIdToken(): Promise<string> {
+  const user = await signInWithGoogle();
+  return user.getIdToken(true);
+}
+
+export async function loadSiteContentFromFirestore(): Promise<SiteContentConfig | null> {
+  try {
+    const snap = await getDoc(doc(db, 'config', 'siteContent'));
+    if (!snap.exists()) return null;
+    const raw = snap.data() as { payloadJson?: unknown };
+    if (typeof raw.payloadJson !== 'string') return null;
+    return normalizeSiteContent(JSON.parse(raw.payloadJson));
+  } catch {
+    return null;
+  }
+}
+
+export async function saveSiteContentToFirestore(content: SiteContentConfig): Promise<void> {
+  if (!auth.currentUser) return;
+  try {
+    await setDoc(doc(db, 'config', 'siteContent'), {
+      payloadJson: JSON.stringify(content),
+      updatedAt: serverTimestamp(),
+    });
+  } catch {
+    // Non-fatal if user signed in via server passcode instead of Google Admin
+  }
+}
+
+export async function loadShopConfigFromFirestore(): Promise<DynamicShopConfig | null> {
+  try {
+    const snap = await getDoc(doc(db, 'config', 'shopCatalog'));
+    if (!snap.exists()) return null;
+    const raw = snap.data() as { payloadJson?: unknown };
+    if (typeof raw.payloadJson !== 'string') return null;
+    return normalizeShopConfig(JSON.parse(raw.payloadJson));
+  } catch {
+    return null;
+  }
+}
+
+export async function saveShopConfigToFirestore(shop: DynamicShopConfig): Promise<void> {
+  if (!auth.currentUser) return;
+  try {
+    await setDoc(doc(db, 'config', 'shopCatalog'), {
+      payloadJson: JSON.stringify(shop),
+      updatedAt: serverTimestamp(),
+    });
+  } catch {
+    // Non-fatal if user signed in via server passcode instead of Google Admin
+  }
+}
+

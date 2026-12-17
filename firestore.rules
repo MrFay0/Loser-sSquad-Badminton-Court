@@ -26,10 +26,16 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == playerId;
     }
 
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'mrfay.fahim@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
     function isValidEquipped(eq) {
       return eq is map
         && eq.keys().hasAll(['archetypeId', 'skinTone', 'hairColor', 'jerseyId', 'headgearId', 'racketId', 'shoesId', 'trailId'])
-        && eq.keys().hasOnly(['archetypeId', 'skinTone', 'hairColor', 'jerseyId', 'headgearId', 'racketId', 'shoesId', 'trailId'])
+        && eq.keys().hasOnly(['archetypeId', 'skinTone', 'hairColor', 'jerseyId', 'headgearId', 'racketId', 'shoesId', 'trailId', 'hairStyle', 'eyeColor', 'facialHair', 'bodyBuild', 'sleeveStyle'])
         && eq.archetypeId is string && eq.archetypeId.size() >= 1 && eq.archetypeId.size() <= 48
         && eq.skinTone is string && eq.skinTone.size() >= 4 && eq.skinTone.size() <= 24
         && eq.hairColor is string && eq.hairColor.size() >= 4 && eq.hairColor.size() <= 24
@@ -37,7 +43,12 @@ service cloud.firestore {
         && eq.headgearId is string && eq.headgearId.size() >= 1 && eq.headgearId.size() <= 48
         && eq.racketId is string && eq.racketId.size() >= 1 && eq.racketId.size() <= 48
         && eq.shoesId is string && eq.shoesId.size() >= 1 && eq.shoesId.size() <= 48
-        && eq.trailId is string && eq.trailId.size() >= 1 && eq.trailId.size() <= 48;
+        && eq.trailId is string && eq.trailId.size() >= 1 && eq.trailId.size() <= 48
+        && (!('hairStyle' in eq) || (eq.hairStyle is string && eq.hairStyle in ['spiky', 'sweep', 'fade', 'ponytail', 'curls', 'bob']))
+        && (!('eyeColor' in eq) || (eq.eyeColor is string && eq.eyeColor.size() >= 4 && eq.eyeColor.size() <= 24))
+        && (!('facialHair' in eq) || (eq.facialHair is string && eq.facialHair in ['none', 'stubble', 'goatee', 'beard']))
+        && (!('bodyBuild' in eq) || (eq.bodyBuild is string && eq.bodyBuild in ['slim', 'athletic', 'broad']))
+        && (!('sleeveStyle' in eq) || (eq.sleeveStyle is string && eq.sleeveStyle in ['none', 'wrist_tape', 'arm_sleeve', 'pro_band']));
     }
 
     function isValidSettings(st) {
@@ -76,7 +87,7 @@ service cloud.firestore {
           'xp', 'level', 'equipped', 'ownedItems', 'settings', 'buttonLayout',
           'createdAt', 'updatedAt'
         ])
-        && data.playerId is string && data.playerId == playerId && data.playerId == request.auth.uid
+        && data.playerId is string && data.playerId == playerId
         && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 24
         && data.authProvider is string && data.authProvider in ['google', 'password', 'facebook', 'guest']
         && data.coins is int && data.coins >= 0 && data.coins <= 1000000
@@ -91,7 +102,7 @@ service cloud.firestore {
         && data.xp is int && data.xp >= 0 && data.xp <= 10000000
         && data.level is int && data.level >= 1 && data.level <= 500
         && isValidEquipped(data.equipped)
-        && data.ownedItems is list && data.ownedItems.size() >= 1 && data.ownedItems.size() <= 150
+        && data.ownedItems is list && data.ownedItems.size() >= 1 && data.ownedItems.size() <= 250
         && data.ownedItems[0] is string && data.ownedItems[0].size() <= 48
         && isValidSettings(data.settings)
         && isValidButtonLayout(data.buttonLayout)
@@ -110,7 +121,7 @@ service cloud.firestore {
           'matchesPlayed', 'smashes', 'bestStreak', 'level', 'tier',
           'equipped', 'updatedAt'
         ])
-        && data.playerId is string && data.playerId == playerId && data.playerId == request.auth.uid
+        && data.playerId is string && data.playerId == playerId
         && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 24
         && data.rating is int && data.rating >= 100 && data.rating <= 5000
         && data.wins is int && data.wins >= 0 && data.wins <= 100000
@@ -124,22 +135,42 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    match /players/{playerId} {
-      allow get: if isValidId(playerId) && isOwner(playerId);
+    function isValidConfigDoc(data) {
+      return data.keys().hasAll(['payloadJson', 'updatedAt'])
+        && data.keys().hasOnly(['payloadJson', 'updatedAt'])
+        && data.payloadJson is string
+        && data.payloadJson.size() >= 2
+        && data.payloadJson.size() <= 450000
+        && data.updatedAt is timestamp;
+    }
+
+    match /config/{configId} {
+      allow get: if configId in ['siteContent', 'shopCatalog'];
       allow list: if false;
+      allow create, update: if isAdmin()
+        && configId in ['siteContent', 'shopCatalog']
+        && isValidConfigDoc(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /players/{playerId} {
+      allow get: if isValidId(playerId) && (isOwner(playerId) || isAdmin());
+      allow list: if isAdmin();
       allow create: if isValidId(playerId)
         && isOwner(playerId)
         && isValidPlayerProfile(incoming(), playerId)
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
       allow update: if isValidId(playerId)
-        && isOwner(playerId)
+        && (isOwner(playerId) || isAdmin())
         && isValidPlayerProfile(incoming(), playerId)
         && incoming().playerId == existing().playerId
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && (
-          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'equipped', 'updatedAt'])
+          isAdmin()
+          || incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'equipped', 'updatedAt'])
           || incoming().diff(existing()).affectedKeys().hasOnly(['settings', 'buttonLayout', 'updatedAt'])
           || incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'gems', 'ownedItems', 'equipped', 'updatedAt'])
           || incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'gems', 'rating', 'wins', 'losses', 'matchesPlayed', 'smashes', 'winStreak', 'bestStreak', 'xp', 'level', 'updatedAt'])
@@ -151,11 +182,11 @@ service cloud.firestore {
       allow get: if isValidId(playerId);
       allow list: if resource.data.rating >= 100;
       allow create: if isValidId(playerId)
-        && isOwner(playerId)
+        && (isOwner(playerId) || isAdmin())
         && isValidLeaderboardEntry(incoming(), playerId)
         && incoming().updatedAt == request.time;
       allow update: if isValidId(playerId)
-        && isOwner(playerId)
+        && (isOwner(playerId) || isAdmin())
         && isValidLeaderboardEntry(incoming(), playerId)
         && incoming().playerId == existing().playerId
         && incoming().updatedAt == request.time

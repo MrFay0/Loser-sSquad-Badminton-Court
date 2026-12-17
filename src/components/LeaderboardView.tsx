@@ -38,8 +38,8 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
           eloCol: 'ELO',
         }
       : {
-          title: 'Global Leaderboard',
-          sub: 'Live online PvP rankings across rating, victories, and power smashes',
+          title: 'SEASON RANKINGS',
+          sub: 'Live online PvP rankings across ELO rating, victories, and power smashes',
           sortRating: 'ELO Rating',
           sortWins: 'Most Wins',
           sortSmashes: 'Power Smashes',
@@ -52,10 +52,10 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
         };
 
   return (
-    <div className="bg-[#0f1d36] border border-slate-700/80 rounded-2xl p-5 sm:p-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="h-full min-h-0 bg-[#0a1324]/85 border border-white/10 rounded-xl p-5 flex flex-col gap-4 backdrop-blur-md">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-3 shrink-0">
         <div>
-          <h2 className="text-xl font-extrabold font-display text-white flex items-center gap-2">
+          <h2 className="text-lg font-extrabold font-display text-white flex items-center gap-2 tracking-wide">
             <Trophy className="w-5 h-5 text-amber-400" />
             <span>{copy.title}</span>
           </h2>
@@ -63,7 +63,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800">
+          <div className="inline-flex bg-[#070d19] p-1 rounded-lg border border-white/10">
             {(
               [
                 { id: 'rating', label: copy.sortRating },
@@ -75,7 +75,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                 key={s.id}
                 type="button"
                 onClick={() => onChangeSort(s.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                className={`px-3 py-1 rounded text-xs font-bold cursor-pointer ${
                   sortBy === s.id ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white'
                 }`}
               >
@@ -88,7 +88,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
             type="button"
             onClick={onRefresh}
             aria-label="Refresh leaderboard"
-            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
@@ -96,21 +96,21 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
       </div>
 
       {entries.length === 0 ? (
-        <div className="py-12 text-center text-sm text-slate-400">{copy.empty}</div>
+        <div className="flex-1 flex items-center justify-center text-sm text-slate-400">{copy.empty}</div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="flex-1 min-h-0 overflow-y-auto pr-1">
           <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-slate-800 text-[11px] font-bold uppercase text-slate-400">
-                <th className="py-3 px-3">#</th>
-                <th className="py-3 px-3">{copy.playerCol}</th>
-                <th className="py-3 px-3">{copy.tierCol}</th>
-                <th className="py-3 px-3">{copy.recordCol}</th>
-                <th className="py-3 px-3">{copy.smashCol}</th>
-                <th className="py-3 px-3 text-right">{copy.eloCol}</th>
+            <thead className="sticky top-0 bg-[#0a1324]">
+              <tr className="border-b border-white/10 text-[11px] font-bold uppercase text-slate-400">
+                <th className="py-2.5 px-3">#</th>
+                <th className="py-2.5 px-3">{copy.playerCol}</th>
+                <th className="py-2.5 px-3">{copy.tierCol}</th>
+                <th className="py-2.5 px-3">{copy.recordCol}</th>
+                <th className="py-2.5 px-3">{copy.smashCol}</th>
+                <th className="py-2.5 px-3 text-right">{copy.eloCol}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80 text-sm">
+            <tbody className="divide-y divide-white/8 text-sm">
               {entries.map((row, idx) => {
                 const isMe = row.playerId === currentPlayerId;
                 const winRate =
@@ -118,9 +118,9 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                 return (
                   <tr
                     key={row.playerId}
-                    className={isMe ? 'bg-emerald-500/12' : 'hover:bg-slate-900/50'}
+                    className={isMe ? 'bg-emerald-500/12' : 'hover:bg-white/[0.03]'}
                   >
-                    <td className="py-3 px-3 font-mono-num font-extrabold">
+                    <td className="py-2.5 px-3 font-mono-num font-extrabold">
                       {idx === 0 ? (
                         <span className="text-amber-400 inline-flex items-center gap-1">
                           <Award className="w-4 h-4" /> 1
@@ -133,22 +133,22 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                         <span className="text-slate-500">{idx + 1}</span>
                       )}
                     </td>
-                    <td className="py-3 px-3 font-bold text-white">
+                    <td className="py-2.5 px-3 font-bold text-white">
                       {row.displayName}{' '}
                       <span className="text-xs font-normal text-slate-400">Lv.{row.level}</span>
                     </td>
-                    <td className="py-3 px-3 text-xs font-semibold text-emerald-300">
+                    <td className="py-2.5 px-3 text-xs font-semibold text-emerald-300">
                       {getRankTierLabel(row.tier, lang)}
                     </td>
-                    <td className="py-3 px-3 font-mono-num text-xs text-slate-300">
+                    <td className="py-2.5 px-3 font-mono-num text-xs text-slate-300">
                       {row.wins}W / {row.losses}L ({winRate}%)
                     </td>
-                    <td className="py-3 px-3 font-mono-num text-xs text-amber-300">
+                    <td className="py-2.5 px-3 font-mono-num text-xs text-amber-300">
                       <span className="inline-flex items-center gap-1">
                         <Flame className="w-3.5 h-3.5" /> {row.smashes}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-right font-mono-num font-extrabold text-emerald-400">
+                    <td className="py-2.5 px-3 text-right font-mono-num font-extrabold text-emerald-400">
                       {row.rating}
                     </td>
                   </tr>

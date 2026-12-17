@@ -1,8 +1,36 @@
 export type ItemCategory = 'archetype' | 'jersey' | 'headgear' | 'racket' | 'shoes' | 'trail';
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
-export type CurrencyType = 'coins' | 'gems';
+export type CurrencyType = 'coins' | 'gems' | 'money';
 export type RankTier = 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond' | 'master';
 export type AuthProviderType = 'google' | 'password' | 'facebook' | 'guest';
+
+export type HairStyle = 'spiky' | 'sweep' | 'fade' | 'ponytail' | 'curls' | 'bob';
+export type HairStyleId = HairStyle;
+export type FacialHairStyle = 'none' | 'stubble' | 'goatee' | 'beard';
+export type FacialHairId = FacialHairStyle;
+export type BodyBuild = 'slim' | 'athletic' | 'broad';
+export type BodyBuildId = BodyBuild;
+export type SleeveStyle = 'none' | 'wrist_tape' | 'arm_sleeve' | 'pro_band';
+export type SleeveStyleId = SleeveStyle;
+
+export type FrameShape = 'oval' | 'isometric' | 'teardrop' | 'aero' | 'box';
+export type HeadgearStyle =
+  | 'none'
+  | 'sweatband'
+  | 'ninja'
+  | 'visor'
+  | 'shades'
+  | 'cap'
+  | 'crown'
+  | 'headset';
+export type JerseyPattern =
+  | 'solid'
+  | 'stripe'
+  | 'chevron'
+  | 'gradient'
+  | 'tiger'
+  | 'sash'
+  | 'halves';
 
 export interface CatalogItem {
   id: string;
@@ -15,6 +43,11 @@ export interface CatalogItem {
   primaryColor: string;
   secondaryColor: string;
   accentColor: string;
+  isLimited?: boolean;
+  limitedTag?: { bn: string; en: string };
+  frameShape?: FrameShape;
+  headgearStyle?: HeadgearStyle;
+  jerseyPattern?: JerseyPattern;
   perk?: {
     speedMul?: number;
     powerGainMul?: number;
@@ -30,7 +63,7 @@ export interface CrateDefinition {
   name: { bn: string; en: string };
   description: { bn: string; en: string };
   cost: number;
-  currency: CurrencyType;
+  currency: 'coins' | 'gems';
   accentColor: string;
   odds: Record<Rarity, number>;
 }
@@ -39,6 +72,11 @@ export interface EquippedLoadout {
   archetypeId: string;
   skinTone: string;
   hairColor: string;
+  eyeColor?: string;
+  hairStyle?: HairStyle;
+  facialHair?: FacialHairStyle;
+  bodyBuild?: BodyBuild;
+  sleeveStyle?: SleeveStyle;
   jerseyId: string;
   headgearId: string;
   racketId: string;
@@ -74,8 +112,8 @@ export type KeyActionId =
   | 'hit_smash';
 
 export interface TouchButtonOffset {
-  x: number; // percentage 0..100
-  y: number; // percentage 0..100
+  x: number;
+  y: number;
 }
 
 export interface ButtonLayoutConfig {
@@ -131,6 +169,7 @@ export const SKIN_TONES = [
   '#cc8e63',
   '#a56943',
   '#754427',
+  '#4f2b18',
 ];
 
 export const HAIR_COLORS = [
@@ -139,8 +178,52 @@ export const HAIR_COLORS = [
   '#7c2d12',
   '#d97706',
   '#0f766e',
+  '#2563eb',
+  '#dc2626',
   '#e2e8f0',
 ];
+
+export const EYE_COLORS = [
+  '#1f2937',
+  '#451a03',
+  '#0369a1',
+  '#047857',
+  '#6d28d9',
+  '#b45309',
+];
+
+export const HAIR_STYLES: Array<{ id: HairStyle; bn: string; en: string }> = [
+  { id: 'spiky', bn: 'স্পাইকড কাট', en: 'Spiked' },
+  { id: 'sweep', bn: 'উইন্ড সুইপ', en: 'Wind Sweep' },
+  { id: 'fade', bn: 'ক্লিন ফেড', en: 'Crisp Fade' },
+  { id: 'ponytail', bn: 'হাই পনিটেইল', en: 'Ponytail' },
+  { id: 'curls', bn: 'টেক্সচার্ড কার্ল', en: 'Curls' },
+  { id: 'bob', bn: 'স্লিক বব', en: 'Layered Bob' },
+];
+export const HAIR_STYLE_OPTIONS = HAIR_STYLES;
+
+export const FACIAL_HAIRS: Array<{ id: FacialHairStyle; bn: string; en: string }> = [
+  { id: 'none', bn: 'ক্লিন শেভ', en: 'Clean' },
+  { id: 'stubble', bn: 'হালকা স্টাবল', en: 'Stubble' },
+  { id: 'goatee', bn: 'গোটি', en: 'Goatee' },
+  { id: 'beard', bn: 'ফুল বিয়ার্ড', en: 'Full Beard' },
+];
+export const FACIAL_HAIR_OPTIONS = FACIAL_HAIRS;
+
+export const BODY_BUILDS: Array<{ id: BodyBuild; bn: string; en: string }> = [
+  { id: 'slim', bn: 'স্লিম (অ্যাজাইল)', en: 'Lean Agile' },
+  { id: 'athletic', bn: 'অ্যাথলেটিক', en: 'Athletic' },
+  { id: 'broad', bn: 'পাওয়ার ব্রড', en: 'Power Broad' },
+];
+export const BODY_BUILD_OPTIONS = BODY_BUILDS;
+
+export const SLEEVE_STYLES: Array<{ id: SleeveStyle; bn: string; en: string }> = [
+  { id: 'none', bn: 'সাধারণ হাত', en: 'Bare Arms' },
+  { id: 'wrist_tape', bn: 'রিস্ট টেপ', en: 'Wrist Tape' },
+  { id: 'arm_sleeve', bn: 'কম্প্রেশন স্লিভ', en: 'Arm Sleeve' },
+  { id: 'pro_band', bn: 'প্রো ডুয়াল ব্যান্ড', en: 'Pro Dual Bands' },
+];
+export const SLEEVE_STYLE_OPTIONS = SLEEVE_STYLES;
 
 export const STARTER_ITEMS: string[] = [
   'arch_rafi',
@@ -151,8 +234,44 @@ export const STARTER_ITEMS: string[] = [
   'trail_classic',
 ];
 
+function mkRacket(
+  id: string,
+  en: string,
+  bn: string,
+  rarity: Rarity,
+  price: number,
+  currency: CurrencyType,
+  pCol: string,
+  sCol: string,
+  aCol: string,
+  reach: number,
+  pwrPct: number,
+  frameShape: FrameShape,
+  descEn: string,
+  descBn: string
+): CatalogItem {
+  return {
+    id,
+    category: 'racket',
+    name: { en, bn },
+    description: { en: descEn, bn: descBn },
+    rarity,
+    price,
+    currency,
+    primaryColor: pCol,
+    secondaryColor: sCol,
+    accentColor: aCol,
+    frameShape,
+    perk: { reachBonus: reach, powerGainMul: Number((1 + pwrPct / 100).toFixed(2)) },
+    perkLabel: {
+      en: `+${reach}px Reach · +${pwrPct}% Power`,
+      bn: `+${reach}px রিচ · +${pwrPct}% পাওয়ার`,
+    },
+  };
+}
+
 export const CATALOG_ITEMS: CatalogItem[] = [
-  // Archetypes
+  // ---------- Archetypes (8) ----------
   {
     id: 'arch_rafi',
     category: 'archetype',
@@ -202,8 +321,58 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     secondaryColor: '#c7d2fe',
     accentColor: '#facc15',
   },
+  {
+    id: 'arch_mehedi',
+    category: 'archetype',
+    name: { bn: 'মেহেদী "স্টিল"', en: 'Mehedi "Steel"' },
+    description: { bn: 'ক্লিন স্টাবল ও ডানহাতে স্ম্যাশ স্পেশালিস্ট', en: 'Athletic build, sharp stubble & rally precision' },
+    rarity: 'common',
+    price: 180,
+    currency: 'coins',
+    primaryColor: '#0284c7',
+    secondaryColor: '#cbd5e1',
+    accentColor: '#38bdf8',
+  },
+  {
+    id: 'arch_farhan',
+    category: 'archetype',
+    name: { bn: 'ফারহান "ব্লিটজ"', en: 'Farhan "Blitz"' },
+    description: { bn: 'ডাইনামিক স্প্রিন্টার বডি ও টেক্সচার্ড কার্ল', en: 'Lean sprinter posture built for tight net lunges' },
+    rarity: 'rare',
+    price: 340,
+    currency: 'coins',
+    primaryColor: '#059669',
+    secondaryColor: '#a7f3d0',
+    accentColor: '#fde047',
+  },
+  {
+    id: 'arch_ananya',
+    category: 'archetype',
+    name: { bn: 'অনন্যা "নাইটহক"', en: 'Ananya "Nighthawk"' },
+    description: { bn: 'শ্রেণিবদ্ধ প্রো অ্যাক্রিলিক টার্ন মাস্টার', en: 'Crisp layered bob & aggressive cross-court reach' },
+    rarity: 'epic',
+    price: 620,
+    currency: 'coins',
+    primaryColor: '#7c3aed',
+    secondaryColor: '#ddd6fe',
+    accentColor: '#f472b6',
+  },
+  {
+    id: 'arch_vikram',
+    category: 'archetype',
+    name: { bn: 'ভিক্টর "এপেক্স" (VIP)', en: 'Viktor "Apex" VIP' },
+    description: { bn: 'এক্সক্লুসিভ গোল্ডেন অরা চ্যাম্পিয়ন অ্যাভাটার', en: 'Limited Sovereign VIP fighter stance & aura' },
+    rarity: 'legendary',
+    price: 6.99,
+    currency: 'money',
+    isLimited: true,
+    limitedTag: { bn: 'লিমিটেড VIP', en: 'LIMITED VIP' },
+    primaryColor: '#b45309',
+    secondaryColor: '#fef08a',
+    accentColor: '#f59e0b',
+  },
 
-  // Jerseys
+  // ---------- Jerseys (15) ----------
   {
     id: 'jersey_emerald',
     category: 'jersey',
@@ -215,7 +384,47 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     primaryColor: '#0d7a5f',
     secondaryColor: '#ecfdf5',
     accentColor: '#34d399',
+    jerseyPattern: 'stripe',
     starter: true,
+  },
+  {
+    id: 'jersey_navy_club',
+    category: 'jersey',
+    name: { bn: 'ডাকআউট নেভি কিট', en: 'Dugout Navy Kit' },
+    description: { bn: 'সন্ধ্যায় অনুশীলনের হালকা নেভি-সাদা কিট', en: 'Breathable evening training navy & pearl kit' },
+    rarity: 'common',
+    price: 140,
+    currency: 'coins',
+    primaryColor: '#1e3a8a',
+    secondaryColor: '#e2e8f0',
+    accentColor: '#60a5fa',
+    jerseyPattern: 'solid',
+  },
+  {
+    id: 'jersey_coral',
+    category: 'jersey',
+    name: { bn: 'কোরাল স্প্রিন্ট জার্সি', en: 'Coral Sprint Jersey' },
+    description: { bn: 'উদ্দীপ্ত কোরাল রেড ও সাদা ব্রেদেবল ফ্যাব্রিক', en: 'High-visibility coral red mesh training top' },
+    rarity: 'common',
+    price: 170,
+    currency: 'coins',
+    primaryColor: '#e11d48',
+    secondaryColor: '#ffe4e6',
+    accentColor: '#fb7185',
+    jerseyPattern: 'chevron',
+  },
+  {
+    id: 'jersey_olive',
+    category: 'jersey',
+    name: { bn: 'টার্ফ অলিভ ড্রিফট', en: 'Turf Olive Drift' },
+    description: { bn: 'অলিভ-মস স্পোর্টস ডাবলস জার্সি', en: 'Tactical olive & mint stripe tournament jersey' },
+    rarity: 'common',
+    price: 190,
+    currency: 'coins',
+    primaryColor: '#3f6212',
+    secondaryColor: '#ecfccb',
+    accentColor: '#a3e635',
+    jerseyPattern: 'stripe',
   },
   {
     id: 'jersey_crimson',
@@ -228,6 +437,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     primaryColor: '#b91c1c',
     secondaryColor: '#1e293b',
     accentColor: '#fbbf24',
+    jerseyPattern: 'chevron',
   },
   {
     id: 'jersey_midnight',
@@ -240,6 +450,33 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     primaryColor: '#0f172a',
     secondaryColor: '#1e3a8a',
     accentColor: '#38bdf8',
+    jerseyPattern: 'gradient',
+  },
+  {
+    id: 'jersey_volt_teal',
+    category: 'jersey',
+    name: { bn: 'আর্কটিক ভোল্ট প্রো', en: 'Arctic Volt Pro' },
+    description: { bn: 'ঠান্ডা সায়ান ও গোল্ডেন লাইন জ্যামিতিক জার্সি', en: 'Crisp glacier teal with golden collar trim' },
+    rarity: 'rare',
+    price: 330,
+    currency: 'coins',
+    primaryColor: '#0e7490',
+    secondaryColor: '#cffafe',
+    accentColor: '#facc15',
+    jerseyPattern: 'stripe',
+  },
+  {
+    id: 'jersey_sunset',
+    category: 'jersey',
+    name: { bn: 'ফ্লাডলাইট অ্যাম্বার কিট', en: 'Floodlight Amber Kit' },
+    description: { bn: 'গরম সন্ধ্যার গোধূলি রঙের গ্রেডিয়েন্ট কিট', en: 'Dusk-orange gradient court uniform' },
+    rarity: 'rare',
+    price: 360,
+    currency: 'coins',
+    primaryColor: '#c2410c',
+    secondaryColor: '#431407',
+    accentColor: '#fdba74',
+    jerseyPattern: 'gradient',
   },
   {
     id: 'jersey_tiger',
@@ -252,6 +489,33 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     primaryColor: '#ea580c',
     secondaryColor: '#18181b',
     accentColor: '#fde047',
+    jerseyPattern: 'tiger',
+  },
+  {
+    id: 'jersey_phantom',
+    category: 'jersey',
+    name: { bn: 'ফ্যান্টম ভায়োলেট প্রো', en: 'Phantom Violet Pro' },
+    description: { bn: 'ইন্ডোর-আউটডোর এপিক গ্র্যাডিয়েন্ট ডাবলস জার্সি', en: 'Sleek ultraviolet gradient uniform' },
+    rarity: 'epic',
+    price: 540,
+    currency: 'coins',
+    primaryColor: '#5b21b6',
+    secondaryColor: '#1e1b4b',
+    accentColor: '#c4b5fd',
+    jerseyPattern: 'chevron',
+  },
+  {
+    id: 'jersey_carbon_stealth',
+    category: 'jersey',
+    name: { bn: 'স্টেলথ কার্বন ব্লেড', en: 'Stealth Carbon Weave' },
+    description: { bn: 'ম্যাট ব্ল্যাক ও নিওন গ্রিন হাই-টেক কিট', en: 'Matte obsidian weave with lime seam lines' },
+    rarity: 'epic',
+    price: 610,
+    currency: 'coins',
+    primaryColor: '#111827',
+    secondaryColor: '#030712',
+    accentColor: '#84cc16',
+    jerseyPattern: 'stripe',
   },
   {
     id: 'jersey_champion',
@@ -264,9 +528,51 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     primaryColor: '#f8fafc',
     secondaryColor: '#0f172a',
     accentColor: '#f59e0b',
+    jerseyPattern: 'chevron',
+  },
+  {
+    id: 'jersey_aurora',
+    category: 'jersey',
+    name: { bn: 'অরোরা ফিনিক্স কিট', en: 'Aurora Phoenix Vest' },
+    description: { bn: 'রঙিন ক্রিস্টাল ফিনিক্স গ্রেডিয়েন্ট জার্সি', en: 'Iridescent emerald-sapphire tournament vest' },
+    rarity: 'legendary',
+    price: 110,
+    currency: 'gems',
+    primaryColor: '#047857',
+    secondaryColor: '#1e3a8a',
+    accentColor: '#fbbf24',
+    jerseyPattern: 'gradient',
+  },
+  {
+    id: 'jersey_royal_vip',
+    category: 'jersey',
+    name: { bn: 'সোভেরেইন রয়েল প্যাকেজ (VIP)', en: 'Sovereign Gold VIP Suit' },
+    description: { bn: 'সীমিত সংস্করণের ২৪কে গোল্ড ও অবসিডিয়ান কোর্ট কিট', en: 'Limited Real-Money VIP 24K championship suit' },
+    rarity: 'legendary',
+    price: 4.99,
+    currency: 'money',
+    isLimited: true,
+    limitedTag: { bn: 'লিমিটেড এডিশন', en: 'LIMITED $' },
+    primaryColor: '#18181b',
+    secondaryColor: '#b45309',
+    accentColor: '#fde047',
+    jerseyPattern: 'tiger',
+  },
+  {
+    id: 'jersey_cyber_pulse',
+    category: 'jersey',
+    name: { bn: 'সাইবার নিয়োন স্যুট', en: 'Cyber Neon Pulse' },
+    description: { bn: 'ইলেকট্রিক পিঙ্ক ও ব্ল্যাক মাস্টার্স কিট', en: 'Cyber crimson & electric blue arena jersey' },
+    rarity: 'epic',
+    price: 590,
+    currency: 'coins',
+    primaryColor: '#9d174d',
+    secondaryColor: '#0f172a',
+    accentColor: '#22d3ee',
+    jerseyPattern: 'gradient',
   },
 
-  // Headgear
+  // ---------- Headgear (14) ----------
   {
     id: 'head_none',
     category: 'headgear',
@@ -278,6 +584,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     primaryColor: '#64748b',
     secondaryColor: '#cbd5e1',
     accentColor: '#ffffff',
+    headgearStyle: 'none',
     starter: true,
   },
   {
@@ -291,6 +598,33 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     primaryColor: '#e11d48',
     secondaryColor: '#ffffff',
     accentColor: '#fda4af',
+    headgearStyle: 'sweatband',
+  },
+  {
+    id: 'head_emerald_band',
+    category: 'headgear',
+    name: { bn: 'এমেরাল্ড হেডব্যান্ড', en: 'Emerald Club Band' },
+    description: { bn: 'মাঠের অফিশিয়াল সবুজ স্পোর্টস ব্যান্ড', en: 'Official emerald breathable terry headband' },
+    rarity: 'common',
+    price: 135,
+    currency: 'coins',
+    primaryColor: '#10b981',
+    secondaryColor: '#064e3b',
+    accentColor: '#a7f3d0',
+    headgearStyle: 'sweatband',
+  },
+  {
+    id: 'head_cap_navy',
+    category: 'headgear',
+    name: { bn: 'স্ট্রিট কোর্ট ক্যাপ', en: 'Court Backwards Cap' },
+    description: { bn: 'রিভার্স ব্রিম ক্লাসিক স্ট্রিট ক্যাপ', en: 'Reversed-brim classic street badminton cap' },
+    rarity: 'common',
+    price: 190,
+    currency: 'coins',
+    primaryColor: '#1e293b',
+    secondaryColor: '#38bdf8',
+    accentColor: '#f8fafc',
+    headgearStyle: 'cap',
   },
   {
     id: 'head_ninja',
@@ -303,6 +637,33 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     primaryColor: '#0f172a',
     secondaryColor: '#ef4444',
     accentColor: '#f87171',
+    headgearStyle: 'ninja',
+  },
+  {
+    id: 'head_ninja_azure',
+    category: 'headgear',
+    name: { bn: 'অ্যাজুর উইন্ড রিবন', en: 'Azure Wind Ribbon' },
+    description: { bn: 'গতিতে পেছনে দুলতে থাকা আকাশী রিবন', en: 'Sky-blue tailed band fluttering mid-rally' },
+    rarity: 'rare',
+    price: 310,
+    currency: 'coins',
+    primaryColor: '#0369a1',
+    secondaryColor: '#38bdf8',
+    accentColor: '#e0f2fe',
+    headgearStyle: 'ninja',
+  },
+  {
+    id: 'head_cap_crimson',
+    category: 'headgear',
+    name: { bn: 'রেড ডেভিল প্রো ক্যাপ', en: 'Crimson Striker Cap' },
+    description: { bn: 'রেসিং স্ট্রাইপসহ অ্যাথলেটিক ক্যাপ', en: 'Racing-trim crimson outdoor cap' },
+    rarity: 'rare',
+    price: 340,
+    currency: 'coins',
+    primaryColor: '#b91c1c',
+    secondaryColor: '#f8fafc',
+    accentColor: '#fbbf24',
+    headgearStyle: 'cap',
   },
   {
     id: 'head_visor',
@@ -315,6 +676,20 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     primaryColor: '#0284c7',
     secondaryColor: '#f8fafc',
     accentColor: '#38bdf8',
+    headgearStyle: 'visor',
+  },
+  {
+    id: 'head_visor_gold',
+    category: 'headgear',
+    name: { bn: 'অ্যাম্বার প্রো ভাইজর', en: 'Amber Floodlight Visor' },
+    description: { bn: 'হাই-ফ্লাডলাইট গ্লেয়ার প্রোটেকশন ভাইজর', en: 'Glare-shielded translucent amber visor' },
+    rarity: 'epic',
+    price: 460,
+    currency: 'coins',
+    primaryColor: '#18181b',
+    secondaryColor: '#f59e0b',
+    accentColor: '#fde047',
+    headgearStyle: 'visor',
   },
   {
     id: 'head_shades',
@@ -327,6 +702,20 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     primaryColor: '#111827',
     secondaryColor: '#f59e0b',
     accentColor: '#fde047',
+    headgearStyle: 'shades',
+  },
+  {
+    id: 'head_shades_cyber',
+    category: 'headgear',
+    name: { bn: 'হলো ভিশন গগলস', en: 'Holo Cyber Shades' },
+    description: { bn: 'ফিউচারিস্টিক সায়ান ভিশন স্পোর্টস গ্লাস', en: 'Iridescent cyan court tactical visor shades' },
+    rarity: 'epic',
+    price: 620,
+    currency: 'coins',
+    primaryColor: '#0f172a',
+    secondaryColor: '#22d3ee',
+    accentColor: '#a5f3fc',
+    headgearStyle: 'shades',
   },
   {
     id: 'head_crown',
@@ -339,9 +728,38 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     primaryColor: '#f59e0b',
     secondaryColor: '#fef08a',
     accentColor: '#ef4444',
+    headgearStyle: 'crown',
+  },
+  {
+    id: 'head_ice_crown',
+    category: 'headgear',
+    name: { bn: 'ডায়মন্ড এইস ক্রাউন', en: 'Diamond Ace Tiara' },
+    description: { bn: 'প্ল্যাটিনাম ও আইস-ক্রিস্টাল চ্যাম্পিয়ন মুকুট', en: 'Platinum-trimmed crystal tournament crown' },
+    rarity: 'legendary',
+    price: 115,
+    currency: 'gems',
+    primaryColor: '#e2e8f0',
+    secondaryColor: '#38bdf8',
+    accentColor: '#ffffff',
+    headgearStyle: 'crown',
+  },
+  {
+    id: 'head_emperor_halo',
+    category: 'headgear',
+    name: { bn: 'এম্পেরর গোল্ড হ্যালো (VIP)', en: 'Emperor 24K Crown' },
+    description: { bn: 'সীমিত রিয়েল-মানি স্পেশাল রাজকীয় মুকুট', en: 'Limited Real-Money VIP golden sovereign crown' },
+    rarity: 'legendary',
+    price: 3.99,
+    currency: 'money',
+    isLimited: true,
+    limitedTag: { bn: 'লিমিটেড VIP', en: 'LIMITED $' },
+    primaryColor: '#fbbf24',
+    secondaryColor: '#fffbeb',
+    accentColor: '#f97316',
+    headgearStyle: 'crown',
   },
 
-  // Rackets
+  // ---------- Rackets (30 total — spanning club, speed, control, smash & VIP tiers!) ----------
   {
     id: 'racket_club',
     category: 'racket',
@@ -353,53 +771,76 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     primaryColor: '#475569',
     secondaryColor: '#cbd5e1',
     accentColor: '#34d399',
+    frameShape: 'oval',
     starter: true,
     perkLabel: { bn: 'ব্যালান্সড স্ট্যাটস', en: 'Balanced Control' },
   },
+  mkRacket('racket_breeze', 'Breeze Steel 100', 'ব্রিজ স্টিল ১০০', 'common', 130, 'coins', '#64748b', '#e2e8f0', '#38bdf8', 2, 2, 'oval', 'Smooth starter steel frame for steady clears', 'নির্ভুল ক্লিয়ারের জন্য টেকসই স্টিল ফ্রেম'),
+  mkRacket('racket_emerald_lite', 'Emerald Lite 200', 'এমেরাল্ড লাইট ২০০', 'common', 165, 'coins', '#065f46', '#6ee7b7', '#ffffff', 2, 3, 'isometric', 'Club green graphite composite with extra sweet spot', 'বড় সুইট-স্পটসহ গ্রিন গ্রাফাইট র‍্যাকেট'),
+  mkRacket('racket_ash_duo', 'Ashwood Classic', 'অ্যাশউড ক্লাসিক', 'common', 185, 'coins', '#78350f', '#fde68a', '#f59e0b', 3, 2, 'oval', 'Heritage matte frame tuned for crisp drop control', 'নিখুঁত নেট ড্রপের জন্য ক্লাসিক ব্যালান্সড ফ্রেম'),
+  mkRacket('racket_sparrow', 'Sparrow Feather 15', 'স্প্যারো ফেদার ১৫', 'common', 210, 'coins', '#334155', '#94a3b8', '#f43f5e', 3, 3, 'aero', 'Head-light maneuverable frame for quick defense', 'দ্রুত ডিফেন্সের জন্য হেড-লাইট অ্যারো ফ্রেম'),
+  mkRacket('racket_graphite_star', 'Graphite Star 250', 'গ্রাফাইট স্টার ২৫০', 'common', 240, 'coins', '#1e293b', '#e2e8f0', '#22d3ee', 3, 4, 'isometric', 'Twin-carbon shaft delivering reliable punch', 'স্থির শট ও পাওয়ারের জন্য টুইন-কার্বন শ্যাফ্ট'),
+
+  mkRacket('racket_carbon', 'Carbon Striker 300', 'কার্বন স্ট্রাইকার ৩০০', 'rare', 320, 'coins', '#1e293b', '#38bdf8', '#e0f2fe', 4, 5, 'isometric', 'Crisp carbon weave with +4px hit reach', 'দ্রুত সুইং ও বাড়তি সুইট-স্পট রেঞ্জ'),
+  mkRacket('racket_falcon_wing', 'Falcon Wing 400', 'ফ্যালকন উইং ৪০০', 'rare', 350, 'coins', '#0f766e', '#5eead4', '#facc15', 4, 6, 'aero', 'Slender aerodynamic bevel slicing through rallies', 'অ্যারোডাইনামিক ফ্রেমে ঝড়ো র‍্যালি স্পিড'),
+  mkRacket('racket_cobalt_edge', 'Cobalt Edge 500', 'কোবাল্ট এজ ৫০০', 'rare', 380, 'coins', '#1d4ed8', '#93c5fd', '#ffffff', 5, 5, 'isometric', 'Extended shaft adding 5px net & overhead reach', 'বাড়তি শ্যাফ্ট লেন্থসহ ৫px অতিরিক্ত রিচ'),
+  mkRacket('racket_crimson_swift', 'Crimson Swift 6', 'ক্রিমসন সুইফট ৬', 'rare', 410, 'coins', '#be123c', '#fda4af', '#fde047', 4, 7, 'teardrop', 'Stiff frame boosting mid-court flat drive snap', 'মিড-কোর্ট ড্রাইভ শটে বাড়তি গতি'),
+  mkRacket('racket_titanium_mesh', 'Titanium Mesh 77', 'টাইটানিয়াম মেশ ৭৭', 'rare', 440, 'coins', '#475569', '#f1f5f9', '#34d399', 5, 6, 'aero', 'Titanium-reinforced crown resisting string torque', 'শক্তিশালী ফ্রেমে স্ট্রিং টেনশন ধরে রাখে'),
+  mkRacket('racket_monsoon', 'Monsoon Cut X2', 'মনসুন কাট এক্স২', 'rare', 465, 'coins', '#0369a1', '#0ea5e9', '#a7f3d0', 5, 7, 'teardrop', 'Teardrop power pocket built for steep drops', 'ডিপ ক্লিয়ার ও শার্প ড্রপের আদর্শ সমন্বয়'),
+  mkRacket('racket_jade_wave', 'Jade Wave 66', 'জেড ওয়েভ ৬৬', 'rare', 485, 'coins', '#047857', '#a7f3d0', '#fbbf24', 5, 8, 'isometric', 'High-repulsion jade weave for crisp clear shots', 'হাই-রিপালশন স্ট্রিংসহ গভীর ব্যাককোর্ট শট'),
+
+  mkRacket('racket_venom', 'Venom Fang Pro', 'ভেনম ফ্যাং প্রো', 'epic', 580, 'coins', '#064e3b', '#10b981', '#a3e635', 5, 12, 'teardrop', 'High-tension neon strings · +12% Power gain', 'হাই-টেনশন স্ট্রিং ও দ্রুত পাওয়ার চার্জ'),
+  mkRacket('racket_blaze_force', 'Blaze Force 880', 'ব্লেজ ফোর্স ৮৮০', 'epic', 620, 'coins', '#9a3412', '#fb923c', '#fef08a', 6, 11, 'isometric', 'Heavy-head smash specialist with molten trim', 'হেভি-হেড স্ম্যাশ স্পেশালিস্ট প্রো র‍্যাকেট'),
+  mkRacket('racket_cyclone_z', 'Cyclone Z-Force', 'সাইক্লোন জেড-ফোর্স', 'epic', 660, 'coins', '#312e81', '#818cf8', '#38bdf8', 6, 12, 'aero', 'Vortex frame geometry stabilizing fast drives', 'ফ্ল্যাট ড্রাইভ ও কাউন্টার অ্যাটাকে অসাধারণ'),
+  mkRacket('racket_obsidian_arc', 'Obsidian Arc 9', 'অবসিডিয়ান আর্ক ৯', 'epic', 710, 'coins', '#0f172a', '#64748b', '#f43f5e', 7, 10, 'isometric', '7px reach advantage across defensive dives', 'ডিফেন্সিভ ডাইভে ৭px অতিরিক্ত রিচ'),
+  mkRacket('racket_glacier_mint', 'Glacier Mint Pro', 'গ্লেসিয়ার মিন্ট প্রো', 'epic', 750, 'coins', '#0f766e', '#2dd4bf', '#ffffff', 6, 13, 'aero', 'Cryo-cured carbon shaft charging smashes faster', 'অति দ্রুত স্ম্যাশ মিটার পূর্ণ করে'),
+  mkRacket('racket_scarlet_sabre', 'Scarlet Sabre S', 'স্কারলেট স্যাবার এস', 'epic', 790, 'coins', '#881337', '#f43f5e', '#fde047', 6, 14, 'teardrop', 'Razor-thin aero edge built for steep net kills', 'নেট কিল ও ক্রস-স্ম্যাশের জন্য সেরা'),
+  mkRacket('racket_storm_breaker', 'Storm Breaker 7', 'স্টর্ম ব্রেকার ৭', 'epic', 830, 'coins', '#1e1b4b', '#6366f1', '#22d3ee', 7, 13, 'isometric', 'Dual-whip flex shaft amplifying overhead smashes', 'ওভারহেড স্ম্যাশে বাড়তি ফ্লেক্স গতি'),
+  mkRacket('racket_dragon_pulse', 'Dragon Pulse V', 'ড্রাগন পালস ভি', 'epic', 55, 'gems', '#7f1d1d', '#ef4444', '#fbbf24', 7, 14, 'teardrop', 'Tournament-grade crimson dragon tension frame', 'টুর্নামেন্ট গ্রেড ড্রাগন স্ট্রিং ফ্রেম'),
+
+  mkRacket('racket_thunder', 'Thunderbolt X', 'থান্ডারবোল্ট এক্স', 'legendary', 85, 'gems', '#b45309', '#fbbf24', '#fef08a', 7, 16, 'isometric', 'Twin-carbon frame · +7px Reach · +16% Power', 'অতি দ্রুত স্ম্যাশ চার্জ ও বড় রিচ'),
+  mkRacket('racket_astrox_apex', 'Astrox Apex 99', 'অ্যাস্ট্রক্স এপেক্স ৯৯', 'legendary', 105, 'gems', '#1e293b', '#f97316', '#fde047', 8, 17, 'teardrop', 'Pro tungsten balance weighting explosive smashes', 'টাংস্টেন ব্যালেন্সে বিস্ফোরক স্ম্যাশ পাওয়ার'),
+  mkRacket('racket_hyperion_lux', 'Hyperion Lux Tour', 'হাইপেরিয়ন লাক্স ট্যুর', 'legendary', 120, 'gems', '#4c1d95', '#a855f7', '#e0f2fe', 8, 18, 'aero', 'Ultralight aerospace weave with +8px hit window', 'অ্যারোস্পেস কার্বন উইভে +৮px হিট রেঞ্জ'),
+  mkRacket('racket_valkyrie_frost', 'Valkyrie Frost IX', 'ভালকিরি ফ্রস্ট ৯', 'legendary', 135, 'gems', '#0c4a6e', '#38bdf8', '#f8fafc', 9, 17, 'isometric', 'Glacial precision head for unstoppable cross-drops', 'আইসি ক্রস-ড্রপ ও স্ম্যাশের মাস্টার র‍্যাকেট'),
+  mkRacket('racket_inferno_phoenix', 'Inferno Phoenix Z', 'ইনফার্নো ফিনিক্স জেড', 'legendary', 150, 'gems', '#7c2d12', '#ef4444', '#facc15', 8, 20, 'teardrop', 'Blazing +20% smash meter fill on every rally hit', 'প্রতি হিটে +২০% দ্রুত পাওয়ার চার্জ'),
+  mkRacket('racket_eclipse_prime', 'Eclipse Prime 01', 'এক্লিপ্স প্রাইম ০১', 'legendary', 165, 'gems', '#09090b', '#a855f7', '#34d399', 9, 19, 'aero', 'Stealth pro signature carbon blade', 'প্রো সিগনেচার ব্ল্যাক-নিওন কার্বন ব্লেড'),
+  mkRacket('racket_zenith_emerald', 'Zenith Emerald Tour', 'জেনিথ এমেরাল্ড ট্যুর', 'legendary', 175, 'gems', '#022c22', '#10b981', '#fde047', 9, 20, 'isometric', 'Master series club flagship celebrating the court', 'ক্লাব ফ্ল্যাগশিপ মাস্টার সিরিজ র‍্যাকেট'),
   {
-    id: 'racket_carbon',
+    id: 'racket_sovereign_gold',
     category: 'racket',
-    name: { bn: 'কার্বন স্ট্রাইকার ৩০০', en: 'Carbon Striker 300' },
-    description: { bn: 'দ্রুত সুইং ও বাড়তি সুইট-স্পট রেঞ্জ', en: 'Crisp carbon weave with +4px hit reach' },
-    rarity: 'rare',
-    price: 320,
-    currency: 'coins',
-    primaryColor: '#1e293b',
-    secondaryColor: '#38bdf8',
-    accentColor: '#e0f2fe',
-    perk: { reachBonus: 4, powerGainMul: 1.05 },
-    perkLabel: { bn: '+৪px রিচ · +৫% পাওয়ার', en: '+4px Reach · +5% Power' },
-  },
-  {
-    id: 'racket_venom',
-    category: 'racket',
-    name: { bn: 'ভেনম ফ্যাং প্রো', en: 'Venom Fang Pro' },
-    description: { bn: 'হাই-টেনশন স্ট্রিং ও দ্রুত পাওয়ার চার্জ', en: 'High-tension neon strings · +12% Power gain' },
-    rarity: 'epic',
-    price: 580,
-    currency: 'coins',
-    primaryColor: '#064e3b',
-    secondaryColor: '#10b981',
-    accentColor: '#a3e635',
-    perk: { reachBonus: 5, powerGainMul: 1.12 },
-    perkLabel: { bn: '+৫px রিচ · +১২% পাওয়ার', en: '+5px Reach · +12% Power' },
-  },
-  {
-    id: 'racket_thunder',
-    category: 'racket',
-    name: { bn: 'থান্ডারবোল্ট এক্স', en: 'Thunderbolt X' },
-    description: { bn: 'অতি দ্রুত স্ম্যাশ চার্জ ও বড় রিচ', en: 'Twin-carbon frame · +7px Reach · +16% Power' },
+    name: { bn: 'সোভেরেইন গোল্ড ২৪কে (VIP)', en: 'Sovereign 24K Gold VIP' },
+    description: { bn: 'লিমিটেড রিয়েল-মানি স্পেশাল — সর্বোচ্চ +১০px রিচ ও +২২% পাওয়ার', en: 'Limited Real-Money Masterpiece · +10px Reach · +22% Power' },
     rarity: 'legendary',
-    price: 85,
-    currency: 'gems',
-    primaryColor: '#b45309',
-    secondaryColor: '#fbbf24',
-    accentColor: '#fef08a',
-    perk: { reachBonus: 7, powerGainMul: 1.16 },
-    perkLabel: { bn: '+৭px রিচ · +১৬% পাওয়ার', en: '+7px Reach · +16% Power' },
+    price: 7.99,
+    currency: 'money',
+    isLimited: true,
+    limitedTag: { bn: 'লিমিটেড VIP', en: 'LIMITED $' },
+    primaryColor: '#78350f',
+    secondaryColor: '#facc15',
+    accentColor: '#ffffff',
+    frameShape: 'aero',
+    perk: { reachBonus: 10, powerGainMul: 1.22 },
+    perkLabel: { bn: '+১০px রিচ · +২২% পাওয়ার', en: '+10px Reach · +22% Power' },
+  },
+  {
+    id: 'racket_celestial_dragon',
+    category: 'racket',
+    name: { bn: 'সেলেস্টিয়াল ড্রাগন X (VIP)', en: 'Celestial Dragon X VIP' },
+    description: { bn: 'লিমিটেড রিয়েল-মানি ক্রিমসন ড্রাগন অ্যারো ব্লেড', en: 'Limited Real-Money Dragon Aero · +9px Reach · +24% Power' },
+    rarity: 'legendary',
+    price: 9.99,
+    currency: 'money',
+    isLimited: true,
+    limitedTag: { bn: 'এক্সক্লুসিভ $', en: 'VIP DROP' },
+    primaryColor: '#450a0a',
+    secondaryColor: '#f59e0b',
+    accentColor: '#38bdf8',
+    frameShape: 'teardrop',
+    perk: { reachBonus: 9, powerGainMul: 1.24 },
+    perkLabel: { bn: '+৯px রিচ · +২৪% পাওয়ার', en: '+9px Reach · +24% Power' },
   },
 
-  // Shoes
+  // ---------- Shoes (11) ----------
   {
     id: 'shoes_court',
     category: 'shoes',
@@ -413,6 +854,20 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     accentColor: '#0d7a5f',
     starter: true,
     perkLabel: { bn: 'স্ট্যান্ডার্ড স্পিড', en: 'Standard Footwork' },
+  },
+  {
+    id: 'shoes_gum_basic',
+    category: 'shoes',
+    name: { bn: 'গাম-সোল ক্লাব গ্রিপ', en: 'Gum-Sole Club Grip' },
+    description: { bn: 'হালকা অ্যাক্রিলিক কোর্ট ট্র্যাকশন', en: 'Reliable gum rubber tread · +2% Speed' },
+    rarity: 'common',
+    price: 160,
+    currency: 'coins',
+    primaryColor: '#cbd5e1',
+    secondaryColor: '#92400e',
+    accentColor: '#0f172a',
+    perk: { speedMul: 1.02, staminaRegenMul: 1.03 },
+    perkLabel: { bn: '+২% স্পিড · +৩% স্ট্যামিনা', en: '+2% Speed · +3% Stamina' },
   },
   {
     id: 'shoes_aero',
@@ -429,6 +884,20 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     perkLabel: { bn: '+৪% স্পিড · +৬% স্ট্যামিনা', en: '+4% Speed · +6% Stamina' },
   },
   {
+    id: 'shoes_emerald_glide',
+    category: 'shoes',
+    name: { bn: 'এমেরাল্ড গ্লাইড প্রো', en: 'Emerald Glide Pro' },
+    description: { bn: 'উন্নত কুশনিং ও দ্রুত কর্নার টার্ন', en: 'Cushioned heel · +5% Speed · +8% Stamina' },
+    rarity: 'rare',
+    price: 340,
+    currency: 'coins',
+    primaryColor: '#059669',
+    secondaryColor: '#0f172a',
+    accentColor: '#6ee7b7',
+    perk: { speedMul: 1.05, staminaRegenMul: 1.08 },
+    perkLabel: { bn: '+৫% স্পিড · +৮% স্ট্যামিনা', en: '+5% Speed · +8% Stamina' },
+  },
+  {
     id: 'shoes_magma',
     category: 'shoes',
     name: { bn: 'ম্যাগমা ড্যাশ বুট', en: 'Magma Dash Runners' },
@@ -441,6 +910,20 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     accentColor: '#fde047',
     perk: { speedMul: 1.06, staminaRegenMul: 1.12 },
     perkLabel: { bn: '+৬% স্পিড · +১২% স্ট্যামিনা', en: '+6% Speed · +12% Stamina' },
+  },
+  {
+    id: 'shoes_carbon_step',
+    category: 'shoes',
+    name: { bn: 'কার্বন স্টেপ এক্স', en: 'Carbon Step X' },
+    description: { bn: 'কার্বন প্লেট সাপোর্ট ও +৭% ফুটওয়ার্ক স্পিড', en: 'Carbon torsion plate · +7% Speed · +12% Stamina' },
+    rarity: 'epic',
+    price: 620,
+    currency: 'coins',
+    primaryColor: '#1e1b4b',
+    secondaryColor: '#6366f1',
+    accentColor: '#38bdf8',
+    perk: { speedMul: 1.07, staminaRegenMul: 1.12 },
+    perkLabel: { bn: '+৭% স্পিড · +১২% স্ট্যামিনা', en: '+7% Speed · +12% Stamina' },
   },
   {
     id: 'shoes_volt',
@@ -456,8 +939,66 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     perk: { speedMul: 1.08, staminaRegenMul: 1.15 },
     perkLabel: { bn: '+৮% স্পিড · +১৫% স্ট্যামিনা', en: '+8% Speed · +15% Stamina' },
   },
+  {
+    id: 'shoes_phantom_air',
+    category: 'shoes',
+    name: { bn: 'ফ্যান্টম এয়ার এলিট', en: 'Phantom Air Elite' },
+    description: { bn: 'অতি হালকা প্রো বাউন্স ও +৯% স্পিড', en: 'Air-chamber sole · +9% Speed · +16% Stamina' },
+    rarity: 'legendary',
+    price: 95,
+    currency: 'gems',
+    primaryColor: '#312e81',
+    secondaryColor: '#22d3ee',
+    accentColor: '#e0f2fe',
+    perk: { speedMul: 1.09, staminaRegenMul: 1.16 },
+    perkLabel: { bn: '+৯% স্পিড · +১৬% স্ট্যামিনা', en: '+9% Speed · +16% Stamina' },
+  },
+  {
+    id: 'shoes_crimson_jet',
+    category: 'shoes',
+    name: { bn: 'ক্রিমসন জেট প্রো', en: 'Crimson Jet Stride' },
+    description: { bn: 'বিস্ফোরক লঞ্জ গ্রিপ ও +৮% স্পিড', en: 'Zero-slip court sole · +8% Speed · +18% Stamina' },
+    rarity: 'legendary',
+    price: 110,
+    currency: 'gems',
+    primaryColor: '#7f1d1d',
+    secondaryColor: '#f8fafc',
+    accentColor: '#fbbf24',
+    perk: { speedMul: 1.08, staminaRegenMul: 1.18 },
+    perkLabel: { bn: '+৮% স্পিড · +১৮% স্ট্যামিনা', en: '+8% Speed · +18% Stamina' },
+  },
+  {
+    id: 'shoes_titanium_apex',
+    category: 'shoes',
+    name: { bn: 'টাইটানিয়াম এপেক্স বুট (VIP)', en: 'Titanium Apex Boots VIP' },
+    description: { bn: 'লিমিটেড রিয়েল-মানি স্পেশাল — +১১% স্পিড ও +২০% স্ট্যামিনা', en: 'Limited Real-Money VIP tread · +11% Speed · +20% Regen' },
+    rarity: 'legendary',
+    price: 4.49,
+    currency: 'money',
+    isLimited: true,
+    limitedTag: { bn: 'লিমিটেড VIP', en: 'LIMITED $' },
+    primaryColor: '#09090b',
+    secondaryColor: '#f59e0b',
+    accentColor: '#fde047',
+    perk: { speedMul: 1.11, staminaRegenMul: 1.2 },
+    perkLabel: { bn: '+১১% স্পিড · +২০% স্ট্যামিনা', en: '+11% Speed · +20% Stamina' },
+  },
+  {
+    id: 'shoes_mint_pulse',
+    category: 'shoes',
+    name: { bn: 'মিন্ট পালস স্প্রিন্টার', en: 'Mint Pulse Sprinters' },
+    description: { bn: 'দ্রুত পায়ের মুভমেন্টের জন্য মিন্ট-হোয়াইট জুতা', en: 'Breathable mint sprint shoes · +5% Speed' },
+    rarity: 'rare',
+    price: 295,
+    currency: 'coins',
+    primaryColor: '#14b8a6',
+    secondaryColor: '#f8fafc',
+    accentColor: '#0f172a',
+    perk: { speedMul: 1.05, staminaRegenMul: 1.05 },
+    perkLabel: { bn: '+৫% স্পিড · +৫% স্ট্যামিনা', en: '+5% Speed · +5% Stamina' },
+  },
 
-  // Trails
+  // ---------- Trails (10) ----------
   {
     id: 'trail_classic',
     category: 'trail',
@@ -472,6 +1013,18 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     starter: true,
   },
   {
+    id: 'trail_mist',
+    category: 'trail',
+    name: { bn: 'আকাশী মিস্ট ট্রেইল', en: 'Sky Mist Arc' },
+    description: { bn: 'নরম নীলাভ শাটল বাতাসের রেখা', en: 'Soft sky-blue airflow streak behind clears' },
+    rarity: 'common',
+    price: 150,
+    currency: 'coins',
+    primaryColor: '#bae6fd',
+    secondaryColor: '#38bdf8',
+    accentColor: '#f0f9ff',
+  },
+  {
     id: 'trail_emerald',
     category: 'trail',
     name: { bn: 'এমেরাল্ড উইন্ড ট্রেইল', en: 'Emerald Wind Stream' },
@@ -482,6 +1035,18 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     primaryColor: '#34d399',
     secondaryColor: '#10b981',
     accentColor: '#d1fae5',
+  },
+  {
+    id: 'trail_crimson_cut',
+    category: 'trail',
+    name: { bn: 'ক্রিমসন স্ল্যাশ ট্রেইল', en: 'Crimson Slash Arc' },
+    description: { bn: 'তীক্ষ্ণ লাল রিবন শাটল ফ্লাইট', en: 'Sharp ruby ribbon trailing fast flat drives' },
+    rarity: 'rare',
+    price: 310,
+    currency: 'coins',
+    primaryColor: '#fb7185',
+    secondaryColor: '#e11d48',
+    accentColor: '#ffe4e6',
   },
   {
     id: 'trail_inferno',
@@ -496,6 +1061,30 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     accentColor: '#fef08a',
   },
   {
+    id: 'trail_void_violet',
+    category: 'trail',
+    name: { bn: 'ভয়েড প্লাজমা ট্রেইল', en: 'Void Plasma Stream' },
+    description: { bn: 'নিওন বেগুনি প্লাজমা শাটল ট্রেইল', en: 'Deep ultraviolet plasma wake on power shots' },
+    rarity: 'epic',
+    price: 580,
+    currency: 'coins',
+    primaryColor: '#a855f7',
+    secondaryColor: '#6366f1',
+    accentColor: '#f3e8ff',
+  },
+  {
+    id: 'trail_frost_spark',
+    category: 'trail',
+    name: { bn: 'আইস ক্রিস্টাল ট্রেইল', en: 'Frost Crystal Wake' },
+    description: { bn: 'তুষারকণার ঝিকিমিকি শাটল স্ট্রিম', en: 'Crystalline frost glint along high lobs' },
+    rarity: 'epic',
+    price: 640,
+    currency: 'coins',
+    primaryColor: '#67e8f9',
+    secondaryColor: '#0284c7',
+    accentColor: '#ffffff',
+  },
+  {
     id: 'trail_lightning',
     category: 'trail',
     name: { bn: 'আর্ক লাইটনিং ট্রেইল', en: 'Arc Lightning Trail' },
@@ -507,7 +1096,47 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     secondaryColor: '#6366f1',
     accentColor: '#e0f2fe',
   },
+  {
+    id: 'trail_phoenix_nova',
+    category: 'trail',
+    name: { bn: 'ফিনিক্স সুপারনোভা', en: 'Phoenix Supernova' },
+    description: { bn: 'সোনালি ও রুবি আগুনের ঝড়', en: 'Radiant gold-and-ruby comet arc on every smash' },
+    rarity: 'legendary',
+    price: 85,
+    currency: 'gems',
+    primaryColor: '#fbbf24',
+    secondaryColor: '#dc2626',
+    accentColor: '#fffbeb',
+  },
+  {
+    id: 'trail_celestial_gold',
+    category: 'trail',
+    name: { bn: 'সেলেস্টিয়াল স্টারডাস্ট (VIP)', en: 'Celestial 24K Stardust VIP' },
+    description: { bn: 'লিমিটেড রিয়েল-মানি স্পেশাল সোনার তারকা ট্রেইল', en: 'Limited Real-Money 24K golden stardust stream' },
+    rarity: 'legendary',
+    price: 3.49,
+    currency: 'money',
+    isLimited: true,
+    limitedTag: { bn: 'লিমিটেড $', en: 'LIMITED $' },
+    primaryColor: '#facc15',
+    secondaryColor: '#f59e0b',
+    accentColor: '#ffffff',
+  },
 ];
+
+let activeCatalogItems: CatalogItem[] = CATALOG_ITEMS;
+
+export function setDynamicCatalogItems(items: CatalogItem[]): void {
+  if (Array.isArray(items) && items.length > 0) {
+    activeCatalogItems = items;
+  } else {
+    activeCatalogItems = CATALOG_ITEMS;
+  }
+}
+
+export function getActiveCatalogItems(): CatalogItem[] {
+  return activeCatalogItems;
+}
 
 export const CRATE_DEFINITIONS: CrateDefinition[] = [
   {
@@ -622,11 +1251,74 @@ export function createDefaultEquipped(): EquippedLoadout {
     archetypeId: 'arch_rafi',
     skinTone: SKIN_TONES[1],
     hairColor: HAIR_COLORS[0],
+    eyeColor: EYE_COLORS[0],
+    hairStyle: 'spiky',
+    facialHair: 'none',
+    bodyBuild: 'athletic',
+    sleeveStyle: 'wrist_tape',
     jerseyId: 'jersey_emerald',
     headgearId: 'head_none',
     racketId: 'racket_club',
     shoesId: 'shoes_court',
     trailId: 'trail_classic',
+  };
+}
+
+const VALID_HAIR_STYLES: HairStyle[] = ['spiky', 'sweep', 'fade', 'ponytail', 'curls', 'bob'];
+const VALID_FACIAL_HAIRS: FacialHairStyle[] = ['none', 'stubble', 'goatee', 'beard'];
+const VALID_BODY_BUILDS: BodyBuild[] = ['slim', 'athletic', 'broad'];
+const VALID_SLEEVE_STYLES: SleeveStyle[] = ['none', 'wrist_tape', 'arm_sleeve', 'pro_band'];
+
+export function getDefaultHairStyleForArchetype(archetypeId: string): HairStyle {
+  if (archetypeId === 'arch_nadia') return 'ponytail';
+  if (archetypeId === 'arch_tariq') return 'fade';
+  if (archetypeId === 'arch_zayed') return 'sweep';
+  if (archetypeId === 'arch_ananya') return 'bob';
+  if (archetypeId === 'arch_farhan') return 'curls';
+  return 'spiky';
+}
+
+function inferDefaultTraitsFromArchetype(archetypeId: string): {
+  hairStyle: HairStyle;
+  bodyBuild: BodyBuild;
+} {
+  if (archetypeId === 'arch_nadia') return { hairStyle: 'ponytail', bodyBuild: 'athletic' };
+  if (archetypeId === 'arch_tariq') return { hairStyle: 'fade', bodyBuild: 'broad' };
+  if (archetypeId === 'arch_zayed') return { hairStyle: 'sweep', bodyBuild: 'athletic' };
+  if (archetypeId === 'arch_ananya') return { hairStyle: 'bob', bodyBuild: 'slim' };
+  if (archetypeId === 'arch_farhan') return { hairStyle: 'curls', bodyBuild: 'slim' };
+  return { hairStyle: 'spiky', bodyBuild: 'athletic' };
+}
+
+export function normalizeEquipped(raw?: Partial<EquippedLoadout> | null): EquippedLoadout {
+  const base = createDefaultEquipped();
+  if (!raw || typeof raw !== 'object') return base;
+
+  const archetypeId =
+    typeof raw.archetypeId === 'string' && raw.archetypeId.trim() ? raw.archetypeId : base.archetypeId;
+  const inferred = inferDefaultTraitsFromArchetype(archetypeId);
+
+  return {
+    archetypeId,
+    skinTone: typeof raw.skinTone === 'string' && raw.skinTone.trim() ? raw.skinTone : base.skinTone,
+    hairColor: typeof raw.hairColor === 'string' && raw.hairColor.trim() ? raw.hairColor : base.hairColor,
+    eyeColor: typeof raw.eyeColor === 'string' && raw.eyeColor.trim() ? raw.eyeColor : base.eyeColor,
+    hairStyle:
+      raw.hairStyle && VALID_HAIR_STYLES.includes(raw.hairStyle) ? raw.hairStyle : inferred.hairStyle,
+    facialHair:
+      raw.facialHair && VALID_FACIAL_HAIRS.includes(raw.facialHair) ? raw.facialHair : base.facialHair,
+    bodyBuild:
+      raw.bodyBuild && VALID_BODY_BUILDS.includes(raw.bodyBuild) ? raw.bodyBuild : inferred.bodyBuild,
+    sleeveStyle:
+      raw.sleeveStyle && VALID_SLEEVE_STYLES.includes(raw.sleeveStyle)
+        ? raw.sleeveStyle
+        : base.sleeveStyle,
+    jerseyId: typeof raw.jerseyId === 'string' && raw.jerseyId.trim() ? raw.jerseyId : base.jerseyId,
+    headgearId:
+      typeof raw.headgearId === 'string' && raw.headgearId.trim() ? raw.headgearId : base.headgearId,
+    racketId: typeof raw.racketId === 'string' && raw.racketId.trim() ? raw.racketId : base.racketId,
+    shoesId: typeof raw.shoesId === 'string' && raw.shoesId.trim() ? raw.shoesId : base.shoesId,
+    trailId: typeof raw.trailId === 'string' && raw.trailId.trim() ? raw.trailId : base.trailId,
   };
 }
 
@@ -750,18 +1442,21 @@ export function createStarterProfile(
   };
 }
 
-export function getCatalogItem(id: string): CatalogItem {
-  return CATALOG_ITEMS.find((i) => i.id === id) ?? CATALOG_ITEMS[0];
+export function getCatalogItem(id: string, items: CatalogItem[] = activeCatalogItems): CatalogItem {
+  return items.find((i) => i.id === id) ?? items[0] ?? CATALOG_ITEMS[0];
 }
 
-export function getEquipmentPerks(equipped: EquippedLoadout): {
+export function getEquipmentPerks(
+  equipped: EquippedLoadout,
+  items: CatalogItem[] = activeCatalogItems
+): {
   speedMul: number;
   powerGainMul: number;
   reachBonus: number;
   staminaRegenMul: number;
 } {
-  const racket = getCatalogItem(equipped.racketId);
-  const shoes = getCatalogItem(equipped.shoesId);
+  const racket = getCatalogItem(equipped.racketId, items);
+  const shoes = getCatalogItem(equipped.shoesId, items);
   return {
     speedMul: shoes.perk?.speedMul ?? 1,
     powerGainMul: racket.perk?.powerGainMul ?? 1,
@@ -809,7 +1504,8 @@ export function calculateLevelFromXp(xp: number): number {
 export function rollCrateItem(
   crate: CrateDefinition,
   ownedItems: string[],
-  randFn: () => number = Math.random
+  randFn: () => number = Math.random,
+  items: CatalogItem[] = activeCatalogItems
 ): { item: CatalogItem; duplicate: boolean; refundCoins: number } {
   const roll = randFn() * 100;
   let rarity: Rarity = 'common';
@@ -821,8 +1517,10 @@ export function rollCrateItem(
   else if (roll < e) rarity = 'epic';
   else rarity = 'legendary';
 
-  const pool = CATALOG_ITEMS.filter((item) => !item.starter && item.rarity === rarity);
-  const fallbackPool = CATALOG_ITEMS.filter((item) => !item.starter);
+  // Never drop real-money-only limited VIP exclusives inside coin/gem mystery crates
+  const nonMoneyPool = items.filter((item) => !item.starter && item.currency !== 'money' && !item.isLimited);
+  const pool = nonMoneyPool.filter((item) => item.rarity === rarity);
+  const fallbackPool = nonMoneyPool.length > 0 ? nonMoneyPool : items.filter((item) => !item.starter);
   const candidates = pool.length > 0 ? pool : fallbackPool;
   const unowned = candidates.filter((item) => !ownedItems.includes(item.id));
   const chosenList = unowned.length > 0 && randFn() < 0.78 ? unowned : candidates;

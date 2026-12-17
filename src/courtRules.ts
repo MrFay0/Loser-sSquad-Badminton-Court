@@ -286,3 +286,103 @@ export function filterRules(
     return haystack.includes(normalized);
   });
 }
+
+export type FaqCategory = 'reservations' | 'tournaments' | 'general';
+
+export interface CourtFaq {
+  id: string;
+  category: FaqCategory;
+  question: Record<Lang, string>;
+  answer: Record<Lang, string>;
+  tag: Record<Lang, string>;
+}
+
+export const COURT_FAQS: CourtFaq[] = [
+  {
+    id: 'faq-reservation-serial',
+    category: 'reservations',
+    tag: { bn: 'কোর্ট বুকিং', en: 'Reservations' },
+    question: {
+      bn: 'খেলার জন্য কি আগে থেকে অনলাইন বা ফোনে কোর্ট বুকিং দিতে হয়?',
+      en: 'Do players need to reserve a court in advance before arriving?',
+    },
+    answer: {
+      bn: 'না, সাধারণ সন্ধ্যার সেশনের জন্য কোনো অগ্রিম বুকিংয়ের প্রয়োজন নেই। সন্ধ্যা ৬:০০ থেকে রাত ১১:৩০ পর্যন্ত ফ্লাডলাইট স্লটে কোর্টের সাইডলাইন সিরিয়াল বোর্ডে নাম লিখে নিয়ম ০৩ অনুযায়ী পর্যায়ক্রমে সবাই খেলার সুযোগ পান।',
+      en: 'No advance online booking is required for regular evening play. During floodlit hours (6:00 PM – 11:30 PM), write your name on the courtside serial board and pairs rotate onto the court in fair turn order (Rule 03).',
+    },
+  },
+  {
+    id: 'faq-reservation-squad-slot',
+    category: 'reservations',
+    tag: { bn: 'গ্রুপ স্লট', en: 'Squad Slots' },
+    question: {
+      bn: 'দলীয় অনুশীলন বা প্রীতি ম্যাচের জন্য কি আলাদা কোর্ট স্লট নেওয়া যায়?',
+      en: 'Can a squad reserve dedicated practice or friendly challenge slots?',
+    },
+    answer: {
+      bn: 'হ্যাঁ, নির্দিষ্ট দিনের প্রীতি সিরিজ বা প্র্যাকটিস ম্যাচের জন্য সন্ধ্যা ৬:০০ টার আগে পরিচালনা কমিটির কোষাধ্যক্ষ বা দায়িত্বশীল সদস্যের সাথে সমন্বয় করে প্রাথমিক স্লট নির্ধারণ করা যায়, তবে তা নিয়মিত সিরিয়াল প্লেয়ারদের অধিকার ব্যাহত না করে পরিচালিত হয়।',
+      en: 'Yes—squads planning friendly challenge series or practice drills can coordinate early evening windows with the Ground Committee before 6:00 PM, ensuring regular serial-queue players still receive smooth rotations.',
+    },
+  },
+  {
+    id: 'faq-tournament-schedule',
+    category: 'tournaments',
+    tag: { bn: 'টুর্নামেন্ট সময়সূচী', en: 'Tournaments' },
+    question: {
+      bn: 'ক্লাবের টুর্নামেন্টগুলো কবে হয় এবং সময়সূচী কীভাবে জানা যায়?',
+      en: 'When are club tournaments held and how are schedules announced?',
+    },
+    answer: {
+      bn: 'বার্ষিক উইন্টার ফ্লাডলাইট চ্যাম্পিয়নশিপ (ডিসেম্বর–ফেব্রুয়ারি) এবং ত্রৈমাসিক নকআউট টুর্নামেন্ট সাধারণত প্রতি শুক্র ও শনিবার সন্ধ্যা ৬:৩০ থেকে রাত ১১:০০ টা পর্যন্ত অনুষ্ঠিত হয়। ফিক্সচার ও ড্র নোটিশ বোর্ড ও ক্লাব গ্রুপে ৩ দিন আগে প্রকাশ করা হয়।',
+      en: 'The annual Winter Floodlight Championship (Dec–Feb) and quarterly club knockouts run Friday & Saturday evenings from 6:30 PM to 11:00 PM. Official draws and match schedules are posted by the committee at least 3 days prior.',
+    },
+  },
+  {
+    id: 'faq-tournament-format',
+    category: 'tournaments',
+    tag: { bn: 'টুর্নামেন্ট নিয়ম', en: 'Format & Entry' },
+    question: {
+      bn: 'টুর্নামেন্টে ম্যাচের ফরম্যাট, এন্ট্রি ও শাটল নিয়ম কী?',
+      en: 'What match format, entry eligibility, and shuttle rules apply in tournaments?',
+    },
+    answer: {
+      bn: 'গ্রুপ পর্বের সব ম্যাচ ১৫ পয়েন্টে (১৪-১৪ ডিউসে ২ পয়েন্ট ব্যবধান, সর্বোচ্চ ২১ পয়েন্ট) এবং সেমিফাইনাল-ফাইনাল বেস্ট অব থ্রি (১৫ পয়েন্ট × ৩ সেট) ফরম্যাটে খেলা হয়। অংশগ্রহণকারীদের ৫০০ টাকা কোর্ট ফি পরিশোধ থাকতে হবে এবং মানসম্মত ফেদার শাটল আনতে হবে।',
+      en: 'Group matches follow 15-point sets (win-by-2 at 14-14, capped at 21), while semifinals and finals use best-of-three 15-point sets. Players must have settled the 500 BDT ground maintenance fee and use tournament-grade shuttles.',
+    },
+  },
+  {
+    id: 'faq-rain-reschedule',
+    category: 'tournaments',
+    tag: { bn: 'আবহাওয়া ও রিশিডিউল', en: 'Weather Policy' },
+    question: {
+      bn: 'বৃষ্টি বা ভেজা কোর্টের কারণে নির্ধারিত ম্যাচ বাতিল হলে কী হয়?',
+      en: 'What happens if rain or damp weather interrupts a scheduled evening or tournament fixture?',
+    },
+    answer: {
+      bn: 'আউটডোর অ্যাক্রিলিক কোর্টে নিরাপত্তা সবার আগে—বৃষ্টি বা কুয়াশায় কোর্ট পিচ্ছিল হলে খেলা সাময়িক স্থগিত থাকে। ফিক্সড ম্যাচ ও টুর্নামেন্ট রাউন্ডগুলো পরবর্তী শুষ্ক সন্ধ্যার প্রথম স্লটে আগের স্কোর থেকেই পুনঃনির্ধারিত হয়।',
+      en: 'Player safety comes first on our outdoor acrylic surface. If rain or heavy dew makes lines slick, play pauses immediately and interrupted tournament fixtures resume from their saved score in the next dry evening slot.',
+    },
+  },
+  {
+    id: 'faq-curfew-guests',
+    category: 'general',
+    tag: { bn: 'অতিথি ও বয়সসীমা', en: 'Guests & Curfew' },
+    question: {
+      bn: 'অতিথি খেলোয়াড় কি খেলতে পারেন এবং অনূর্ধ্ব-১৬ খেলোয়াড়দের সময়সীমা কী?',
+      en: 'Can guest players join a match, and how strictly is the youth curfew enforced?',
+    },
+    answer: {
+      bn: 'নিয়মিত সদস্যের রেফারেন্সে অতিথি খেলোয়াড় ট্রায়াল ম্যাচ খেলতে পারেন, তবে ধারাবাহিক খেলার জন্য ৫০০ টাকা রক্ষণাবেক্ষণ ফি প্রযোজ্য। রাত ১০:০০ টার পর ১৬ বছরের কম বয়সীদের কোর্ট এলাকায় অবস্থান সম্পূর্ণ নিষিদ্ধ (নিয়ম ১১)।',
+      en: 'Guest players accompanied by a regular member may join trial rotations, while ongoing play requires the 500 BDT court maintenance contribution. Rule 11 is strictly enforced: players under 16 conclude all matches before 10:00 PM.',
+    },
+  },
+];
+
+export function filterFaqs(
+  faqs: CourtFaq[],
+  category: FaqCategory | 'all'
+): CourtFaq[] {
+  if (category === 'all') return faqs;
+  return faqs.filter((item) => item.category === category);
+}
+

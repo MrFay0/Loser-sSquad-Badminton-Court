@@ -1,7 +1,30 @@
 import React, { useState } from 'react';
-import { Bot, Check, Copy, DoorOpen, Plus, Search, Swords, Users, X } from 'lucide-react';
+import {
+  Bot,
+  Check,
+  Copy,
+  Crosshair,
+  DoorOpen,
+  FlipHorizontal2,
+  Play,
+  Plus,
+  Radio,
+  Search,
+  Shirt,
+  Swords,
+  Users,
+  X,
+  Zap,
+} from 'lucide-react';
 import { Lang } from '../courtRules';
-import { EquippedLoadout, PlayerProfile, getRankTier, getRankTierLabel } from '../shared/catalog';
+import {
+  EquippedLoadout,
+  PlayerProfile,
+  getCatalogItem,
+  getEquipmentPerks,
+  getRankTier,
+  getRankTierLabel,
+} from '../shared/catalog';
 import { BotDifficulty } from '../shared/gamePhysics';
 import { CharacterPreviewCanvas } from './CharacterPreviewCanvas';
 
@@ -75,58 +98,69 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
   onStartSolo,
   onOpenLocker,
 }) => {
+  const [matchMode, setMatchMode] = useState<'solo' | 'ranked'>('solo');
   const [joinCode, setJoinCode] = useState('');
   const [botDiff, setBotDiff] = useState<BotDifficulty>('medium');
   const [copied, setCopied] = useState(false);
+  const [pose, setPose] = useState<'idle' | 'smash' | 'jump'>('smash');
+  const [facing, setFacing] = useState<1 | -1>(1);
 
   const tier = getRankTier(profile.rating);
+  const perks = getEquipmentPerks(profile.equipped);
+  const equippedRacket = getCatalogItem(profile.equipped.racketId);
+  const equippedJersey = getCatalogItem(profile.equipped.jerseyId);
+  const equippedShoes = getCatalogItem(profile.equipped.shoesId);
+  const equippedTrail = getCatalogItem(profile.equipped.trailId);
+
   const copy =
     lang === 'bn'
       ? {
           onlineLabel: 'অনলাইন খেলোয়াড়',
-          quickMatchTitle: 'র‍্যাঙ্কড অনলাইন PvP',
-          quickMatchSub: 'অন্য খেলোয়াড়ের সাথে তাৎক্ষণিক ১v১ ম্যাচ শুরু করুন',
+          modeSelector: 'ম্যাচ মোড নির্বাচন',
+          modeSolo: 'সলো vs বট',
+          modeRanked: 'র‍্যাঙ্কড PvP',
+          startSolo: 'ম্যাচ শুরু করুন',
           findMatch: 'অনলাইন ম্যাচ খুঁজুন',
           searching: 'প্রতিপক্ষ খোঁজা হচ্ছে...',
-          cancelSearch: 'বাতিল করুন',
-          createPublic: 'পাবলিক রুম তৈরি',
-          createPrivate: 'প্রাইভেট কোড রুম',
-          joinPlaceholder: 'রুম কোড (৬ অক্ষর)',
+          cancelSearch: 'ম্যাচমেকিং বাতিল',
+          createPublic: 'পাবলিক রুম',
+          createPrivate: 'প্রাইভেট রুম',
+          joinPlaceholder: 'রুম কোড',
           joinBtn: 'যোগ দিন',
-          openRoomsTitle: 'সক্রিয় ওপেন রুম',
-          noRooms: 'এখন কোনো ওপেন রুম নেই। নিজে রুম তৈরি করুন অথবা কুইক ম্যাচ খেলুন।',
-          soloTitle: 'সলো প্র্যাকটিস (AI বট)',
-          soloSub: 'অনলাইন ম্যাচের আগে আপনার স্ম্যাশ ও ড্যাশ অনুশীলন করুন',
-          startSolo: 'প্র্যাকটিস ম্যাচ শুরু',
-          editHero: 'ক্যারেক্টার সাজান',
-          roomWait: 'ম্যাচ রুম',
+          openRoomsTitle: 'সক্রিয় ম্যাচ রুম',
+          noRooms: 'কোনো পাবলিক রুম অপেক্ষায় নেই',
+          editHero: 'কাস্টমাইজ করুন',
+          roomWait: 'স্কোয়াড ম্যাচ রুম',
           readyBtn: 'রেডি হন',
           readyDone: 'রেডি সম্পন্ন ✓',
           leaveRoom: 'রুম ছাড়ুন',
-          waitOpp: 'অন্য খেলোয়াড়ের জন্য অপেক্ষা করা হচ্ছে...',
+          waitOpp: 'প্রতিপক্ষ যোগ দেওয়ার জন্য অপেক্ষা করা হচ্ছে...',
+          loadoutTitle: 'সক্রিয় লোডআউট',
+          arenaServer: 'ঢাকা নাইট সার্ভার',
         }
       : {
           onlineLabel: 'Players Online',
-          quickMatchTitle: 'Ranked Online PvP',
-          quickMatchSub: 'Match instantly against live players on the server',
-          findMatch: 'Find Online Match',
-          searching: 'Searching for opponent...',
-          cancelSearch: 'Cancel Queue',
-          createPublic: 'Create Public Room',
-          createPrivate: 'Create Private Room',
-          joinPlaceholder: 'Enter 6-char room code',
-          joinBtn: 'Join Room',
-          openRoomsTitle: 'Open Match Rooms',
-          noRooms: 'No public rooms waiting right now. Create one or start Quick Match.',
-          soloTitle: 'Solo Practice vs AI Bot',
-          soloSub: 'Warm up your smashes, drops, and dash timing anytime',
-          startSolo: 'Start Solo Match',
-          editHero: 'Customize Hero',
-          roomWait: 'Match Room',
-          readyBtn: 'Ready Up',
-          readyDone: 'Ready ✓',
+          modeSelector: 'SELECT MATCH MODE',
+          modeSolo: 'SOLO VS AI',
+          modeRanked: 'RANKED 1V1',
+          startSolo: 'START MATCH',
+          findMatch: 'FIND ONLINE MATCH',
+          searching: 'MATCHMAKING...',
+          cancelSearch: 'CANCEL QUEUE',
+          createPublic: 'Public Room',
+          createPrivate: 'Private Room',
+          joinPlaceholder: 'ROOM CODE',
+          joinBtn: 'JOIN',
+          openRoomsTitle: 'OPEN LOBBIES',
+          noRooms: 'No public rooms waiting right now',
+          editHero: 'Customize Fighter',
+          roomWait: 'VERSUS MATCH ROOM',
+          readyBtn: 'READY UP',
+          readyDone: 'READY ✓',
           leaveRoom: 'Leave Room',
           waitOpp: 'Waiting for opponent to join via code or lobby...',
+          loadoutTitle: 'COMBAT LOADOUT',
+          arenaServer: 'FLOODLIT STADIUM SERVER',
         };
 
   const handleCopyCode = () => {
@@ -140,23 +174,23 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
     const amP1 = currentRoom.p1.connId === myConnId || currentRoom.p1.playerId === profile.playerId;
     const mySlot = amP1 ? currentRoom.p1 : currentRoom.p2;
     return (
-      <div className="bg-[#0f1d36] border border-slate-700/80 rounded-2xl p-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
-          <div>
-            <div className="text-xs font-semibold text-emerald-400">
-              {copy.roomWait} · {currentRoom.isPrivate ? 'Private' : 'Public'}
-            </div>
-            <div className="mt-1 flex items-center gap-3">
-              <span className="text-2xl font-extrabold font-mono-num tracking-widest text-white">
+      <div className="h-full flex flex-col justify-between gap-4 bg-[#0a1324]/85 border border-white/10 rounded-xl p-5 backdrop-blur-md overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-3 shrink-0">
+          <div className="flex items-center gap-4">
+            <span className="px-2.5 py-1 rounded bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-bold tracking-wider uppercase text-emerald-300">
+              {copy.roomWait} · {currentRoom.isPrivate ? 'PRIVATE' : 'PUBLIC'}
+            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xl font-extrabold font-mono-num tracking-widest text-white">
                 {currentRoom.code}
               </span>
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied ? 'Copied' : 'Copy Code'}</span>
+                <span>{copied ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
           </div>
@@ -164,49 +198,51 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
           <button
             type="button"
             onClick={onLeaveRoom}
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-600/80 text-xs font-bold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="px-3.5 py-1.5 rounded bg-slate-800 hover:bg-rose-600/80 text-xs font-bold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <X className="w-4 h-4" />
             <span>{copy.leaveRoom}</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-          {/* P1 Card */}
-          <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 text-center">
-            <div className="text-xs font-bold text-emerald-400">
-              Player 1 · ELO {currentRoom.p1.rating}
+        <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div className="h-full bg-[#070d19]/70 border border-white/10 rounded-xl p-4 flex flex-col items-center justify-center text-center">
+            <div className="text-xs font-bold text-emerald-400 tracking-wider uppercase">
+              P1 · ELO {currentRoom.p1.rating}
             </div>
             <div className="text-lg font-extrabold text-white mt-0.5">{currentRoom.p1.displayName}</div>
-            <CharacterPreviewCanvas equipped={currentRoom.p1.equipped} width={190} height={175} facing={1} />
+            <CharacterPreviewCanvas equipped={currentRoom.p1.equipped} width={220} height={200} facing={1} />
             <div
-              className={`mt-2 inline-block text-xs font-bold px-3 py-1 rounded-lg ${
-                currentRoom.p1.ready ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'
+              className={`mt-1 inline-block text-xs font-bold px-3 py-1 rounded ${
+                currentRoom.p1.ready
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                  : 'bg-slate-800 text-slate-400'
               }`}
             >
               {currentRoom.p1.ready ? 'READY' : 'WAITING'}
             </div>
           </div>
 
-          {/* P2 Card */}
-          <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 text-center">
+          <div className="h-full bg-[#070d19]/70 border border-white/10 rounded-xl p-4 flex flex-col items-center justify-center text-center">
             {currentRoom.p2 ? (
               <>
-                <div className="text-xs font-bold text-amber-400">
-                  Player 2 · ELO {currentRoom.p2.rating}
+                <div className="text-xs font-bold text-amber-400 tracking-wider uppercase">
+                  P2 · ELO {currentRoom.p2.rating}
                 </div>
                 <div className="text-lg font-extrabold text-white mt-0.5">{currentRoom.p2.displayName}</div>
-                <CharacterPreviewCanvas equipped={currentRoom.p2.equipped} width={190} height={175} facing={-1} />
+                <CharacterPreviewCanvas equipped={currentRoom.p2.equipped} width={220} height={200} facing={-1} />
                 <div
-                  className={`mt-2 inline-block text-xs font-bold px-3 py-1 rounded-lg ${
-                    currentRoom.p2.ready ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'
+                  className={`mt-1 inline-block text-xs font-bold px-3 py-1 rounded ${
+                    currentRoom.p2.ready
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                      : 'bg-slate-800 text-slate-400'
                   }`}
                 >
                   {currentRoom.p2.ready ? 'READY' : 'WAITING'}
                 </div>
               </>
             ) : (
-              <div className="h-[245px] flex flex-col items-center justify-center text-slate-400 gap-3">
+              <div className="flex flex-col items-center justify-center text-slate-400 gap-3">
                 <Users className="w-10 h-10 text-slate-600" />
                 <p className="text-sm max-w-xs">{copy.waitOpp}</p>
               </div>
@@ -214,15 +250,15 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
           </div>
         </div>
 
-        <div className="flex justify-center">
+        <div className="flex justify-center shrink-0">
           <button
             type="button"
             disabled={!currentRoom.p2}
             onClick={onToggleReady}
-            className={`px-8 py-3 rounded-xl font-extrabold text-sm cursor-pointer transition-colors disabled:opacity-40 ${
+            className={`px-10 py-3 rounded font-display font-black tracking-wider text-sm cursor-pointer transition-all disabled:opacity-40 ${
               mySlot?.ready
                 ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
-                : 'bg-amber-400 text-slate-950 hover:bg-amber-300'
+                : 'bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 hover:brightness-110'
             }`}
           >
             {mySlot?.ready ? copy.readyDone : copy.readyBtn}
@@ -233,202 +269,387 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* Left: Player Fighter Showcase */}
-      <div className="lg:col-span-4 bg-[#0f1d36] border border-slate-700/80 rounded-2xl p-5 flex flex-col items-center text-center">
-        <div className="w-full flex items-center justify-between text-xs text-slate-300 font-semibold">
-          <span>{getRankTierLabel(tier, lang)}</span>
-          <span className="font-mono-num text-emerald-400">ELO {profile.rating}</span>
+    <div className="h-full min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch overflow-y-auto lg:overflow-hidden">
+      {/* LEFT TACTICAL LAUNCH DECK (PUBG bottom-left mode + gold START button) */}
+      <aside className="lg:col-span-3 flex flex-col justify-between gap-3 bg-[#0a1324]/80 border border-white/10 rounded-xl p-4 backdrop-blur-md min-h-0">
+        <div className="space-y-3 min-h-0 flex-1 flex flex-col">
+          <div className="flex items-center justify-between text-[11px] font-bold tracking-wider uppercase text-slate-400 border-b border-white/8 pb-2 shrink-0">
+            <span className="inline-flex items-center gap-1.5 text-emerald-400">
+              <Radio className={`w-3.5 h-3.5 ${wsConnected ? 'animate-pulse' : 'text-rose-400'}`} />
+              {copy.arenaServer}
+            </span>
+            <span className="font-mono-num text-white">{onlineCount} ON</span>
+          </div>
+
+          {/* Mode Selector Cards */}
+          <div className="space-y-1.5 shrink-0">
+            <div className="text-[10px] font-bold tracking-widest uppercase text-slate-400">
+              {copy.modeSelector}
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => setMatchMode('solo')}
+                className={`px-3 py-2 rounded text-left border transition-all cursor-pointer ${
+                  matchMode === 'solo'
+                    ? 'bg-amber-400/15 border-amber-400 text-amber-300'
+                    : 'bg-[#070d19]/75 border-white/10 text-slate-300 hover:border-white/25'
+                }`}
+              >
+                <div className="flex items-center gap-1.5 text-xs font-extrabold">
+                  <Bot className="w-3.5 h-3.5" />
+                  <span>{copy.modeSolo}</span>
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMatchMode('ranked')}
+                className={`px-3 py-2 rounded text-left border transition-all cursor-pointer ${
+                  matchMode === 'ranked'
+                    ? 'bg-emerald-500/15 border-emerald-400 text-emerald-300'
+                    : 'bg-[#070d19]/75 border-white/10 text-slate-300 hover:border-white/25'
+                }`}
+              >
+                <div className="flex items-center gap-1.5 text-xs font-extrabold">
+                  <Swords className="w-3.5 h-3.5" />
+                  <span>{copy.modeRanked}</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          {/* Mode Sub-Config */}
+          {matchMode === 'solo' ? (
+            <div className="bg-[#070d19]/75 border border-white/8 rounded-lg p-3 space-y-2 shrink-0">
+              <div className="text-[11px] font-bold text-slate-300 uppercase tracking-wide">
+                {lang === 'bn' ? 'বট ডিফিকাল্টি' : 'AI Difficulty'}
+              </div>
+              <div className="grid grid-cols-3 gap-1">
+                {(['easy', 'medium', 'hard'] as BotDifficulty[]).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setBotDiff(d)}
+                    className={`py-1.5 rounded text-[11px] font-extrabold uppercase cursor-pointer transition-colors ${
+                      botDiff === d
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'bg-slate-800/80 text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    {d}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="bg-[#070d19]/75 border border-white/8 rounded-lg p-3 space-y-2.5 flex-1 min-h-0 flex flex-col">
+              <div className="grid grid-cols-2 gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  disabled={!wsConnected}
+                  data-testid="create-public-room-btn"
+                  onClick={() => onCreateRoom(false)}
+                  className="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-white flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>{copy.createPublic}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={!wsConnected}
+                  data-testid="create-private-room-btn"
+                  onClick={() => onCreateRoom(true)}
+                  className="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-white flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <DoorOpen className="w-3.5 h-3.5 text-sky-400" />
+                  <span>{copy.createPrivate}</span>
+                </button>
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (joinCode.trim().length >= 4) {
+                    onJoinRoomByCode(joinCode.trim());
+                  }
+                }}
+                className="flex gap-1.5 shrink-0"
+              >
+                <input
+                  type="text"
+                  value={joinCode}
+                  onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                  placeholder={copy.joinPlaceholder}
+                  maxLength={8}
+                  className="flex-1 min-w-0 px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs font-mono-num uppercase text-white focus:outline-none focus:border-emerald-400"
+                />
+                <button
+                  type="submit"
+                  disabled={!wsConnected || joinCode.trim().length < 4}
+                  className="px-2.5 py-1.5 rounded bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-slate-950 text-[11px] font-extrabold cursor-pointer"
+                >
+                  {copy.joinBtn}
+                </button>
+              </form>
+
+              <div className="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-1">
+                <div className="text-[10px] font-bold tracking-wider uppercase text-slate-400">
+                  {copy.openRoomsTitle} ({openRooms.length})
+                </div>
+                {openRooms.length === 0 ? (
+                  <p className="text-[11px] text-slate-500">{copy.noRooms}</p>
+                ) : (
+                  openRooms.map((rm) => (
+                    <div
+                      key={rm.id}
+                      className="bg-slate-900/90 border border-white/8 rounded px-2.5 py-1.5 flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-white truncate">{rm.hostName}</div>
+                        <div className="text-[10px] text-slate-400 font-mono-num">
+                          #{rm.code} · {rm.hostRating}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onJoinRoomById(rm.id)}
+                        className="px-2.5 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-extrabold cursor-pointer shrink-0"
+                      >
+                        {copy.joinBtn}
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+
+          {roomError ? (
+            <div className="text-[11px] font-semibold text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded px-3 py-1.5 shrink-0">
+              {roomError}
+            </div>
+          ) : null}
         </div>
 
-        <CharacterPreviewCanvas equipped={profile.equipped} width={220} height={210} pose="smash" />
+        {/* PUBG-Style Giant Gold Launch CTA */}
+        <div className="space-y-2 pt-2 border-t border-white/10 shrink-0">
+          {matchMode === 'solo' ? (
+            <button
+              type="button"
+              data-testid="start-solo-btn"
+              onClick={() => onStartSolo(botDiff)}
+              className="btn-tactile btn-sweep w-full py-3.5 px-5 rounded-lg bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 text-slate-950 font-display font-black tracking-widest text-sm uppercase flex items-center justify-center gap-2 cursor-pointer shadow-[0_10px_30px_-8px_rgba(245,158,11,0.55)]"
+            >
+              <Play className="w-4 h-4 fill-slate-950" />
+              <span>{copy.startSolo}</span>
+            </button>
+          ) : queueSearching ? (
+            <button
+              type="button"
+              onClick={onLeaveQueue}
+              className="w-full py-3.5 px-5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-display font-black tracking-wider text-sm uppercase flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Search className="w-4 h-4 animate-spin" />
+              <span>{copy.cancelSearch}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={!wsConnected}
+              data-testid="quick-match-btn"
+              onClick={onJoinQueue}
+              className="btn-tactile btn-sweep w-full py-3.5 px-5 rounded-lg bg-gradient-to-r from-emerald-500 to-emerald-400 disabled:opacity-50 text-slate-950 font-display font-black tracking-widest text-sm uppercase flex items-center justify-center gap-2 cursor-pointer shadow-[0_10px_30px_-8px_rgba(16,185,129,0.5)]"
+            >
+              <Swords className="w-4 h-4" />
+              <span>{copy.findMatch}</span>
+            </button>
+          )}
 
-        <div className="text-lg font-extrabold text-white">{profile.displayName}</div>
-        <div className="text-xs text-slate-400 mt-0.5 font-mono-num">
-          Lv.{profile.level} · {profile.wins}W / {profile.losses}L · {profile.smashes} Smashes
+          {/* Secondary Quick Match / Solo quick switch button for testability & instant access */}
+          {matchMode === 'solo' ? (
+            <button
+              type="button"
+              disabled={!wsConnected}
+              data-testid="quick-match-btn"
+              onClick={() => {
+                setMatchMode('ranked');
+                onJoinQueue();
+              }}
+              className="w-full py-2 px-3 rounded bg-[#070d19]/90 hover:bg-slate-800 border border-white/10 text-emerald-300 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Swords className="w-3.5 h-3.5" />
+              <span>{copy.findMatch}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              data-testid="start-solo-btn"
+              onClick={() => onStartSolo(botDiff)}
+              className="w-full py-2 px-3 rounded bg-[#070d19]/90 hover:bg-slate-800 border border-white/10 text-amber-300 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Bot className="w-3.5 h-3.5" />
+              <span>{copy.startSolo} ({botDiff})</span>
+            </button>
+          )}
+        </div>
+      </aside>
+
+      {/* CENTER HERO PODIUM STAGE (PUBG Center Character Platform) */}
+      <section className="lg:col-span-6 relative flex flex-col items-center justify-between py-2 min-h-[300px]">
+        {/* Floating Operator Nameplate */}
+        <div className="w-full flex flex-wrap items-center justify-between gap-2 px-2">
+          <div className="bg-[#0a1324]/85 border border-white/10 rounded-lg px-3.5 py-2 backdrop-blur-md">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                {getRankTierLabel(tier, lang)}
+              </span>
+              <span className="text-xs font-mono-num font-bold text-amber-300">
+                ELO {profile.rating}
+              </span>
+            </div>
+            <div className="mt-1 text-xl font-display font-black tracking-tight text-white">
+              {profile.displayName}
+            </div>
+            <div className="text-[11px] text-slate-400 font-mono-num">
+              LV.{profile.level} · {profile.wins}W / {profile.losses}L · {profile.smashes} SMASHES
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 bg-[#0a1324]/85 border border-white/10 rounded-lg p-1 backdrop-blur-md">
+            {(['idle', 'smash', 'jump'] as const).map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setPose(p)}
+                className={`px-2.5 py-1 rounded text-[10px] font-extrabold uppercase cursor-pointer ${
+                  pose === p ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                {p}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setFacing((f) => (f === 1 ? -1 : 1))}
+              aria-label="Rotate fighter direction"
+              className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+            >
+              <FlipHorizontal2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Center Illuminated Stage Canvas */}
+        <div className="flex-1 w-full flex items-center justify-center min-h-0">
+          <CharacterPreviewCanvas
+            equipped={profile.equipped}
+            width={340}
+            height={300}
+            pose={pose}
+            facing={facing}
+            podium
+          />
         </div>
 
         <button
           type="button"
           onClick={onOpenLocker}
-          className="mt-4 w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white cursor-pointer transition-colors"
+          className="px-5 py-2 rounded-lg bg-[#0a1324]/90 hover:bg-slate-800 border border-emerald-400/35 text-xs font-bold uppercase tracking-wider text-emerald-300 inline-flex items-center gap-2 cursor-pointer transition-colors"
         >
-          {copy.editHero}
+          <Shirt className="w-3.5 h-3.5" />
+          <span>{copy.editHero}</span>
         </button>
-      </div>
+      </section>
 
-      {/* Right: Online PvP + Room Browser + Solo */}
-      <div className="lg:col-span-8 space-y-5">
-        {/* Online Matchmaking Card */}
-        <div className="bg-[#0f1d36] border border-slate-700/80 rounded-2xl p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
-                <span
-                  className={`w-2 h-2 rounded-full ${wsConnected ? 'bg-emerald-400' : 'bg-rose-400'}`}
-                />
-                <span>
-                  {onlineCount} {copy.onlineLabel}
-                </span>
-              </div>
-              <h2 className="mt-1 text-xl font-extrabold font-display text-white">{copy.quickMatchTitle}</h2>
-              <p className="text-xs text-slate-300 mt-0.5">{copy.quickMatchSub}</p>
-            </div>
-
-            {queueSearching ? (
-              <button
-                type="button"
-                onClick={onLeaveQueue}
-                className="px-5 py-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-sm font-extrabold flex items-center gap-2 cursor-pointer"
-              >
-                <Search className="w-4 h-4 animate-spin" />
-                <span>{copy.cancelSearch}</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={!wsConnected}
-                data-testid="quick-match-btn"
-                onClick={onJoinQueue}
-                className="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 text-sm font-extrabold flex items-center gap-2 cursor-pointer transition-colors"
-              >
-                <Swords className="w-4 h-4" />
-                <span>{copy.findMatch}</span>
-              </button>
-            )}
+      {/* RIGHT TACTICAL TELEMETRY & EQUIPPED GEAR PANEL */}
+      <aside className="lg:col-span-3 flex flex-col justify-between gap-3 bg-[#0a1324]/80 border border-white/10 rounded-xl p-4 backdrop-blur-md min-h-0">
+        <div className="space-y-3 overflow-y-auto pr-1">
+          <div className="flex items-center justify-between text-[11px] font-bold tracking-wider uppercase text-slate-400 border-b border-white/8 pb-2">
+            <span className="inline-flex items-center gap-1.5 text-amber-300">
+              <Crosshair className="w-3.5 h-3.5" />
+              {copy.loadoutTitle}
+            </span>
+            <span className="font-mono-num text-emerald-400">READY</span>
           </div>
 
-          {queueSearching ? (
-            <div className="mt-3 text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-4 py-2.5">
-              {copy.searching}
-            </div>
-          ) : null}
-
-          {roomError ? (
-            <div className="mt-3 text-xs font-semibold text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-xl px-4 py-2">
-              {roomError}
-            </div>
-          ) : null}
-
-          {/* Room Actions Row */}
-          <div className="mt-5 pt-5 border-t border-slate-800 grid grid-cols-1 md:grid-cols-12 gap-3">
-            <button
-              type="button"
-              disabled={!wsConnected}
-              data-testid="create-public-room-btn"
-              onClick={() => onCreateRoom(false)}
-              className="md:col-span-3 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <Plus className="w-4 h-4 text-emerald-400" />
-              <span>{copy.createPublic}</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={!wsConnected}
-              data-testid="create-private-room-btn"
-              onClick={() => onCreateRoom(true)}
-              className="md:col-span-3 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <DoorOpen className="w-4 h-4 text-sky-400" />
-              <span>{copy.createPrivate}</span>
-            </button>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (joinCode.trim().length >= 4) {
-                  onJoinRoomByCode(joinCode.trim());
-                }
-              }}
-              className="md:col-span-6 flex gap-2"
-            >
-              <input
-                type="text"
-                value={joinCode}
-                onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                placeholder={copy.joinPlaceholder}
-                maxLength={8}
-                className="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono-num uppercase text-white focus:outline-none focus:border-emerald-400"
-              />
-              <button
-                type="submit"
-                disabled={!wsConnected || joinCode.trim().length < 4}
-                className="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-slate-950 text-xs font-extrabold cursor-pointer whitespace-nowrap"
+          {/* Equipped Gear Summary Rows */}
+          <div className="space-y-2">
+            {[
+              { slot: lang === 'bn' ? 'র‍্যাকেট' : 'RACKET', item: equippedRacket },
+              { slot: lang === 'bn' ? 'জার্সি' : 'UNIFORM', item: equippedJersey },
+              { slot: lang === 'bn' ? 'জুতা' : 'FOOTWEAR', item: equippedShoes },
+              { slot: lang === 'bn' ? 'শাটল ট্রেইল' : 'TRAIL FX', item: equippedTrail },
+            ].map((row) => (
+              <div
+                key={row.slot}
+                className="bg-[#070d19]/75 border border-white/8 rounded-lg px-3 py-2 flex items-center justify-between gap-2"
               >
-                {copy.joinBtn}
-              </button>
-            </form>
-          </div>
-        </div>
-
-        {/* Open Rooms List */}
-        <div className="bg-[#0f1d36] border border-slate-700/80 rounded-2xl p-5">
-          <h3 className="text-sm font-bold text-white">{copy.openRoomsTitle}</h3>
-          {openRooms.length === 0 ? (
-            <p className="mt-2 text-xs text-slate-400">{copy.noRooms}</p>
-          ) : (
-            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {openRooms.map((rm) => (
-                <div
-                  key={rm.id}
-                  className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between gap-3"
-                >
-                  <div>
-                    <div className="text-sm font-bold text-white">{rm.hostName}</div>
-                    <div className="text-xs text-slate-400 font-mono-num">
-                      #{rm.code} · ELO {rm.hostRating}
-                    </div>
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold tracking-widest uppercase text-slate-500">
+                    {row.slot}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onJoinRoomById(rm.id)}
-                    className="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer"
-                  >
-                    {copy.joinBtn}
-                  </button>
+                  <div className="text-xs font-extrabold text-white truncate">
+                    {row.item.name[lang]}
+                  </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Solo Practice vs Bot */}
-        <div className="bg-[#0f1d36] border border-slate-700/80 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Bot className="w-4 h-4 text-amber-400" />
-              <span>{copy.soloTitle}</span>
-            </h3>
-            <p className="text-xs text-slate-400 mt-0.5">{copy.soloSub}</p>
+                <div className="flex items-center gap-1 shrink-0">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full border border-white/25"
+                    style={{ backgroundColor: row.item.primaryColor }}
+                  />
+                  <span
+                    className="w-2.5 h-2.5 rounded-full border border-white/25"
+                    style={{ backgroundColor: row.item.secondaryColor }}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <div className="inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800">
-              {(['easy', 'medium', 'hard'] as BotDifficulty[]).map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => setBotDiff(d)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize cursor-pointer ${
-                    botDiff === d ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  {d}
-                </button>
-              ))}
+          {/* Combat Stat Bars */}
+          <div className="bg-[#070d19]/75 border border-white/8 rounded-lg p-3 space-y-2.5">
+            <div className="text-[10px] font-bold tracking-widest uppercase text-slate-400 inline-flex items-center gap-1">
+              <Zap className="w-3 h-3 text-emerald-400" />
+              <span>{lang === 'bn' ? 'পারফরম্যান্স বোনাস' : 'GEAR MODIFIERS'}</span>
             </div>
-            <button
-              type="button"
-              data-testid="start-solo-btn"
-              onClick={() => onStartSolo(botDiff)}
-              className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer whitespace-nowrap"
-            >
-              {copy.startSolo}
-            </button>
+            {[
+              {
+                label: lang === 'bn' ? 'স্পিড' : 'Court Speed',
+                val: `+${Math.round((perks.speedMul - 1) * 100)}%`,
+                pct: Math.min(100, 35 + (perks.speedMul - 1) * 600),
+                color: 'bg-emerald-400',
+              },
+              {
+                label: lang === 'bn' ? 'পাওয়ার চার্জ' : 'Power Charge',
+                val: `+${Math.round((perks.powerGainMul - 1) * 100)}%`,
+                pct: Math.min(100, 30 + (perks.powerGainMul - 1) * 350),
+                color: 'bg-amber-400',
+              },
+              {
+                label: lang === 'bn' ? 'র‍্যাকেট রিচ' : 'Hit Reach',
+                val: `+${perks.reachBonus}px`,
+                pct: Math.min(100, 25 + perks.reachBonus * 8),
+                color: 'bg-sky-400',
+              },
+            ].map((st) => (
+              <div key={st.label}>
+                <div className="flex justify-between text-[11px] font-semibold">
+                  <span className="text-slate-300">{st.label}</span>
+                  <span className="font-mono-num text-white">{st.val}</span>
+                </div>
+                <div className="mt-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                  <div className={`h-full ${st.color}`} style={{ width: `${st.pct}%` }} />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
-      </div>
+
+        <div className="pt-2 border-t border-white/8 text-[11px] text-slate-400 flex items-center justify-between shrink-0">
+          <span>{lang === 'bn' ? 'ম্যাচ ফরম্যাট' : 'Ruleset'}</span>
+          <span className="font-mono-num font-bold text-slate-200">15 PTS · WIN BY 2</span>
+        </div>
+      </aside>
     </div>
   );
 };

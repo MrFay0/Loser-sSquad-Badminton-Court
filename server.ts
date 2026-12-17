@@ -7,8 +7,6 @@ import { createServer as createViteServer } from 'vite';
 import { WebSocket, WebSocketServer } from 'ws';
 import {
   ButtonLayoutConfig,
-  CATALOG_ITEMS,
-  CRATE_DEFINITIONS,
   EquippedLoadout,
   GameSettings,
   LeaderboardEntry,
@@ -19,9 +17,18 @@ import {
   createStarterProfile,
   getRankTier,
   normalizeButtonLayout,
+  normalizeEquipped,
   rollCrateItem,
   sanitizeDisplayName,
 } from './src/shared/catalog';
+import {
+  DynamicShopConfig,
+  SiteContentConfig,
+  cloneDefaultSiteContent,
+  createDefaultShopConfig,
+  normalizeShopConfig,
+  normalizeSiteContent,
+} from './src/shared/siteConfig';
 import {
   HitIntent,
   MatchSimulation,
@@ -33,8 +40,10 @@ import {
 
 const PORT = 3000;
 const DATA_DIR = path.resolve(process.cwd(), '.data');
+const UPLOAD_DIR = path.resolve(DATA_DIR, 'uploads');
 const DB_FILE = path.join(DATA_DIR, 'court-arena-db.json');
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+const ADMIN_EMAIL = 'mrfay.fahim@gmail.com';
 
 interface StoredUserRecord {
   username: string;
@@ -43,16 +52,27 @@ interface StoredUserRecord {
   profile: PlayerProfile;
 }
 
+interface AdminAuthRecord {
+  passwordHash: string;
+  passwordSalt: string;
+}
+
 interface ServerDatabase {
   users: Record<string, StoredUserRecord>; // keyed by playerId
   usernameIndex: Record<string, string>; // lowercase username -> playerId
   leaderboard: Record<string, LeaderboardEntry>; // keyed by playerId
+  siteContent: SiteContentConfig;
+  shopConfig: DynamicShopConfig;
+  adminAuth: AdminAuthRecord | null;
 }
 
 function loadDatabase(): ServerDatabase {
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    if (!fs.existsSync(UPLOAD_DIR)) {
+      fs.mkdirSync(UPLOAD_DIR, { recursive: true });
     }
     if (fs.existsSync(DB_FILE)) {
       const raw = fs.readFileSync(DB_FILE, 'utf8');
@@ -61,12 +81,27 @@ function loadDatabase(): ServerDatabase {
         users: parsed.users ?? {},
         usernameIndex: parsed.usernameIndex ?? {},
         leaderboard: parsed.leaderboard ?? {},
+        siteContent: normalizeSiteContent(parsed.siteContent),
+        shopConfig: normalizeShopConfig(parsed.shopConfig),
+        adminAuth:
+          parsed.adminAuth &&
+          typeof parsed.adminAuth.passwordHash === 'string' &&
+          typeof parsed.adminAuth.passwordSalt === 'string'
+            ? parsed.adminAuth
+            : null,
       };
     }
   } catch (err) {
     console.error('Failed to load server DB, starting clean:', err);
   }
-  return { users: {}, usernameIndex: {}, leaderboard: {} };
+  return {
+    users: {},
+    usernameIndex: {},
+    leaderboard: {},
+    siteContent: cloneDefaultSiteContent(),
+    shopConfig: createDefaultShopConfig(),
+    adminAuth: null,
+  };
 }
 
 const dbState: ServerDatabase = loadDatabase();
@@ -159,9 +194,85 @@ function requireAuth(req: AuthedRequest, res: Response, next: NextFunction): voi
   next();
 }
 
+function signAdminSessionToken(): string {
+  const payload = Buffer.from(
+    JSON.stringify({ role: 'admin', exp: Date.now() + 12 * 3600_000 }),
+    'utf8'
+  ).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', SESSION_SECRET)
+    .update(`admin:${payload}`)
+    .digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyAdminSessionToken(token: string): boolean {
+  const parts = token.split('.');
+  if (parts.length !== 2) return false;
+  const [payload, sig] = parts;
+  const expectedSig = crypto
+    .createHmac('sha256', SESSION_SECRET)
+    .update(`admin:${payload}`)
+    .digest('base64url');
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expectedSig);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      role?: string;
+      exp?: number;
+    };
+    return data.role === 'admin' && typeof data.exp === 'number' && data.exp > Date.now();
+  } catch {
+    return false;
+  }
+}
+
+async function requireAdmin(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  if (!token) {
+    res.status(401).json({ error: 'Admin authentication required.' });
+    return;
+  }
+  if (verifyAdminSessionToken(token)) {
+    next();
+    return;
+  }
+  const fb = await verifyFirebaseIdToken(token);
+  if (fb && fb.email?.toLowerCase() === ADMIN_EMAIL && fb.emailVerified) {
+    next();
+    return;
+  }
+  res.status(403).json({ error: 'Forbidden: admin access denied.' });
+}
+
 // ---------- Express API ----------
 const app = express();
 app.use(express.json({ limit: '100kb' }));
+
+// Safe confined image serving for admin-uploaded website photos
+app.get('/uploads/:filename', (req, res) => {
+  const rawName = String(req.params.filename || '');
+  if (!/^[a-zA-Z0-9_.-]+\.(png|jpg|jpeg|webp)$/i.test(rawName)) {
+    res.status(400).end();
+    return;
+  }
+  const resolved = path.resolve(UPLOAD_DIR, rawName);
+  if (!resolved.startsWith(UPLOAD_DIR + path.sep) || !fs.existsSync(resolved)) {
+    res.status(404).end();
+    return;
+  }
+  res.sendFile(resolved);
+});
+
+app.get('/api/site-content', (_req, res) => {
+  res.json({ siteContent: dbState.siteContent });
+});
+
+app.get('/api/shop/catalog', (_req, res) => {
+  res.json({ shopConfig: dbState.shopConfig });
+});
 
 app.post('/api/auth/register', (req, res) => {
   const { username, password, displayName, language } = req.body as {
@@ -224,6 +335,7 @@ app.post('/api/auth/login', (req, res) => {
     res.status(401).json({ error: 'Invalid username or password.' });
     return;
   }
+  record.profile.equipped = normalizeEquipped(record.profile.equipped);
   record.profile.buttonLayout = normalizeButtonLayout(record.profile.buttonLayout);
   res.json({
     token: signSessionToken(record.profile.playerId),
@@ -330,6 +442,7 @@ app.post('/api/auth/facebook', async (req, res) => {
           ...existing,
           displayName: existing.displayName || cleanName,
           authProvider: 'facebook',
+          equipped: normalizeEquipped(existing.equipped),
           buttonLayout: normalizeButtonLayout(existing.buttonLayout),
         }
       : createStarterProfile(playerId, cleanName, 'facebook', lang);
@@ -356,7 +469,13 @@ const FIREBASE_PROJECT_ID = 'mystical-yardage-7drm3';
 let cachedGoogleCerts: Record<string, string> = {};
 let certsExpiresAt = 0;
 
-async function verifyFirebaseIdToken(idToken: string): Promise<string | null> {
+interface VerifiedFirebaseUser {
+  uid: string;
+  email?: string;
+  emailVerified?: boolean;
+}
+
+async function verifyFirebaseIdToken(idToken: string): Promise<VerifiedFirebaseUser | null> {
   try {
     const parts = idToken.split('.');
     if (parts.length !== 3) return null;
@@ -369,6 +488,8 @@ async function verifyFirebaseIdToken(idToken: string): Promise<string | null> {
       iss?: string;
       sub?: string;
       exp?: number;
+      email?: string;
+      email_verified?: boolean;
     };
     if (
       header.alg !== 'RS256' ||
@@ -395,7 +516,13 @@ async function verifyFirebaseIdToken(idToken: string): Promise<string | null> {
     const verifier = crypto.createVerify('RSA-SHA256');
     verifier.update(`${parts[0]}.${parts[1]}`);
     const valid = verifier.verify(cert, Buffer.from(parts[2], 'base64url'));
-    return valid ? payload.sub : null;
+    return valid
+      ? {
+          uid: payload.sub,
+          email: payload.email,
+          emailVerified: payload.email_verified,
+        }
+      : null;
   } catch {
     return null;
   }
@@ -404,7 +531,8 @@ async function verifyFirebaseIdToken(idToken: string): Promise<string | null> {
 app.post('/api/auth/sync-firebase', async (req, res) => {
   const authHeader = req.headers.authorization || '';
   const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-  const verifiedUid = idToken ? await verifyFirebaseIdToken(idToken) : null;
+  const verifiedUser = idToken ? await verifyFirebaseIdToken(idToken) : null;
+  const verifiedUid = verifiedUser?.uid ?? null;
   if (!verifiedUid) {
     res.status(401).json({ error: 'Valid Firebase ID token required.' });
     return;
@@ -422,7 +550,9 @@ app.post('/api/auth/sync-firebase', async (req, res) => {
     ? {
         ...existing,
         displayName: sanitizeDisplayName(profile?.displayName || existing.displayName),
-        equipped: profile?.equipped ? { ...existing.equipped, ...profile.equipped } : existing.equipped,
+        equipped: normalizeEquipped(
+          profile?.equipped ? { ...existing.equipped, ...profile.equipped } : existing.equipped
+        ),
         settings: profile?.settings ? { ...existing.settings, ...profile.settings } : existing.settings,
         buttonLayout: normalizeButtonLayout(
           profile?.buttonLayout
@@ -445,6 +575,7 @@ app.post('/api/auth/sync-firebase', async (req, res) => {
 
 app.get('/api/me', requireAuth, (req: AuthedRequest, res) => {
   const record = dbState.users[req.playerId!];
+  record.profile.equipped = normalizeEquipped(record.profile.equipped);
   record.profile.buttonLayout = normalizeButtonLayout(record.profile.buttonLayout);
   res.json({ profile: record.profile });
 });
@@ -462,24 +593,36 @@ app.patch('/api/profile', requireAuth, (req: AuthedRequest, res) => {
     p.displayName = sanitizeDisplayName(body.displayName);
   }
   if (body.equipped && typeof body.equipped === 'object') {
-    const allowedSlots: Array<keyof EquippedLoadout> = [
-      'archetypeId',
+    const ownedSlots: Array<
+      'archetypeId' | 'jerseyId' | 'headgearId' | 'racketId' | 'shoesId' | 'trailId'
+    > = ['archetypeId', 'jerseyId', 'headgearId', 'racketId', 'shoesId', 'trailId'];
+    const colorSlots: Array<'skinTone' | 'hairColor' | 'eyeColor'> = [
       'skinTone',
       'hairColor',
-      'jerseyId',
-      'headgearId',
-      'racketId',
-      'shoesId',
-      'trailId',
+      'eyeColor',
     ];
-    for (const slot of allowedSlots) {
+    const nextEquipped: EquippedLoadout = { ...normalizeEquipped(p.equipped) };
+
+    for (const slot of ownedSlots) {
       const val = body.equipped[slot];
-      if (typeof val === 'string') {
-        if (slot === 'skinTone' || slot === 'hairColor' || p.ownedItems.includes(val)) {
-          p.equipped[slot] = val;
-        }
+      if (typeof val === 'string' && p.ownedItems.includes(val)) {
+        nextEquipped[slot] = val;
       }
     }
+    for (const slot of colorSlots) {
+      const val = body.equipped[slot];
+      if (typeof val === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(val.trim())) {
+        nextEquipped[slot] = val.trim();
+      }
+    }
+    const normalizedTraits = normalizeEquipped({
+      ...nextEquipped,
+      hairStyle: body.equipped.hairStyle ?? nextEquipped.hairStyle,
+      facialHair: body.equipped.facialHair ?? nextEquipped.facialHair,
+      bodyBuild: body.equipped.bodyBuild ?? nextEquipped.bodyBuild,
+      sleeveStyle: body.equipped.sleeveStyle ?? nextEquipped.sleeveStyle,
+    });
+    p.equipped = normalizedTraits;
   }
   if (body.settings && typeof body.settings === 'object') {
     p.settings = {
@@ -506,9 +649,13 @@ app.patch('/api/profile', requireAuth, (req: AuthedRequest, res) => {
 
 app.post('/api/shop/buy', requireAuth, (req: AuthedRequest, res) => {
   const { itemId, equip } = req.body as { itemId?: string; equip?: boolean };
-  const item = CATALOG_ITEMS.find((i) => i.id === itemId);
+  const item = dbState.shopConfig.items.find((i) => i.id === itemId);
   if (!item) {
     res.status(404).json({ error: 'Item not found.' });
+    return;
+  }
+  if (item.currency === 'money') {
+    res.status(400).json({ error: 'Limited real-money items require checkout.' });
     return;
   }
   const p = dbState.users[req.playerId!].profile;
@@ -531,7 +678,10 @@ app.post('/api/shop/buy', requireAuth, (req: AuthedRequest, res) => {
   }
   p.ownedItems.push(item.id);
   if (equip) {
-    const slotMap: Record<typeof item.category, keyof EquippedLoadout> = {
+    const slotMap: Record<
+      typeof item.category,
+      'archetypeId' | 'jerseyId' | 'headgearId' | 'racketId' | 'shoesId' | 'trailId'
+    > = {
       archetype: 'archetypeId',
       jersey: 'jerseyId',
       headgear: 'headgearId',
@@ -547,9 +697,91 @@ app.post('/api/shop/buy', requireAuth, (req: AuthedRequest, res) => {
   res.json({ profile: p, item });
 });
 
+app.post('/api/shop/exchange-coins', requireAuth, (req: AuthedRequest, res) => {
+  const { packId } = req.body as { packId?: unknown };
+  if (typeof packId !== 'string') {
+    res.status(400).json({ error: 'Invalid coin bundle ID.' });
+    return;
+  }
+  const pack = dbState.shopConfig.coinPacks.find((c) => c.id === packId);
+  if (!pack) {
+    res.status(404).json({ error: 'Coin bundle not found.' });
+    return;
+  }
+  const p = dbState.users[req.playerId!].profile;
+  if (p.gems < pack.gemCost) {
+    res.status(400).json({ error: 'Not enough gems for this exchange.' });
+    return;
+  }
+  p.gems -= pack.gemCost;
+  p.coins += pack.coins + (pack.bonusCoins ?? 0);
+  p.updatedAt = new Date().toISOString();
+  upsertLeaderboard(p);
+  persistDatabase();
+  res.json({ profile: p, pack });
+});
+
+app.post('/api/shop/purchase-money', requireAuth, (req: AuthedRequest, res) => {
+  const { kind, offerId, equip } = req.body as {
+    kind?: unknown;
+    offerId?: unknown;
+    equip?: unknown;
+  };
+  if (typeof offerId !== 'string') {
+    res.status(400).json({ error: 'Valid offerId required.' });
+    return;
+  }
+  const p = dbState.users[req.playerId!].profile;
+  if (kind === 'gem_pack') {
+    const pack = dbState.shopConfig.gemPacks.find((g) => g.id === offerId);
+    if (!pack) {
+      res.status(404).json({ error: 'Gem top-up pack not found.' });
+      return;
+    }
+    p.gems += pack.gems + (pack.bonusGems ?? 0);
+    p.updatedAt = new Date().toISOString();
+    upsertLeaderboard(p);
+    persistDatabase();
+    res.json({ profile: p, pack });
+    return;
+  }
+  if (kind === 'limited_item') {
+    const item = dbState.shopConfig.items.find(
+      (i) => i.id === offerId && (i.currency === 'money' || i.isLimited)
+    );
+    if (!item) {
+      res.status(404).json({ error: 'Limited item not found.' });
+      return;
+    }
+    if (!p.ownedItems.includes(item.id)) {
+      p.ownedItems.push(item.id);
+    }
+    if (equip) {
+      const slotMap: Record<
+        typeof item.category,
+        'archetypeId' | 'jerseyId' | 'headgearId' | 'racketId' | 'shoesId' | 'trailId'
+      > = {
+        archetype: 'archetypeId',
+        jersey: 'jerseyId',
+        headgear: 'headgearId',
+        racket: 'racketId',
+        shoes: 'shoesId',
+        trail: 'trailId',
+      };
+      p.equipped[slotMap[item.category]] = item.id;
+    }
+    p.updatedAt = new Date().toISOString();
+    upsertLeaderboard(p);
+    persistDatabase();
+    res.json({ profile: p, item });
+    return;
+  }
+  res.status(400).json({ error: 'Invalid purchase kind.' });
+});
+
 app.post('/api/crate/open', requireAuth, (req: AuthedRequest, res) => {
   const { crateId } = req.body as { crateId?: string };
-  const crate = CRATE_DEFINITIONS.find((c) => c.id === crateId);
+  const crate = dbState.shopConfig.crates.find((c) => c.id === crateId);
   if (!crate) {
     res.status(404).json({ error: 'Crate not found.' });
     return;
@@ -569,7 +801,7 @@ app.post('/api/crate/open', requireAuth, (req: AuthedRequest, res) => {
     p.gems -= crate.cost;
   }
 
-  const outcome = rollCrateItem(crate, p.ownedItems);
+  const outcome = rollCrateItem(crate, p.ownedItems, Math.random, dbState.shopConfig.items);
   if (outcome.duplicate) {
     p.coins += outcome.refundCoins;
   } else {
@@ -637,6 +869,195 @@ app.get('/api/leaderboard', (req, res) => {
     return b.rating - a.rating || b.wins - a.wins;
   });
   res.json({ entries: entries.slice(0, 50) });
+});
+
+// ---------- Hidden Admin Control Center Routes ----------
+app.get('/api/admin/auth/status', (_req, res) => {
+  const envPasscode = (process.env.ADMIN_PASSCODE || '').trim();
+  res.json({
+    configured: Boolean(envPasscode || dbState.adminAuth),
+    isEnvPasscode: Boolean(envPasscode),
+    adminEmail: ADMIN_EMAIL,
+  });
+});
+
+app.post('/api/admin/auth/claim', (req, res) => {
+  const envPasscode = (process.env.ADMIN_PASSCODE || '').trim();
+  if (envPasscode || dbState.adminAuth) {
+    res.status(409).json({ error: 'Admin passcode is already configured.' });
+    return;
+  }
+  const { passcode } = req.body as { passcode?: unknown };
+  if (typeof passcode !== 'string' || passcode.trim().length < 6 || passcode.length > 128) {
+    res.status(400).json({ error: 'Passcode must be 6–128 characters.' });
+    return;
+  }
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = hashPassword(passcode.trim(), salt);
+  dbState.adminAuth = { passwordSalt: salt, passwordHash: hash };
+  persistDatabase();
+  res.json({ adminToken: signAdminSessionToken() });
+});
+
+app.post('/api/admin/auth/login', (req, res) => {
+  const { passcode } = req.body as { passcode?: unknown };
+  if (typeof passcode !== 'string' || passcode.trim().length < 1) {
+    res.status(400).json({ error: 'Passcode is required.' });
+    return;
+  }
+  const clean = passcode.trim();
+  const envPasscode = (process.env.ADMIN_PASSCODE || '').trim();
+  if (envPasscode) {
+    const a = Buffer.from(clean);
+    const b = Buffer.from(envPasscode);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      res.status(401).json({ error: 'Invalid admin passcode.' });
+      return;
+    }
+    res.json({ adminToken: signAdminSessionToken() });
+    return;
+  }
+  if (!dbState.adminAuth) {
+    res.status(400).json({ error: 'Admin passcode not set yet. Refresh to claim setup.' });
+    return;
+  }
+  if (!verifyPassword(clean, dbState.adminAuth.passwordSalt, dbState.adminAuth.passwordHash)) {
+    res.status(401).json({ error: 'Invalid admin passcode.' });
+    return;
+  }
+  res.json({ adminToken: signAdminSessionToken() });
+});
+
+app.post('/api/admin/auth/firebase', async (req, res) => {
+  const header = req.headers.authorization || '';
+  const idToken = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  const fb = idToken ? await verifyFirebaseIdToken(idToken) : null;
+  if (!fb || fb.email?.toLowerCase() !== ADMIN_EMAIL || !fb.emailVerified) {
+    res.status(403).json({ error: `Sign in with verified ${ADMIN_EMAIL} to unlock admin access.` });
+    return;
+  }
+  res.json({ adminToken: signAdminSessionToken() });
+});
+
+app.put('/api/admin/site-content', express.json({ limit: '512kb' }), requireAdmin, (req, res) => {
+  const { siteContent } = req.body as { siteContent?: unknown };
+  if (!siteContent || typeof siteContent !== 'object') {
+    res.status(400).json({ error: 'Valid siteContent payload required.' });
+    return;
+  }
+  dbState.siteContent = normalizeSiteContent(siteContent);
+  persistDatabase();
+  res.json({ siteContent: dbState.siteContent });
+});
+
+app.post('/api/admin/site-content/reset', requireAdmin, (_req, res) => {
+  dbState.siteContent = cloneDefaultSiteContent();
+  persistDatabase();
+  res.json({ siteContent: dbState.siteContent });
+});
+
+app.post('/api/admin/upload-image', express.json({ limit: '4mb' }), requireAdmin, (req, res) => {
+  const { dataUrl } = req.body as { dataUrl?: unknown; filename?: unknown };
+  if (typeof dataUrl !== 'string') {
+    res.status(400).json({ error: 'Image dataUrl is required.' });
+    return;
+  }
+  const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=]+)$/i);
+  if (!match) {
+    res.status(400).json({ error: 'Only PNG, JPEG, or WebP images are supported.' });
+    return;
+  }
+  const extRaw = match[1].toLowerCase();
+  const ext = extRaw === 'jpeg' ? 'jpg' : extRaw;
+  const buf = Buffer.from(match[2], 'base64');
+  if (buf.length === 0 || buf.length > 3 * 1024 * 1024) {
+    res.status(400).json({ error: 'Image file must be under 3 MB.' });
+    return;
+  }
+  if (!fs.existsSync(UPLOAD_DIR)) {
+    fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+  }
+  const safeFile = `img_${crypto.randomBytes(10).toString('hex')}.${ext}`;
+  const dest = path.resolve(UPLOAD_DIR, safeFile);
+  if (!dest.startsWith(UPLOAD_DIR + path.sep)) {
+    res.status(400).json({ error: 'Invalid upload destination.' });
+    return;
+  }
+  fs.writeFileSync(dest, buf);
+  res.json({ url: `/uploads/${safeFile}` });
+});
+
+app.put('/api/admin/shop', express.json({ limit: '512kb' }), requireAdmin, (req, res) => {
+  const { shopConfig } = req.body as { shopConfig?: unknown };
+  if (!shopConfig || typeof shopConfig !== 'object') {
+    res.status(400).json({ error: 'Valid shopConfig payload required.' });
+    return;
+  }
+  dbState.shopConfig = normalizeShopConfig(shopConfig);
+  persistDatabase();
+  res.json({ shopConfig: dbState.shopConfig });
+});
+
+app.post('/api/admin/shop/reset', requireAdmin, (_req, res) => {
+  dbState.shopConfig = createDefaultShopConfig();
+  persistDatabase();
+  res.json({ shopConfig: dbState.shopConfig });
+});
+
+app.get('/api/admin/players', requireAdmin, (_req, res) => {
+  const players = Object.values(dbState.users)
+    .map((u) => ({
+      ...u.profile,
+      equipped: normalizeEquipped(u.profile.equipped),
+      buttonLayout: normalizeButtonLayout(u.profile.buttonLayout),
+    }))
+    .sort((a, b) => b.rating - a.rating || b.wins - a.wins);
+  res.json({ players });
+});
+
+app.patch('/api/admin/players/:playerId', requireAdmin, (req, res) => {
+  const playerId = String(req.params.playerId || '');
+  const record = dbState.users[playerId];
+  if (!record) {
+    res.status(404).json({ error: 'Player not found.' });
+    return;
+  }
+  const body = req.body as Partial<PlayerProfile>;
+  const p = record.profile;
+
+  if (typeof body.displayName === 'string') {
+    p.displayName = sanitizeDisplayName(body.displayName);
+  }
+  const clampInt = (val: unknown, min: number, max: number, fallback: number) =>
+    typeof val === 'number' && Number.isFinite(val)
+      ? Math.max(min, Math.min(max, Math.round(val)))
+      : fallback;
+
+  p.coins = clampInt(body.coins, 0, 1_000_000, p.coins);
+  p.gems = clampInt(body.gems, 0, 100_000, p.gems);
+  p.rating = clampInt(body.rating, 100, 5000, p.rating);
+  p.xp = clampInt(body.xp, 0, 10_000_000, p.xp);
+  p.level = clampInt(body.level, 1, 500, p.level);
+  p.wins = clampInt(body.wins, 0, 100_000, p.wins);
+  p.losses = clampInt(body.losses, 0, 100_000, p.losses);
+  p.matchesPlayed = clampInt(body.matchesPlayed, 0, 200_000, p.matchesPlayed);
+  p.smashes = clampInt(body.smashes, 0, 1_000_000, p.smashes);
+  p.winStreak = clampInt(body.winStreak, 0, 10_000, p.winStreak);
+  p.bestStreak = clampInt(body.bestStreak, 0, 10_000, p.bestStreak);
+
+  if (Array.isArray(body.ownedItems)) {
+    const cleaned = body.ownedItems
+      .filter((id): id is string => typeof id === 'string' && id.trim().length > 0 && id.length <= 48)
+      .slice(0, 250);
+    if (cleaned.length > 0) p.ownedItems = Array.from(new Set(cleaned));
+  }
+  if (body.equipped && typeof body.equipped === 'object') {
+    p.equipped = normalizeEquipped(body.equipped);
+  }
+  p.updatedAt = new Date().toISOString();
+  upsertLeaderboard(p);
+  persistDatabase();
+  res.json({ player: p });
 });
 
 // ---------- WebSocket Online PvP Server ----------

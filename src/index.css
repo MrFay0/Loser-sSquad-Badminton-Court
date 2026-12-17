@@ -276,16 +276,18 @@ body,
   transform: rotate(-8deg) scale(1.08);
 }
 
-/* Dark-surface pointer-reactive spotlight card with tactile hover & click depth */
+/* Dark-surface pointer-reactive spotlight card with tactile hover lift & subtle glowing border */
 .spotlight-dark-card {
   position: relative;
   overflow: hidden;
   background-color: var(--bg-surface);
   border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 24px -18px rgba(2, 6, 23, 0.7);
   transition:
-    transform 240ms var(--ease-expo),
-    border-color 220ms var(--ease-expo),
-    background-color 220ms var(--ease-expo),
+    transform 300ms var(--ease-expo),
+    box-shadow 300ms var(--ease-expo),
+    border-color 260ms var(--ease-expo),
+    background-color 260ms var(--ease-expo),
     opacity 460ms var(--ease-expo);
 }
 
@@ -297,19 +299,52 @@ body,
   opacity: 0;
   background: radial-gradient(
     420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(16, 185, 129, 0.13),
-    transparent 62%
+    rgba(16, 185, 129, 0.14),
+    rgba(245, 158, 11, 0.04) 36%,
+    transparent 64%
   );
-  transition: opacity 220ms var(--ease-expo);
+  transition: opacity 260ms var(--ease-expo);
 }
 
-.spotlight-dark-card:hover {
-  transform: translate3d(0, -3px, 0);
-  border-color: rgba(16, 185, 129, 0.38);
+.spotlight-dark-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(52, 211, 153, 0.85),
+    rgba(251, 191, 36, 0.42) 45%,
+    rgba(16, 185, 129, 0.16) 78%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  transition: opacity 280ms var(--ease-expo);
+}
+
+.spotlight-dark-card:hover,
+.spotlight-dark-card:focus-within {
+  transform: translate3d(0, -6px, 0);
+  border-color: rgba(52, 211, 153, 0.45);
   background-color: var(--bg-elevated);
+  box-shadow:
+    0 20px 40px -16px rgba(2, 6, 23, 0.85),
+    0 0 28px -8px rgba(16, 185, 129, 0.24);
 }
 
-.spotlight-dark-card:hover::before {
+.spotlight-dark-card:hover::before,
+.spotlight-dark-card:hover::after,
+.spotlight-dark-card:focus-within::after {
   opacity: 1;
 }
 
@@ -555,6 +590,7 @@ body,
   }
   .spotlight-dark-card,
   .spotlight-dark-card::before,
+  .spotlight-dark-card::after,
   .btn-magnetic-wrap,
   .btn-tactile,
   .btn-sweep::before,
@@ -570,6 +606,7 @@ body,
     transition: none;
   }
   .spotlight-dark-card:hover,
+  .spotlight-dark-card:focus-within,
   .btn-tactile:hover,
   .btn-tactile:active,
   .btn-tactile:hover .btn-arrow-diag,

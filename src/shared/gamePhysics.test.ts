@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  CATALOG_ITEMS,
   CRATE_DEFINITIONS,
   calculateEloDelta,
   calculateLevelFromXp,
@@ -8,6 +9,7 @@ import {
   getEquipmentPerks,
   getRankTier,
   normalizeButtonLayout,
+  normalizeEquipped,
   rollCrateItem,
 } from './catalog';
 import {
@@ -367,3 +369,90 @@ test('bot patrols actively across court and gets confused on sharp pace mixups',
   assert.ok(sim.botState.confusedTimer > 0, 'bot should enter confused state on sharp mixup');
   assert.ok(Math.abs(sim.botState.confusionOffsetX) >= 80);
 });
+
+test('expanded catalog includes 75+ items and 25+ distinct rackets and normalizes realistic traits', () => {
+  assert.ok(CATALOG_ITEMS.length >= 75, `expected >= 75 catalog items, got ${CATALOG_ITEMS.length}`);
+  const rackets = CATALOG_ITEMS.filter((item) => item.category === 'racket');
+  assert.ok(rackets.length >= 25, `expected >= 25 rackets, got ${rackets.length}`);
+
+  const legacyNormalized = normalizeEquipped({
+    archetypeId: 'arch_nadia',
+    skinTone: '#e8b490',
+    hairColor: '#1e1b24',
+    jerseyId: 'jersey_emerald',
+    headgearId: 'head_none',
+    racketId: 'racket_club',
+    shoesId: 'shoes_court',
+    trailId: 'trail_classic',
+  });
+  assert.equal(legacyNormalized.hairStyle, 'ponytail');
+  assert.ok(legacyNormalized.eyeColor);
+  assert.equal(legacyNormalized.facialHair, 'none');
+  assert.equal(legacyNormalized.bodyBuild, 'athletic');
+  assert.equal(legacyNormalized.sleeveStyle, 'wrist_tape');
+
+  const sanitized = normalizeEquipped({
+    hairStyle: 'invalid_style' as never,
+    facialHair: 'beard',
+    bodyBuild: 'broad',
+    sleeveStyle: 'arm_sleeve',
+  });
+  assert.equal(sanitized.hairStyle, 'spiky');
+  assert.equal(sanitized.facialHair, 'beard');
+  assert.equal(sanitized.bodyBuild, 'broad');
+  assert.equal(sanitized.sleeveStyle, 'arm_sleeve');
+});
+
+import {
+  getCatalogItem,
+  setDynamicCatalogItems,
+} from './catalog';
+import {
+  cloneDefaultSiteContent,
+  createDefaultShopConfig,
+  normalizeShopConfig,
+  normalizeSiteContent,
+} from './siteConfig';
+
+test('limited real-money store items are excluded from coin/gem crates and dynamic CMS normalizes cleanly', () => {
+  const moneyItems = CATALOG_ITEMS.filter((item) => item.currency === 'money');
+  assert.ok(moneyItems.length >= 6, 'expected >= 6 real-money exclusive items');
+
+  const mythic = CRATE_DEFINITIONS.find((c) => c.id === 'crate_mythic')!;
+  for (let i = 0; i < 40; i++) {
+    const roll = rollCrateItem(mythic, [], () => (i + 0.5) / 40);
+    assert.notEqual(roll.item.currency, 'money');
+  }
+
+  const defaultSite = cloneDefaultSiteContent();
+  const normalizedSite = normalizeSiteContent({
+    copy: {
+      bn: defaultSite.copy.bn,
+      en: { ...defaultSite.copy.en, title: 'Midnight Smashers Club' },
+    },
+    rules: [],
+  });
+  assert.equal(normalizedSite.copy.en.title, 'Midnight Smashers Club');
+  assert.equal(normalizedSite.copy.bn.title, defaultSite.copy.bn.title);
+  assert.equal(normalizedSite.rules.length, defaultSite.rules.length);
+
+  const defaultShop = createDefaultShopConfig();
+  const customRacket = {
+    ...CATALOG_ITEMS[0],
+    id: 'racket_custom_admin',
+    category: 'racket' as const,
+    name: { bn: 'অ্যাডমিন র‍্যাকেট', en: 'Admin Custom Racket' },
+    currency: 'coins' as const,
+    price: 420,
+    starter: false,
+  };
+  const normShop = normalizeShopConfig({
+    ...defaultShop,
+    items: [...defaultShop.items, customRacket],
+  });
+  setDynamicCatalogItems(normShop.items);
+  assert.equal(getCatalogItem('racket_custom_admin').name.en, 'Admin Custom Racket');
+  setDynamicCatalogItems(CATALOG_ITEMS);
+});
+
+

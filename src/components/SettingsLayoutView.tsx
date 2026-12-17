@@ -136,55 +136,52 @@ export const SettingsLayoutView: React.FC<SettingsLayoutViewProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Audio, Graphics & Language */}
-        <div className="lg:col-span-5 bg-[#0f1d36] border border-slate-700/80 rounded-2xl p-5 space-y-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-white flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-emerald-400" />
-              <span>{lang === 'bn' ? 'গেম সেটিংস' : 'Game Settings'}</span>
-            </h2>
+    <div className="h-full min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch overflow-y-auto lg:overflow-hidden">
+      {/* Left: Scrollable Audio, Graphics, Language & Keyboard Remapping */}
+      <aside className="lg:col-span-5 bg-[#0a1324]/85 border border-white/10 rounded-xl p-4 flex flex-col gap-3 backdrop-blur-md min-h-0">
+        <div className="flex items-center justify-between border-b border-white/10 pb-2.5 shrink-0">
+          <h2 className="text-base font-extrabold text-white flex items-center gap-2">
+            <Sliders className="w-4 h-4 text-emerald-400" />
+            <span>{lang === 'bn' ? 'গেম সেটিংস ও কন্ট্রোল' : 'SYSTEM & CONTROLS'}</span>
+          </h2>
+          <button
+            type="button"
+            onClick={() => {
+              soundFx.volume = settings.masterVolume;
+              soundFx.enabled = settings.sfxEnabled;
+              soundFx.ambienceEnabled = settings.ambienceEnabled;
+              soundFx.unlock();
+              soundFx.playWhistle('start');
+            }}
+            className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-emerald-300 cursor-pointer"
+          >
+            {lang === 'bn' ? 'সাউন্ড টেস্ট' : 'Test SFX'}
+          </button>
+        </div>
+
+        <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-3 text-sm">
+          <div className="bg-[#070d19]/75 border border-white/8 rounded-lg p-3">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-300 mb-1.5">
+              <span className="inline-flex items-center gap-1.5">
+                <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
+                {lang === 'bn' ? 'মাস্টার ভলিউম' : 'Master Volume'}
+              </span>
+              <span className="font-mono-num">{Math.round(settings.masterVolume * 100)}%</span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round(settings.masterVolume * 100)}
+              onChange={(e) =>
+                setSettings((s) => ({ ...s, masterVolume: Number(e.target.value) / 100 }))
+              }
+              className="w-full accent-emerald-400 cursor-pointer"
+            />
           </div>
 
-          <div className="space-y-4 text-sm">
-            <div>
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-300 mb-1.5">
-                <span className="inline-flex items-center gap-1.5">
-                  <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
-                  {lang === 'bn' ? 'মাস্টার ভলিউম' : 'Master Volume'}
-                </span>
-                <span className="font-mono-num">{Math.round(settings.masterVolume * 100)}%</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={Math.round(settings.masterVolume * 100)}
-                onChange={(e) =>
-                  setSettings((s) => ({ ...s, masterVolume: Number(e.target.value) / 100 }))
-                }
-                className="w-full accent-emerald-400 cursor-pointer"
-              />
-            </div>
-
-            <div className="flex items-center justify-between pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  soundFx.volume = settings.masterVolume;
-                  soundFx.enabled = settings.sfxEnabled;
-                  soundFx.ambienceEnabled = settings.ambienceEnabled;
-                  soundFx.unlock();
-                  soundFx.playWhistle('start');
-                }}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 cursor-pointer"
-              >
-                {lang === 'bn' ? 'হুইসেল ও সাউন্ড টেস্ট' : 'Test Whistle & SFX'}
-              </button>
-            </div>
-
-            <label className="flex items-center justify-between py-2 border-t border-slate-800 cursor-pointer">
+          <div className="bg-[#070d19]/75 border border-white/8 rounded-lg px-3 divide-y divide-white/8">
+            <label className="flex items-center justify-between py-2.5 cursor-pointer">
               <span className="text-xs font-semibold text-slate-200">
                 {lang === 'bn' ? 'সাউন্ড ইফেক্ট (SFX)' : 'Sound Effects (SFX)'}
               </span>
@@ -196,7 +193,7 @@ export const SettingsLayoutView: React.FC<SettingsLayoutViewProps> = ({
               />
             </label>
 
-            <label className="flex items-center justify-between py-2 border-t border-slate-800 cursor-pointer">
+            <label className="flex items-center justify-between py-2.5 cursor-pointer">
               <span className="text-xs font-semibold text-slate-200">
                 {lang === 'bn' ? 'দর্শক ও কোর্ট অ্যাম্বিয়েন্স' : 'Crowd & Court Ambience'}
               </span>
@@ -208,7 +205,7 @@ export const SettingsLayoutView: React.FC<SettingsLayoutViewProps> = ({
               />
             </label>
 
-            <label className="flex items-center justify-between py-2 border-t border-slate-800 cursor-pointer">
+            <label className="flex items-center justify-between py-2.5 cursor-pointer">
               <span className="text-xs font-semibold text-slate-200">
                 {lang === 'bn' ? 'স্ক্রিন শেক ইফেক্ট' : 'Impact Screen Shake'}
               </span>
@@ -220,7 +217,7 @@ export const SettingsLayoutView: React.FC<SettingsLayoutViewProps> = ({
               />
             </label>
 
-            <label className="flex items-center justify-between py-2 border-t border-slate-800 cursor-pointer">
+            <label className="flex items-center justify-between py-2.5 cursor-pointer">
               <span className="text-xs font-semibold text-slate-200">
                 {lang === 'bn' ? 'পিং ও পারফরম্যান্স দেখান' : 'Show Network Ping Overlay'}
               </span>
@@ -232,17 +229,17 @@ export const SettingsLayoutView: React.FC<SettingsLayoutViewProps> = ({
               />
             </label>
 
-            <div className="pt-2 border-t border-slate-800 flex items-center justify-between">
+            <div className="py-2.5 flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-200">
                 {lang === 'bn' ? 'পার্টিকল কোয়ালিটি' : 'Particle Quality'}
               </span>
-              <div className="inline-flex bg-slate-900 p-1 rounded-lg border border-slate-800">
+              <div className="inline-flex bg-slate-900 p-0.5 rounded-lg border border-white/10">
                 {(['low', 'high'] as const).map((q) => (
                   <button
                     key={q}
                     type="button"
                     onClick={() => setSettings((s) => ({ ...s, particles: q }))}
-                    className={`px-3 py-1 rounded-md text-xs font-bold capitalize cursor-pointer ${
+                    className={`px-2.5 py-1 rounded text-[11px] font-bold capitalize cursor-pointer ${
                       settings.particles === q ? 'bg-emerald-500 text-slate-950' : 'text-slate-300'
                     }`}
                   >
@@ -252,15 +249,15 @@ export const SettingsLayoutView: React.FC<SettingsLayoutViewProps> = ({
               </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-800 flex items-center justify-between">
+            <div className="py-2.5 flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-200">
                 {lang === 'bn' ? 'ভাষা / Language' : 'Language / ভাষা'}
               </span>
-              <div className="inline-flex bg-slate-900 p-1 rounded-lg border border-slate-800">
+              <div className="inline-flex bg-slate-900 p-0.5 rounded-lg border border-white/10">
                 <button
                   type="button"
                   onClick={() => setSettings((s) => ({ ...s, language: 'bn' }))}
-                  className={`px-3 py-1 rounded-md text-xs font-bold cursor-pointer ${
+                  className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${
                     settings.language === 'bn' ? 'bg-emerald-500 text-slate-950' : 'text-slate-300'
                   }`}
                 >
@@ -269,7 +266,7 @@ export const SettingsLayoutView: React.FC<SettingsLayoutViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setSettings((s) => ({ ...s, language: 'en' }))}
-                  className={`px-3 py-1 rounded-md text-xs font-bold cursor-pointer ${
+                  className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${
                     settings.language === 'en' ? 'bg-emerald-500 text-slate-950' : 'text-slate-300'
                   }`}
                 >
@@ -280,35 +277,33 @@ export const SettingsLayoutView: React.FC<SettingsLayoutViewProps> = ({
           </div>
 
           {/* Keyboard Remapping */}
-          <div className="pt-4 border-t border-slate-800 space-y-3">
-            <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
-              <Keyboard className="w-4 h-4 text-sky-400" />
+          <div className="space-y-2 pt-1">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+              <Keyboard className="w-3.5 h-3.5 text-sky-400" />
               <span>{lang === 'bn' ? 'কীবোর্ড কী পরিবর্তন' : 'Keyboard Keybindings'}</span>
             </h3>
-            <div className="grid grid-cols-1 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               {(Object.keys(DEFAULT_KEY_BINDINGS) as KeyActionId[]).map((act) => {
                 const isListening = listeningKey === act;
                 return (
                   <div
                     key={act}
-                    className="flex items-center justify-between bg-slate-900/75 border border-slate-800 rounded-xl px-3 py-2"
+                    className="flex items-center justify-between bg-[#070d19]/80 border border-white/8 rounded-lg px-2.5 py-1.5 gap-2"
                   >
-                    <span className="text-xs font-semibold text-slate-200">{KEY_LABELS[act][lang]}</span>
+                    <span className="text-[11px] font-semibold text-slate-200 truncate">
+                      {KEY_LABELS[act][lang]}
+                    </span>
                     <button
                       type="button"
                       onClick={() => setListeningKey(act)}
                       onKeyDown={(e) => handleKeyCapture(e, act)}
-                      className={`px-3 py-1 rounded-lg text-xs font-mono-num font-bold cursor-pointer ${
+                      className={`px-2 py-1 rounded text-[10px] font-mono-num font-bold cursor-pointer shrink-0 ${
                         isListening
                           ? 'bg-amber-400 text-slate-950'
                           : 'bg-slate-800 hover:bg-slate-700 text-emerald-300'
                       }`}
                     >
-                      {isListening
-                        ? lang === 'bn'
-                          ? 'কী চাপুন...'
-                          : 'Press key...'
-                        : layout.keyBindings[act]}
+                      {isListening ? (lang === 'bn' ? 'চাপুন...' : 'Press...') : layout.keyBindings[act]}
                     </button>
                   </div>
                 );
@@ -316,63 +311,64 @@ export const SettingsLayoutView: React.FC<SettingsLayoutViewProps> = ({
             </div>
           </div>
         </div>
+      </aside>
 
-        {/* Right: Interactive Drag-and-Drop Touch Button Layout Editor */}
-        <div className="lg:col-span-7 bg-[#0f1d36] border border-slate-700/80 rounded-2xl p-5 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-extrabold text-white">
-                {lang === 'bn' ? 'টাচ বাটন লেআউট কাস্টমাইজার' : 'Touch Button Layout Editor'}
-              </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                {lang === 'bn'
-                  ? 'যেকোনো বাটন টেনে আপনার সুবিধা অনুযায়ী স্থানে বসান অথবা প্রিসেট বেছে নিন'
-                  : 'Drag any control button inside the court preview or choose a preset below'}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleReset}
-              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{lang === 'bn' ? 'রিসেট' : 'Reset'}</span>
-            </button>
+      {/* Right: Interactive Drag-and-Drop Touch HUD Customizer */}
+      <section className="lg:col-span-7 bg-[#0a1324]/85 border border-white/10 rounded-xl p-4 flex flex-col justify-between gap-3 backdrop-blur-md min-h-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div>
+            <h2 className="text-base font-extrabold text-white">
+              {lang === 'bn' ? 'টাচ বাটন লেআউট কাস্টমাইজার' : 'TACTICAL HUD & TOUCH LAYOUT'}
+            </h2>
+            <p className="text-[11px] text-slate-400">
+              {lang === 'bn'
+                ? 'বাটন ড্র্যাগ করে সাজান অথবা প্রিসেট বাছাই করুন'
+                : 'Drag control nodes inside the 16:9 court preview or select a PUBG-style preset'}
+            </p>
           </div>
+          <button
+            type="button"
+            onClick={handleReset}
+            className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>{lang === 'bn' ? 'রিসেট' : 'Reset'}</span>
+          </button>
+        </div>
 
-          {/* Preset pills */}
-          <div className="flex flex-wrap gap-2">
-            {(Object.keys(BUTTON_LAYOUT_PRESETS) as Array<Exclude<ButtonLayoutConfig['preset'], 'custom'>>).map(
-              (pid) => (
-                <button
-                  key={pid}
-                  type="button"
-                  data-testid={`preset-${pid}`}
-                  onClick={() => applyPreset(pid)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-                    layout.preset === pid
-                      ? 'bg-emerald-500 text-slate-950'
-                      : 'bg-slate-800 text-slate-300 hover:text-white'
-                  }`}
-                >
-                  {BUTTON_LAYOUT_PRESETS[pid].name[lang]}
-                </button>
-              )
-            )}
-          </div>
+        {/* Preset pills */}
+        <div className="flex flex-wrap gap-1.5 shrink-0">
+          {(Object.keys(BUTTON_LAYOUT_PRESETS) as Array<Exclude<ButtonLayoutConfig['preset'], 'custom'>>).map(
+            (pid) => (
+              <button
+                key={pid}
+                type="button"
+                data-testid={`preset-${pid}`}
+                onClick={() => applyPreset(pid)}
+                className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer ${
+                  layout.preset === pid
+                    ? 'bg-emerald-500 text-slate-950'
+                    : 'bg-[#070d19] border border-white/10 text-slate-300 hover:text-white'
+                }`}
+              >
+                {BUTTON_LAYOUT_PRESETS[pid].name[lang]}
+              </button>
+            )
+          )}
+        </div>
 
-          {/* Interactive 16:9 Court Stage */}
+        {/* Interactive 16:9 Court Stage */}
+        <div className="flex-1 min-h-0 flex items-center justify-center">
           <div
             ref={stageRef}
             onPointerMove={handleStagePointerMove}
             onPointerUp={() => setDraggingBtn(null)}
             onPointerLeave={() => setDraggingBtn(null)}
-            className="relative w-full aspect-video rounded-xl bg-gradient-to-b from-[#0b1930] to-[#0a2e2a] border-2 border-slate-700 overflow-hidden select-none touch-none"
+            className="relative w-full max-h-full aspect-video rounded-xl bg-gradient-to-b from-[#0b1930] to-[#0a2e2a] border-2 border-slate-700 overflow-hidden select-none touch-none"
           >
-            {/* Court guidelines decoration */}
             <div className="absolute inset-x-6 bottom-6 h-px bg-emerald-400/35" />
             <div className="absolute left-1/2 bottom-6 top-1/2 w-0.5 bg-white/30 -translate-x-1/2" />
-            <div className="absolute top-3 left-4 text-[11px] font-semibold text-slate-400">
+            <div className="absolute top-2.5 left-3.5 text-[11px] font-semibold text-slate-400">
               {lang === 'bn' ? 'ড্র্যাগ করে বাটনের স্থান বদলান' : 'Drag buttons to customize position'} ·{' '}
               {layout.preset}
             </div>
@@ -424,11 +420,13 @@ export const SettingsLayoutView: React.FC<SettingsLayoutViewProps> = ({
               );
             })}
           </div>
+        </div>
 
-          {/* Scale & Opacity Sliders */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Scale & Opacity + Save Footer */}
+        <div className="space-y-2.5 shrink-0">
+          <div className="grid grid-cols-2 gap-4">
             <div>
-              <div className="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+              <div className="flex justify-between text-[11px] font-semibold text-slate-300 mb-0.5">
                 <span>{lang === 'bn' ? 'বাটন সাইজ' : 'Button Scale'}</span>
                 <span className="font-mono-num">{layout.scale.toFixed(2)}x</span>
               </div>
@@ -445,7 +443,7 @@ export const SettingsLayoutView: React.FC<SettingsLayoutViewProps> = ({
             </div>
 
             <div>
-              <div className="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+              <div className="flex justify-between text-[11px] font-semibold text-slate-300 mb-0.5">
                 <span>{lang === 'bn' ? 'বাটন স্বচ্ছতা' : 'Button Opacity'}</span>
                 <span className="font-mono-num">{Math.round(layout.opacity * 100)}%</span>
               </div>
@@ -462,7 +460,7 @@ export const SettingsLayoutView: React.FC<SettingsLayoutViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-slate-800">
+          <div className="flex items-center justify-between pt-2 border-t border-white/10">
             <span className="text-xs font-semibold text-emerald-400">
               {savedNotice
                 ? lang === 'bn'
@@ -475,14 +473,14 @@ export const SettingsLayoutView: React.FC<SettingsLayoutViewProps> = ({
               disabled={saving}
               data-testid="save-settings-btn"
               onClick={handleSaveAll}
-              className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-extrabold text-sm inline-flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-extrabold text-xs uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer"
             >
               <Save className="w-4 h-4" />
-              <span>{lang === 'bn' ? 'সেভ করুন' : 'Save Settings & Layout'}</span>
+              <span>{lang === 'bn' ? 'সেভ করুন' : 'SAVE CONFIG'}</span>
             </button>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 };
