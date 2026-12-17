@@ -249,7 +249,20 @@ async function requireAdmin(req: Request, res: Response, next: NextFunction): Pr
 
 // ---------- Express API ----------
 const app = express();
-app.use(express.json({ limit: '100kb' }));
+
+const jsonSmall = express.json({ limit: '100kb' });
+const jsonMedium = express.json({ limit: '1mb' });
+const jsonUpload = express.json({ limit: '5mb' });
+
+app.use((req, res, next) => {
+  if (req.path === '/api/admin/upload-image') {
+    jsonUpload(req, res, next);
+  } else if (req.path === '/api/admin/site-content' || req.path === '/api/admin/shop') {
+    jsonMedium(req, res, next);
+  } else {
+    jsonSmall(req, res, next);
+  }
+});
 
 // Safe confined image serving for admin-uploaded website photos
 app.get('/uploads/:filename', (req, res) => {
@@ -939,7 +952,7 @@ app.post('/api/admin/auth/firebase', async (req, res) => {
   res.json({ adminToken: signAdminSessionToken() });
 });
 
-app.put('/api/admin/site-content', express.json({ limit: '512kb' }), requireAdmin, (req, res) => {
+app.put('/api/admin/site-content', requireAdmin, (req, res) => {
   const { siteContent } = req.body as { siteContent?: unknown };
   if (!siteContent || typeof siteContent !== 'object') {
     res.status(400).json({ error: 'Valid siteContent payload required.' });
@@ -956,7 +969,7 @@ app.post('/api/admin/site-content/reset', requireAdmin, (_req, res) => {
   res.json({ siteContent: dbState.siteContent });
 });
 
-app.post('/api/admin/upload-image', express.json({ limit: '4mb' }), requireAdmin, (req, res) => {
+app.post('/api/admin/upload-image', requireAdmin, (req, res) => {
   const { dataUrl } = req.body as { dataUrl?: unknown; filename?: unknown };
   if (typeof dataUrl !== 'string') {
     res.status(400).json({ error: 'Image dataUrl is required.' });
@@ -987,7 +1000,7 @@ app.post('/api/admin/upload-image', express.json({ limit: '4mb' }), requireAdmin
   res.json({ url: `/uploads/${safeFile}` });
 });
 
-app.put('/api/admin/shop', express.json({ limit: '512kb' }), requireAdmin, (req, res) => {
+app.put('/api/admin/shop', requireAdmin, (req, res) => {
   const { shopConfig } = req.body as { shopConfig?: unknown };
   if (!shopConfig || typeof shopConfig !== 'object') {
     res.status(400).json({ error: 'Valid shopConfig payload required.' });
@@ -1636,6 +1649,19 @@ async function startServer(): Promise<void> {
       clients.delete(connId);
       broadcastLobbyState();
     });
+  });
+
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
+  app.use('/api', (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    const status =
+      typeof (err as { status?: unknown })?.status === 'number'
+        ? ((err as { status: number }).status)
+        : 500;
+    const msg = err instanceof Error ? err.message : 'Unexpected server error.';
+    res.status(status).json({ error: msg });
   });
 
   if (process.env.NODE_ENV !== 'production') {

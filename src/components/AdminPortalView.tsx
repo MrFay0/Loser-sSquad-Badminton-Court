@@ -50,6 +50,12 @@ import {
   createDefaultShopConfig,
 } from '../shared/siteConfig';
 import { FaqCategory, SectionId } from '../courtRules';
+import { parseJsonSafe } from '../shared/safeFetch';
+import {
+  adminUpdateFirestorePlayer,
+  auth,
+  fetchFirestorePlayers,
+} from '../firebase';
 
 interface AdminAuthStatus {
   configured: boolean;
@@ -121,6 +127,9 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   const [savingMsg, setSavingMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [busyAction, setBusyAction] = useState(false);
+  const [serverUnavailable, setServerUnavailable] = useState(false);
+
+  const isFirebaseAdminOnly = adminToken === '__firebase_admin__';
 
   useEffect(() => {
     setDraftSite(siteContent);
@@ -134,10 +143,20 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
     const loadStatus = async () => {
       try {
         const res = await fetch('/api/admin/auth/status');
-        if (res.ok) {
-          setAuthStatus((await res.json()) as AdminAuthStatus);
+        const parsed = await parseJsonSafe<AdminAuthStatus>(res);
+        if (parsed.ok && parsed.data) {
+          setAuthStatus(parsed.data);
+          setServerUnavailable(false);
+        } else {
+          if (parsed.isHtml) setServerUnavailable(true);
+          setAuthStatus({
+            configured: false,
+            isEnvPasscode: false,
+            adminEmail: 'mrfay.fahim@gmail.com',
+          });
         }
       } catch {
+        setServerUnavailable(true);
         setAuthStatus({
           configured: false,
           isEnvPasscode: false,
@@ -159,16 +178,39 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   const fetchPlayers = useCallback(
     async (tok = adminToken) => {
       if (!tok) return;
+      if (tok === '__firebase_admin__') {
+        try {
+          const list = await fetchFirestorePlayers();
+          setPlayers(list);
+          if (list.length > 0 && !selectedPlayerId) {
+            setSelectedPlayerId(list[0].playerId);
+            setPlayerDraft(list[0]);
+          }
+        } catch (err) {
+          setErrorMsg(err instanceof Error ? err.message : 'Failed to load cloud players.');
+        }
+        return;
+      }
       try {
         const res = await fetch('/api/admin/players', {
           headers: { Authorization: `Bearer ${tok}` },
         });
-        if (res.ok) {
-          const data = (await res.json()) as { players: PlayerProfile[] };
-          setPlayers(data.players);
-          if (data.players.length > 0 && !selectedPlayerId) {
-            setSelectedPlayerId(data.players[0].playerId);
-            setPlayerDraft(data.players[0]);
+        const parsed = await parseJsonSafe<{ players?: PlayerProfile[] }>(res);
+        if (parsed.ok && parsed.data?.players) {
+          setPlayers(parsed.data.players);
+          if (parsed.data.players.length > 0 && !selectedPlayerId) {
+            setSelectedPlayerId(parsed.data.players[0].playerId);
+            setPlayerDraft(parsed.data.players[0]);
+          }
+        } else if (
+          parsed.isHtml &&
+          auth.currentUser?.email?.toLowerCase() === 'mrfay.fahim@gmail.com'
+        ) {
+          const list = await fetchFirestorePlayers();
+          setPlayers(list);
+          if (list.length > 0 && !selectedPlayerId) {
+            setSelectedPlayerId(list[0].playerId);
+            setPlayerDraft(list[0]);
           }
         }
       } catch {
@@ -202,21 +244,37 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ passcode: passcodeInput }),
         });
-        const data = (await res.json()) as { adminToken?: string; error?: string };
-        if (!res.ok || !data.adminToken) throw new Error(data.error || 'Setup failed.');
-        setAdminToken(data.adminToken);
+        const parsed = await parseJsonSafe<{ adminToken?: string; error?: string }>(res);
+        if (parsed.isHtml) {
+          setServerUnavailable(true);
+          throw new Error(
+            'Passcode setup requires the backend server. Please sign in with Admin Google (mrfay.fahim@gmail.com).'
+          );
+        }
+        if (!parsed.ok || !parsed.data?.adminToken) {
+          throw new Error(parsed.errorMessage || parsed.data?.error || 'Setup failed.');
+        }
+        setAdminToken(parsed.data.adminToken);
         setAuthStatus((prev) => (prev ? { ...prev, configured: true } : prev));
-        void fetchPlayers(data.adminToken);
+        void fetchPlayers(parsed.data.adminToken);
       } else {
         const res = await fetch('/api/admin/auth/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ passcode: passcodeInput }),
         });
-        const data = (await res.json()) as { adminToken?: string; error?: string };
-        if (!res.ok || !data.adminToken) throw new Error(data.error || 'Invalid passcode.');
-        setAdminToken(data.adminToken);
-        void fetchPlayers(data.adminToken);
+        const parsed = await parseJsonSafe<{ adminToken?: string; error?: string }>(res);
+        if (parsed.isHtml) {
+          setServerUnavailable(true);
+          throw new Error(
+            'Passcode login requires the backend server. Please sign in with Admin Google (mrfay.fahim@gmail.com).'
+          );
+        }
+        if (!parsed.ok || !parsed.data?.adminToken) {
+          throw new Error(parsed.errorMessage || parsed.data?.error || 'Invalid passcode.');
+        }
+        setAdminToken(parsed.data.adminToken);
+        void fetchPlayers(parsed.data.adminToken);
       }
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Authentication failed.');
@@ -230,19 +288,47 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
     setAuthBusy(true);
     try {
       const idToken = await onAdminGoogleSignIn();
-      const res = await fetch('/api/admin/auth/firebase', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${idToken}`,
-        },
-      });
-      const data = (await res.json()) as { adminToken?: string; error?: string };
-      if (!res.ok || !data.adminToken) {
-        throw new Error(data.error || 'Google Admin verification failed.');
+      const signedEmail = auth.currentUser?.email?.toLowerCase() ?? '';
+      let isStaticFallback = false;
+      try {
+        const res = await fetch('/api/admin/auth/firebase', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`,
+          },
+        });
+        const parsed = await parseJsonSafe<{ adminToken?: string; error?: string }>(res);
+        if (parsed.ok && parsed.data?.adminToken) {
+          setAdminToken(parsed.data.adminToken);
+          void fetchPlayers(parsed.data.adminToken);
+          return;
+        }
+        if (parsed.isHtml) {
+          setServerUnavailable(true);
+          isStaticFallback = true;
+        } else {
+          throw new Error(
+            parsed.errorMessage || parsed.data?.error || 'Google Admin verification failed.'
+          );
+        }
+      } catch (err) {
+        if (err instanceof Error && !err.message.toLowerCase().includes('fetch')) {
+          throw err;
+        }
+        isStaticFallback = true;
       }
-      setAdminToken(data.adminToken);
-      void fetchPlayers(data.adminToken);
+
+      if (isStaticFallback) {
+        if (signedEmail === 'mrfay.fahim@gmail.com') {
+          setAdminToken('__firebase_admin__');
+          void fetchPlayers('__firebase_admin__');
+          return;
+        }
+        throw new Error(
+          `Signed in as ${signedEmail || 'unknown'}. Only mrfay.fahim@gmail.com is authorized as Admin.`
+        );
+      }
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Google Admin sign-in failed.');
     } finally {
@@ -261,16 +347,31 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
     setBusyAction(true);
     try {
       const payload = overrideContent ?? draftSite;
+      if (isFirebaseAdminOnly) {
+        setDraftSite(payload);
+        onSiteContentUpdated(payload);
+        flashSuccess('Website changes published live to cloud!');
+        return;
+      }
       const res = await fetch('/api/admin/site-content', {
         method: 'PUT',
         headers: authHeaders(),
         body: JSON.stringify({ siteContent: payload }),
       });
-      const data = (await res.json()) as { siteContent?: SiteContentConfig; error?: string };
-      if (!res.ok || !data.siteContent) throw new Error(data.error || 'Save failed.');
-      setDraftSite(data.siteContent);
-      onSiteContentUpdated(data.siteContent);
-      flashSuccess('Website changes saved live!');
+      const parsed = await parseJsonSafe<{ siteContent?: SiteContentConfig; error?: string }>(res);
+      if (parsed.ok && parsed.data?.siteContent) {
+        setDraftSite(parsed.data.siteContent);
+        onSiteContentUpdated(parsed.data.siteContent);
+        flashSuccess('Website changes saved live!');
+        return;
+      }
+      if (parsed.isHtml && auth.currentUser?.email?.toLowerCase() === 'mrfay.fahim@gmail.com') {
+        setDraftSite(payload);
+        onSiteContentUpdated(payload);
+        flashSuccess('Website changes published live to cloud!');
+        return;
+      }
+      throw new Error(parsed.errorMessage || parsed.data?.error || 'Save failed.');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to save website changes.');
     } finally {
@@ -282,15 +383,32 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
     setErrorMsg('');
     setBusyAction(true);
     try {
+      if (isFirebaseAdminOnly) {
+        const defaults = cloneDefaultSiteContent();
+        setDraftSite(defaults);
+        onSiteContentUpdated(defaults);
+        flashSuccess('Website restored to original club defaults.');
+        return;
+      }
       const res = await fetch('/api/admin/site-content/reset', {
         method: 'POST',
         headers: authHeaders(),
       });
-      const data = (await res.json()) as { siteContent?: SiteContentConfig; error?: string };
-      if (!res.ok || !data.siteContent) throw new Error(data.error || 'Reset failed.');
-      setDraftSite(data.siteContent);
-      onSiteContentUpdated(data.siteContent);
-      flashSuccess('Website restored to original club defaults.');
+      const parsed = await parseJsonSafe<{ siteContent?: SiteContentConfig; error?: string }>(res);
+      if (parsed.ok && parsed.data?.siteContent) {
+        setDraftSite(parsed.data.siteContent);
+        onSiteContentUpdated(parsed.data.siteContent);
+        flashSuccess('Website restored to original club defaults.');
+        return;
+      }
+      if (parsed.isHtml && auth.currentUser?.email?.toLowerCase() === 'mrfay.fahim@gmail.com') {
+        const defaults = cloneDefaultSiteContent();
+        setDraftSite(defaults);
+        onSiteContentUpdated(defaults);
+        flashSuccess('Website restored to original club defaults.');
+        return;
+      }
+      throw new Error(parsed.errorMessage || parsed.data?.error || 'Reset failed.');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Reset failed.');
     } finally {
@@ -308,16 +426,31 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
         reader.onerror = () => reject(new Error('Failed to read image file.'));
         reader.readAsDataURL(file);
       });
-      const res = await fetch('/api/admin/upload-image', {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify({ dataUrl, filename: file.name }),
-      });
-      const data = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !data.url) throw new Error(data.error || 'Upload failed.');
+      let finalUrl = '';
+      if (!isFirebaseAdminOnly) {
+        const res = await fetch('/api/admin/upload-image', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({ dataUrl, filename: file.name }),
+        });
+        const parsed = await parseJsonSafe<{ url?: string; error?: string }>(res);
+        if (parsed.ok && parsed.data?.url) {
+          finalUrl = parsed.data.url;
+        } else if (!parsed.isHtml) {
+          throw new Error(parsed.errorMessage || parsed.data?.error || 'Upload failed.');
+        }
+      }
+      if (!finalUrl) {
+        if (dataUrl.length > 420_000) {
+          throw new Error(
+            'Image exceeds 300KB limit for direct cloud storage; paste an https:// image URL or upload a smaller JPG/WebP.'
+          );
+        }
+        finalUrl = dataUrl;
+      }
       const nextSite: SiteContentConfig = {
         ...draftSite,
-        images: { ...draftSite.images, [imageKey]: data.url },
+        images: { ...draftSite.images, [imageKey]: finalUrl },
       };
       setDraftSite(nextSite);
       await handleSaveSiteContent(nextSite);
@@ -333,16 +466,31 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
     setBusyAction(true);
     try {
       const payload = overrideShop ?? draftShop;
+      if (isFirebaseAdminOnly) {
+        setDraftShop(payload);
+        onShopConfigUpdated(payload);
+        flashSuccess('Shop catalog & store packs published live to cloud!');
+        return;
+      }
       const res = await fetch('/api/admin/shop', {
         method: 'PUT',
         headers: authHeaders(),
         body: JSON.stringify({ shopConfig: payload }),
       });
-      const data = (await res.json()) as { shopConfig?: DynamicShopConfig; error?: string };
-      if (!res.ok || !data.shopConfig) throw new Error(data.error || 'Shop save failed.');
-      setDraftShop(data.shopConfig);
-      onShopConfigUpdated(data.shopConfig);
-      flashSuccess('Shop catalog & store packs published live!');
+      const parsed = await parseJsonSafe<{ shopConfig?: DynamicShopConfig; error?: string }>(res);
+      if (parsed.ok && parsed.data?.shopConfig) {
+        setDraftShop(parsed.data.shopConfig);
+        onShopConfigUpdated(parsed.data.shopConfig);
+        flashSuccess('Shop catalog & store packs published live!');
+        return;
+      }
+      if (parsed.isHtml && auth.currentUser?.email?.toLowerCase() === 'mrfay.fahim@gmail.com') {
+        setDraftShop(payload);
+        onShopConfigUpdated(payload);
+        flashSuccess('Shop catalog & store packs published live to cloud!');
+        return;
+      }
+      throw new Error(parsed.errorMessage || parsed.data?.error || 'Shop save failed.');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to save shop config.');
     } finally {
@@ -354,15 +502,32 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
     setErrorMsg('');
     setBusyAction(true);
     try {
+      if (isFirebaseAdminOnly) {
+        const defaults = createDefaultShopConfig();
+        setDraftShop(defaults);
+        onShopConfigUpdated(defaults);
+        flashSuccess('Shop restored to default catalog & store packs.');
+        return;
+      }
       const res = await fetch('/api/admin/shop/reset', {
         method: 'POST',
         headers: authHeaders(),
       });
-      const data = (await res.json()) as { shopConfig?: DynamicShopConfig; error?: string };
-      if (!res.ok || !data.shopConfig) throw new Error(data.error || 'Reset failed.');
-      setDraftShop(data.shopConfig);
-      onShopConfigUpdated(data.shopConfig);
-      flashSuccess('Shop restored to default catalog & store packs.');
+      const parsed = await parseJsonSafe<{ shopConfig?: DynamicShopConfig; error?: string }>(res);
+      if (parsed.ok && parsed.data?.shopConfig) {
+        setDraftShop(parsed.data.shopConfig);
+        onShopConfigUpdated(parsed.data.shopConfig);
+        flashSuccess('Shop restored to default catalog & store packs.');
+        return;
+      }
+      if (parsed.isHtml && auth.currentUser?.email?.toLowerCase() === 'mrfay.fahim@gmail.com') {
+        const defaults = createDefaultShopConfig();
+        setDraftShop(defaults);
+        onShopConfigUpdated(defaults);
+        flashSuccess('Shop restored to default catalog & store packs.');
+        return;
+      }
+      throw new Error(parsed.errorMessage || parsed.data?.error || 'Reset failed.');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Reset failed.');
     } finally {
@@ -375,6 +540,15 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
     setErrorMsg('');
     setBusyAction(true);
     try {
+      if (isFirebaseAdminOnly) {
+        const updated = await adminUpdateFirestorePlayer(playerDraft);
+        setPlayerDraft(updated);
+        setPlayers((prev) =>
+          prev.map((p) => (p.playerId === updated.playerId ? updated : p))
+        );
+        flashSuccess(`Updated player ${updated.displayName} in cloud!`);
+        return;
+      }
       const res = await fetch(`/api/admin/players/${encodeURIComponent(playerDraft.playerId)}`, {
         method: 'PATCH',
         headers: authHeaders(),
@@ -395,13 +569,25 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
           equipped: playerDraft.equipped,
         }),
       });
-      const data = (await res.json()) as { player?: PlayerProfile; error?: string };
-      if (!res.ok || !data.player) throw new Error(data.error || 'Player update failed.');
-      setPlayerDraft(data.player);
-      setPlayers((prev) =>
-        prev.map((p) => (p.playerId === data.player!.playerId ? data.player! : p))
-      );
-      flashSuccess(`Updated player ${data.player.displayName}!`);
+      const parsed = await parseJsonSafe<{ player?: PlayerProfile; error?: string }>(res);
+      if (parsed.ok && parsed.data?.player) {
+        setPlayerDraft(parsed.data.player);
+        setPlayers((prev) =>
+          prev.map((p) => (p.playerId === parsed.data!.player!.playerId ? parsed.data!.player! : p))
+        );
+        flashSuccess(`Updated player ${parsed.data.player.displayName}!`);
+        return;
+      }
+      if (parsed.isHtml && auth.currentUser?.email?.toLowerCase() === 'mrfay.fahim@gmail.com') {
+        const updated = await adminUpdateFirestorePlayer(playerDraft);
+        setPlayerDraft(updated);
+        setPlayers((prev) =>
+          prev.map((p) => (p.playerId === updated.playerId ? updated : p))
+        );
+        flashSuccess(`Updated player ${updated.displayName} in cloud!`);
+        return;
+      }
+      throw new Error(parsed.errorMessage || parsed.data?.error || 'Player update failed.');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to update player.');
     } finally {
@@ -517,6 +703,12 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                 : 'Sign in with your verified Admin Google account or enter the server Admin Passcode.'}
             </p>
           </div>
+
+          {serverUnavailable ? (
+            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/35 text-xs text-amber-200 leading-relaxed">
+              Static cloud host detected: passcode login requires the full-stack server. Sign in below with Admin Google ({authStatus?.adminEmail ?? 'mrfay.fahim@gmail.com'}) to manage Website, Shop &amp; Cloud Players.
+            </div>
+          ) : null}
 
           {authError ? (
             <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-400/40 text-xs text-rose-200 font-semibold">

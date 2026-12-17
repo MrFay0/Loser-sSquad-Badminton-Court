@@ -408,3 +408,67 @@ export async function saveShopConfigToFirestore(shop: DynamicShopConfig): Promis
   }
 }
 
+export async function fetchFirestorePlayers(): Promise<PlayerProfile[]> {
+  if (!auth.currentUser) return [];
+  const path = 'players';
+  try {
+    const q = query(collection(db, 'players'), orderBy('rating', 'desc'), limit(100));
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => {
+      const data = d.data() as PlayerProfile;
+      return {
+        ...data,
+        playerId: d.id,
+        equipped: normalizeEquipped(data.equipped),
+        buttonLayout: normalizeButtonLayout(data.buttonLayout),
+      };
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function adminUpdateFirestorePlayer(player: PlayerProfile): Promise<PlayerProfile> {
+  if (!auth.currentUser) throw new Error('Sign in with Admin Google account to update cloud players.');
+  const path = `players/${player.playerId}`;
+  const cleanEquipped = normalizeEquipped(player.equipped);
+  try {
+    await updateDoc(doc(db, 'players', player.playerId), {
+      displayName: sanitizeDisplayName(player.displayName),
+      coins: Math.max(0, Math.min(1_000_000, Math.round(player.coins))),
+      gems: Math.max(0, Math.min(100_000, Math.round(player.gems))),
+      rating: Math.max(100, Math.min(5000, Math.round(player.rating))),
+      xp: Math.max(0, Math.min(10_000_000, Math.round(player.xp))),
+      level: Math.max(1, Math.min(500, Math.round(player.level))),
+      wins: Math.max(0, Math.min(100_000, Math.round(player.wins))),
+      losses: Math.max(0, Math.min(100_000, Math.round(player.losses))),
+      matchesPlayed: Math.max(0, Math.min(200_000, Math.round(player.matchesPlayed))),
+      smashes: Math.max(0, Math.min(1_000_000, Math.round(player.smashes))),
+      winStreak: Math.max(0, Math.min(10_000, Math.round(player.winStreak))),
+      bestStreak: Math.max(0, Math.min(10_000, Math.round(player.bestStreak))),
+      ownedItems: Array.from(new Set(player.ownedItems)).slice(0, 250),
+      equipped: cleanEquipped,
+      updatedAt: serverTimestamp(),
+    });
+    const entry = {
+      playerId: player.playerId,
+      displayName: sanitizeDisplayName(player.displayName),
+      rating: Math.max(100, Math.min(5000, Math.round(player.rating))),
+      wins: Math.max(0, Math.min(100_000, Math.round(player.wins))),
+      losses: Math.max(0, Math.min(100_000, Math.round(player.losses))),
+      matchesPlayed: Math.max(0, Math.min(200_000, Math.round(player.matchesPlayed))),
+      smashes: Math.max(0, Math.min(1_000_000, Math.round(player.smashes))),
+      bestStreak: Math.max(0, Math.min(10_000, Math.round(player.bestStreak))),
+      level: Math.max(1, Math.min(500, Math.round(player.level))),
+      tier: getRankTier(player.rating),
+      equipped: cleanEquipped,
+      updatedAt: serverTimestamp(),
+    };
+    await setDoc(doc(db, 'leaderboard', player.playerId), entry, { merge: true });
+    return { ...player, equipped: cleanEquipped };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+

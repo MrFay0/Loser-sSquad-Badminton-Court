@@ -16,6 +16,7 @@ import {
   User,
 } from 'lucide-react';
 import { Lang } from './courtRules';
+import { parseJsonSafe } from './shared/safeFetch';
 import {
   ButtonLayoutConfig,
   CatalogItem,
@@ -23,8 +24,12 @@ import {
   GameSettings,
   LeaderboardEntry,
   PlayerProfile,
+  calculateLevelFromXp,
   createStarterProfile,
+  getCatalogItem,
   normalizeEquipped,
+  rollCrateItem,
+  sanitizeDisplayName,
   setDynamicCatalogItems,
 } from './shared/catalog';
 import {
@@ -169,6 +174,7 @@ export function App() {
         setArenaTab(next.tab);
       } else {
         setActiveMatch(null);
+        setAuthModalOpen(false);
       }
     };
     window.addEventListener('hashchange', onHashChange);
@@ -276,9 +282,9 @@ export function App() {
         },
         body: JSON.stringify({ profile: p }),
       });
-      if (res.ok) {
-        const data = (await res.json()) as { token?: string };
-        if (data.token) serverTokenRef.current = data.token;
+      const parsed = await parseJsonSafe<{ token?: string }>(res);
+      if (parsed.ok && parsed.data?.token) {
+        serverTokenRef.current = parsed.data.token;
       }
     } catch {
       // Non-fatal
@@ -301,13 +307,10 @@ export function App() {
       if (!appId) {
         try {
           const res = await fetch('/api/auth/config');
-          const contentType = res.headers.get('content-type') || '';
-          if (res.ok && contentType.includes('application/json')) {
-            const cfg = (await res.json()) as { facebookAppId?: string };
-            if (cfg.facebookAppId) {
-              appId = cfg.facebookAppId.trim();
-              facebookAppIdRef.current = appId;
-            }
+          const parsed = await parseJsonSafe<{ facebookAppId?: string }>(res);
+          if (parsed.ok && parsed.data?.facebookAppId) {
+            appId = parsed.data.facebookAppId.trim();
+            facebookAppIdRef.current = appId;
           }
         } catch {
           // Non-fatal on static hosts without Express backend
@@ -353,9 +356,9 @@ export function App() {
         let serverData: LeaderboardEntry[] = [];
         try {
           const serverRes = await fetch(`/api/leaderboard?sort=${sort}`);
-          const contentType = serverRes.headers.get('content-type') || '';
-          if (serverRes.ok && contentType.includes('application/json')) {
-            serverData = ((await serverRes.json()) as { entries: LeaderboardEntry[] }).entries;
+          const parsed = await parseJsonSafe<{ entries?: LeaderboardEntry[] }>(serverRes);
+          if (parsed.ok && Array.isArray(parsed.data?.entries)) {
+            serverData = parsed.data.entries;
           }
         } catch {
           // Static host fallback: continue with Firestore leaderboard
@@ -572,10 +575,10 @@ export function App() {
     void fetch('/api/me', {
       headers: { Authorization: `Bearer ${serverTokenRef.current}` },
     })
-      .then((res) => (res.ok ? (res.json() as Promise<{ profile?: PlayerProfile }>) : null))
-      .then((data) => {
-        if (!cancelled && data?.profile) {
-          setProfile(data.profile);
+      .then((res) => parseJsonSafe<{ profile?: PlayerProfile }>(res))
+      .then((parsed) => {
+        if (!cancelled && parsed.ok && parsed.data?.profile) {
+          setProfile(parsed.data.profile);
         }
       })
       .catch(() => {
@@ -610,32 +613,41 @@ export function App() {
   }, []);
 
   // Ensure guest session on server if playing anonymously without explicit sign-in
-  const ensureServerAccount = useCallback(async (): Promise<{ token: string; profile: PlayerProfile }> => {
+  const ensureServerAccount = useCallback(async (): Promise<{
+    token: string;
+    profile: PlayerProfile;
+  } | null> => {
     if (serverTokenRef.current) return { token: serverTokenRef.current, profile };
-    const res = await fetch('/api/auth/guest', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ displayName: profile.displayName, language: lang }),
-    });
-    if (!res.ok) throw new Error('Unable to initialize player session.');
-    const data = (await res.json()) as { token: string; profile: PlayerProfile };
-    serverTokenRef.current = data.token;
-    setProfile(data.profile);
-    setIsSignedIn(true);
-    setAuthMode('server');
-    const ws = wsRef.current;
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(
-        JSON.stringify({
-          type: 'auth',
-          playerId: data.profile.playerId,
-          displayName: data.profile.displayName,
-          rating: data.profile.rating,
-          equipped: data.profile.equipped,
-        })
-      );
+    try {
+      const res = await fetch('/api/auth/guest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ displayName: profile.displayName, language: lang }),
+      });
+      const parsed = await parseJsonSafe<{ token?: string; profile?: PlayerProfile }>(res);
+      if (!parsed.ok || !parsed.data?.token || !parsed.data?.profile) {
+        return null;
+      }
+      serverTokenRef.current = parsed.data.token;
+      setProfile(parsed.data.profile);
+      setIsSignedIn(true);
+      setAuthMode('server');
+      const ws = wsRef.current;
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(
+          JSON.stringify({
+            type: 'auth',
+            playerId: parsed.data.profile.playerId,
+            displayName: parsed.data.profile.displayName,
+            rating: parsed.data.profile.rating,
+            equipped: parsed.data.profile.equipped,
+          })
+        );
+      }
+      return { token: parsed.data.token, profile: parsed.data.profile };
+    } catch {
+      return null;
     }
-    return { token: data.token, profile: data.profile };
   }, [profile, lang]);
 
   // Auth handlers
@@ -686,12 +698,21 @@ export function App() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password, displayName, language: lang }),
     });
-    const data = (await res.json()) as { token?: string; profile?: PlayerProfile; error?: string };
-    if (!res.ok || !data.token || !data.profile) {
-      throw new Error(data.error || 'Authentication failed.');
+    const parsed = await parseJsonSafe<{ token?: string; profile?: PlayerProfile; error?: string }>(
+      res
+    );
+    if (parsed.isHtml) {
+      throw new Error(
+        lang === 'bn'
+          ? 'এই হোস্টে সার্ভার-ভিত্তিক পাসওয়ার্ড লগইন সক্রিয় নয়; অনুগ্রহ করে Google বা Guest দিয়ে প্রবেশ করুন।'
+          : 'Server password auth is unavailable on static hosting; please sign in with Google or Guest.'
+      );
     }
-    serverTokenRef.current = data.token;
-    setProfile(data.profile);
+    if (!parsed.ok || !parsed.data?.token || !parsed.data?.profile) {
+      throw new Error(parsed.errorMessage || parsed.data?.error || 'Authentication failed.');
+    }
+    serverTokenRef.current = parsed.data.token;
+    setProfile(parsed.data.profile);
     setIsSignedIn(true);
     setAuthMode('server');
   };
@@ -710,13 +731,10 @@ export function App() {
     if (!fbAppId) {
       try {
         const cfgRes = await fetch('/api/auth/config');
-        const ct = cfgRes.headers.get('content-type') || '';
-        if (cfgRes.ok && ct.includes('application/json')) {
-          const cfg = (await cfgRes.json()) as { facebookAppId?: string };
-          if (cfg.facebookAppId) {
-            fbAppId = cfg.facebookAppId.trim();
-            facebookAppIdRef.current = fbAppId;
-          }
+        const cfgParsed = await parseJsonSafe<{ facebookAppId?: string }>(cfgRes);
+        if (cfgParsed.ok && cfgParsed.data?.facebookAppId) {
+          fbAppId = cfgParsed.data.facebookAppId.trim();
+          facebookAppIdRef.current = fbAppId;
         }
       } catch {
         // Ignore
@@ -740,20 +758,22 @@ export function App() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ accessToken: authResp.accessToken, language: lang }),
         });
-        const ct = res.headers.get('content-type') || '';
-        const data = ct.includes('application/json')
-          ? ((await res.json()) as { token?: string; profile?: PlayerProfile; error?: string })
-          : {};
-        if (!res.ok || !data.token || !data.profile) {
+        const parsed = await parseJsonSafe<{
+          token?: string;
+          profile?: PlayerProfile;
+          error?: string;
+        }>(res);
+        if (!parsed.ok || !parsed.data?.token || !parsed.data?.profile) {
           throw new Error(
-            data.error ||
+            parsed.errorMessage ||
+              parsed.data?.error ||
               (lang === 'bn'
                 ? 'Firebase-এ Facebook Provider সক্রিয় করুন অথবা অ্যাপটি ফুল-স্ট্যাক সার্ভারে চালান।'
                 : 'Enable the Facebook Provider in Firebase Console or run with the backend server.')
           );
         }
-        serverTokenRef.current = data.token;
-        setProfile(data.profile);
+        serverTokenRef.current = parsed.data.token;
+        setProfile(parsed.data.profile);
         setIsSignedIn(true);
         setAuthMode('server');
         return;
@@ -797,19 +817,38 @@ export function App() {
       // If Anonymous Auth isn't enabled in Firebase Console, fall back seamlessly to server guest session
     }
 
-    const res = await fetch('/api/auth/guest', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ displayName: guestName, language: lang }),
-    });
-    const data = (await res.json()) as { token?: string; profile?: PlayerProfile; error?: string };
-    if (!res.ok || !data.token || !data.profile) {
-      throw new Error(data.error || 'Guest login failed.');
+    try {
+      const res = await fetch('/api/auth/guest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ displayName: guestName, language: lang }),
+      });
+      const parsed = await parseJsonSafe<{
+        token?: string;
+        profile?: PlayerProfile;
+        error?: string;
+      }>(res);
+      if (parsed.ok && parsed.data?.token && parsed.data?.profile) {
+        serverTokenRef.current = parsed.data.token;
+        setProfile(parsed.data.profile);
+        setIsSignedIn(true);
+        setAuthMode('server');
+        return;
+      }
+      if (!parsed.isHtml && parsed.errorMessage) {
+        throw new Error(parsed.errorMessage);
+      }
+    } catch (err) {
+      if (err instanceof Error && !err.message.toLowerCase().includes('fetch')) {
+        throw err;
+      }
     }
-    serverTokenRef.current = data.token;
-    setProfile(data.profile);
+
+    // Seamless local guest fallback when backend server isn't attached
+    const cleanGuest = sanitizeDisplayName(guestName || 'Guest Player');
+    setProfile(createStarterProfile('guest_local', cleanGuest, 'guest', lang));
     setIsSignedIn(true);
-    setAuthMode('server');
+    setAuthMode('none');
   };
 
   const handleSignOut = async () => {
@@ -826,54 +865,131 @@ export function App() {
   const handleUpdateEquipped = async (equipped: EquippedLoadout, displayName?: string) => {
     const cleanEquipped = normalizeEquipped(equipped);
     const nextName = displayName ?? profile.displayName;
-    try {
-      const { token } = await ensureServerAccount();
-      const res = await fetch('/api/profile', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ equipped: cleanEquipped, displayName: nextName }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { profile: PlayerProfile };
-        const syncedProfile = { ...data.profile, equipped: normalizeEquipped(data.profile.equipped) };
-        setProfile(syncedProfile);
-        if (authMode === 'firebase') {
-          await updateFirestoreProfile(syncedProfile.playerId, {
-            equipped: syncedProfile.equipped,
-            displayName: syncedProfile.displayName,
-          });
-          await syncFirestoreLeaderboard(syncedProfile);
+    const session = await ensureServerAccount();
+    if (session) {
+      try {
+        const res = await fetch('/api/profile', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
+          body: JSON.stringify({ equipped: cleanEquipped, displayName: nextName }),
+        });
+        const parsed = await parseJsonSafe<{ profile?: PlayerProfile }>(res);
+        if (parsed.ok && parsed.data?.profile) {
+          const syncedProfile = {
+            ...parsed.data.profile,
+            equipped: normalizeEquipped(parsed.data.profile.equipped),
+          };
+          setProfile(syncedProfile);
+          if (authMode === 'firebase') {
+            await updateFirestoreProfile(syncedProfile.playerId, {
+              equipped: syncedProfile.equipped,
+              displayName: syncedProfile.displayName,
+            });
+            await syncFirestoreLeaderboard(syncedProfile);
+          }
+          return;
         }
-        return;
+      } catch {
+        // Static host fallback below
       }
-    } catch {
-      // Static host fallback below
     }
     const updated = { ...profile, equipped: cleanEquipped, displayName: nextName };
     setProfile(updated);
     if (authMode === 'firebase') {
-      await updateFirestoreProfile(updated.playerId, { equipped: cleanEquipped, displayName: nextName });
+      await updateFirestoreProfile(updated.playerId, {
+        equipped: cleanEquipped,
+        displayName: nextName,
+      });
       await syncFirestoreLeaderboard(updated);
     }
   };
 
   const handleBuyItem = async (itemId: string, equip: boolean) => {
-    const { token } = await ensureServerAccount();
-    const res = await fetch('/api/shop/buy', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ itemId, equip }),
-    });
-    const data = (await res.json()) as { profile?: PlayerProfile; error?: string };
-    if (!res.ok || !data.profile) throw new Error(data.error || 'Purchase failed.');
-    setProfile(data.profile);
-    if (authMode === 'firebase') {
-      await updateFirestoreProfile(data.profile.playerId, {
-        coins: data.profile.coins,
-        gems: data.profile.gems,
-        ownedItems: data.profile.ownedItems,
-        equipped: data.profile.equipped,
-      });
+    const session = await ensureServerAccount();
+    let useLocalFallback = !session;
+    if (session) {
+      try {
+        const res = await fetch('/api/shop/buy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
+          body: JSON.stringify({ itemId, equip }),
+        });
+        const parsed = await parseJsonSafe<{ profile?: PlayerProfile; error?: string }>(res);
+        if (parsed.ok && parsed.data?.profile) {
+          setProfile(parsed.data.profile);
+          if (authMode === 'firebase') {
+            await updateFirestoreProfile(parsed.data.profile.playerId, {
+              coins: parsed.data.profile.coins,
+              gems: parsed.data.profile.gems,
+              ownedItems: parsed.data.profile.ownedItems,
+              equipped: parsed.data.profile.equipped,
+            });
+          }
+          return;
+        }
+        if (parsed.isHtml) {
+          useLocalFallback = true;
+        } else {
+          throw new Error(parsed.errorMessage || parsed.data?.error || 'Purchase failed.');
+        }
+      } catch (err) {
+        if (err instanceof Error && !err.message.toLowerCase().includes('fetch')) {
+          throw err;
+        }
+        useLocalFallback = true;
+      }
+    }
+
+    if (useLocalFallback) {
+      const item =
+        shopConfig.items.find((i) => i.id === itemId) ??
+        getCatalogItem(itemId, shopConfig.items);
+      if (!item || item.id !== itemId) {
+        throw new Error('Item not found.');
+      }
+      if (item.currency === 'money') {
+        throw new Error('Limited real-money items require checkout.');
+      }
+      if (profile.ownedItems.includes(item.id)) {
+        throw new Error('You already own this item.');
+      }
+      let nextCoins = profile.coins;
+      let nextGems = profile.gems;
+      if (item.currency === 'coins') {
+        if (nextCoins < item.price) throw new Error('Not enough coins.');
+        nextCoins -= item.price;
+      } else {
+        if (nextGems < item.price) throw new Error('Not enough gems.');
+        nextGems -= item.price;
+      }
+      const nextOwned = [...profile.ownedItems, item.id];
+      const slotMap: Record<typeof item.category, keyof EquippedLoadout> = {
+        archetype: 'archetypeId',
+        jersey: 'jerseyId',
+        headgear: 'headgearId',
+        racket: 'racketId',
+        shoes: 'shoesId',
+        trail: 'trailId',
+      };
+      const nextEquipped = equip
+        ? { ...profile.equipped, [slotMap[item.category]]: item.id }
+        : profile.equipped;
+      const updated: PlayerProfile = {
+        ...profile,
+        coins: nextCoins,
+        gems: nextGems,
+        ownedItems: nextOwned,
+        equipped: nextEquipped,
+      };
+      setProfile(updated);
+      if (authMode === 'firebase') {
+        await updateFirestoreProfile(updated.playerId, {
+          coins: updated.coins,
+          gems: updated.gems,
+          ownedItems: updated.ownedItems,
+          equipped: updated.equipped,
+        });
+      }
     }
   };
 
@@ -882,70 +998,217 @@ export function App() {
     offerId: string,
     equip = true
   ) => {
-    const { token } = await ensureServerAccount();
-    const res = await fetch('/api/shop/purchase-money', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ kind, offerId, equip }),
-    });
-    const data = (await res.json()) as { profile?: PlayerProfile; error?: string };
-    if (!res.ok || !data.profile) throw new Error(data.error || 'Order failed.');
-    setProfile(data.profile);
-    if (authMode === 'firebase') {
-      await updateFirestoreProfile(data.profile.playerId, {
-        coins: data.profile.coins,
-        gems: data.profile.gems,
-        ownedItems: data.profile.ownedItems,
-        equipped: data.profile.equipped,
-      });
+    const session = await ensureServerAccount();
+    let useLocalFallback = !session;
+    if (session) {
+      try {
+        const res = await fetch('/api/shop/purchase-money', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
+          body: JSON.stringify({ kind, offerId, equip }),
+        });
+        const parsed = await parseJsonSafe<{ profile?: PlayerProfile; error?: string }>(res);
+        if (parsed.ok && parsed.data?.profile) {
+          setProfile(parsed.data.profile);
+          if (authMode === 'firebase') {
+            await updateFirestoreProfile(parsed.data.profile.playerId, {
+              coins: parsed.data.profile.coins,
+              gems: parsed.data.profile.gems,
+              ownedItems: parsed.data.profile.ownedItems,
+              equipped: parsed.data.profile.equipped,
+            });
+          }
+          return;
+        }
+        if (parsed.isHtml) {
+          useLocalFallback = true;
+        } else {
+          throw new Error(parsed.errorMessage || parsed.data?.error || 'Order failed.');
+        }
+      } catch (err) {
+        if (err instanceof Error && !err.message.toLowerCase().includes('fetch')) {
+          throw err;
+        }
+        useLocalFallback = true;
+      }
+    }
+
+    if (useLocalFallback) {
+      let updated: PlayerProfile | null = null;
+      if (kind === 'gem_pack') {
+        const pack = shopConfig.gemPacks.find((g) => g.id === offerId);
+        if (!pack) throw new Error('Gem top-up pack not found.');
+        updated = {
+          ...profile,
+          gems: profile.gems + pack.gems + (pack.bonusGems ?? 0),
+        };
+      } else {
+        const item = shopConfig.items.find(
+          (i) => i.id === offerId && (i.currency === 'money' || i.isLimited)
+        );
+        if (!item) throw new Error('Limited item not found.');
+        const nextOwned = profile.ownedItems.includes(item.id)
+          ? profile.ownedItems
+          : [...profile.ownedItems, item.id];
+        const slotMap: Record<typeof item.category, keyof EquippedLoadout> = {
+          archetype: 'archetypeId',
+          jersey: 'jerseyId',
+          headgear: 'headgearId',
+          racket: 'racketId',
+          shoes: 'shoesId',
+          trail: 'trailId',
+        };
+        const nextEquipped = equip
+          ? { ...profile.equipped, [slotMap[item.category]]: item.id }
+          : profile.equipped;
+        updated = { ...profile, ownedItems: nextOwned, equipped: nextEquipped };
+      }
+      setProfile(updated);
+      if (authMode === 'firebase') {
+        await updateFirestoreProfile(updated.playerId, {
+          coins: updated.coins,
+          gems: updated.gems,
+          ownedItems: updated.ownedItems,
+          equipped: updated.equipped,
+        });
+      }
     }
   };
 
   const handleExchangeCoins = async (packId: string) => {
-    const { token } = await ensureServerAccount();
-    const res = await fetch('/api/shop/exchange-coins', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ packId }),
-    });
-    const data = (await res.json()) as { profile?: PlayerProfile; error?: string };
-    if (!res.ok || !data.profile) throw new Error(data.error || 'Exchange failed.');
-    setProfile(data.profile);
-    if (authMode === 'firebase') {
-      await updateFirestoreProfile(data.profile.playerId, {
-        coins: data.profile.coins,
-        gems: data.profile.gems,
-      });
+    const session = await ensureServerAccount();
+    let useLocalFallback = !session;
+    if (session) {
+      try {
+        const res = await fetch('/api/shop/exchange-coins', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
+          body: JSON.stringify({ packId }),
+        });
+        const parsed = await parseJsonSafe<{ profile?: PlayerProfile; error?: string }>(res);
+        if (parsed.ok && parsed.data?.profile) {
+          setProfile(parsed.data.profile);
+          if (authMode === 'firebase') {
+            await updateFirestoreProfile(parsed.data.profile.playerId, {
+              coins: parsed.data.profile.coins,
+              gems: parsed.data.profile.gems,
+            });
+          }
+          return;
+        }
+        if (parsed.isHtml) {
+          useLocalFallback = true;
+        } else {
+          throw new Error(parsed.errorMessage || parsed.data?.error || 'Exchange failed.');
+        }
+      } catch (err) {
+        if (err instanceof Error && !err.message.toLowerCase().includes('fetch')) {
+          throw err;
+        }
+        useLocalFallback = true;
+      }
+    }
+
+    if (useLocalFallback) {
+      const pack = shopConfig.coinPacks.find((c) => c.id === packId);
+      if (!pack) throw new Error('Coin bundle not found.');
+      if (profile.gems < pack.gemCost) {
+        throw new Error('Not enough gems for this exchange.');
+      }
+      const updated: PlayerProfile = {
+        ...profile,
+        gems: profile.gems - pack.gemCost,
+        coins: profile.coins + pack.coins,
+      };
+      setProfile(updated);
+      if (authMode === 'firebase') {
+        await updateFirestoreProfile(updated.playerId, {
+          coins: updated.coins,
+          gems: updated.gems,
+        });
+      }
     }
   };
 
   const handleOpenCrate = async (
     crateId: string
   ): Promise<{ item: CatalogItem; duplicate: boolean; refundCoins: number }> => {
-    const { token } = await ensureServerAccount();
-    const res = await fetch('/api/crate/open', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ crateId }),
-    });
-    const data = (await res.json()) as {
-      profile?: PlayerProfile;
-      reward?: { item: CatalogItem; duplicate: boolean; refundCoins: number };
-      error?: string;
-    };
-    if (!res.ok || !data.profile || !data.reward) {
-      throw new Error(data.error || 'Crate open failed.');
+    const session = await ensureServerAccount();
+    let useLocalFallback = !session;
+    if (session) {
+      try {
+        const res = await fetch('/api/crate/open', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
+          body: JSON.stringify({ crateId }),
+        });
+        const parsed = await parseJsonSafe<{
+          profile?: PlayerProfile;
+          reward?: { item: CatalogItem; duplicate: boolean; refundCoins: number };
+          error?: string;
+        }>(res);
+        if (parsed.ok && parsed.data?.profile && parsed.data?.reward) {
+          setProfile(parsed.data.profile);
+          if (authMode === 'firebase') {
+            await updateFirestoreProfile(parsed.data.profile.playerId, {
+              coins: parsed.data.profile.coins,
+              gems: parsed.data.profile.gems,
+              ownedItems: parsed.data.profile.ownedItems,
+              equipped: parsed.data.profile.equipped,
+            });
+          }
+          return parsed.data.reward;
+        }
+        if (parsed.isHtml) {
+          useLocalFallback = true;
+        } else {
+          throw new Error(parsed.errorMessage || parsed.data?.error || 'Crate open failed.');
+        }
+      } catch (err) {
+        if (err instanceof Error && !err.message.toLowerCase().includes('fetch')) {
+          throw err;
+        }
+        useLocalFallback = true;
+      }
     }
-    setProfile(data.profile);
-    if (authMode === 'firebase') {
-      await updateFirestoreProfile(data.profile.playerId, {
-        coins: data.profile.coins,
-        gems: data.profile.gems,
-        ownedItems: data.profile.ownedItems,
-        equipped: data.profile.equipped,
-      });
+
+    if (useLocalFallback) {
+      const crate = shopConfig.crates.find((c) => c.id === crateId);
+      if (!crate) throw new Error('Crate not found.');
+      let nextCoins = profile.coins;
+      let nextGems = profile.gems;
+      if (crate.currency === 'coins') {
+        if (nextCoins < crate.cost) throw new Error('Not enough coins to open this crate.');
+        nextCoins -= crate.cost;
+      } else {
+        if (nextGems < crate.cost) throw new Error('Not enough gems to open this crate.');
+        nextGems -= crate.cost;
+      }
+      const outcome = rollCrateItem(crate, profile.ownedItems, Math.random, shopConfig.items);
+      const nextOwned = outcome.duplicate
+        ? profile.ownedItems
+        : [...profile.ownedItems, outcome.item.id];
+      if (outcome.duplicate) {
+        nextCoins += outcome.refundCoins;
+      }
+      const updated: PlayerProfile = {
+        ...profile,
+        coins: nextCoins,
+        gems: nextGems,
+        ownedItems: nextOwned,
+      };
+      setProfile(updated);
+      if (authMode === 'firebase') {
+        await updateFirestoreProfile(updated.playerId, {
+          coins: updated.coins,
+          gems: updated.gems,
+          ownedItems: updated.ownedItems,
+          equipped: updated.equipped,
+        });
+      }
+      return outcome;
     }
-    return data.reward;
+    throw new Error('Crate open failed.');
   };
 
   const handleEquipItem = async (item: CatalogItem) => {
@@ -965,26 +1228,28 @@ export function App() {
     newLayout: ButtonLayoutConfig
   ) => {
     setLang(newSettings.language);
-    try {
-      const { token } = await ensureServerAccount();
-      const res = await fetch('/api/profile', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ settings: newSettings, buttonLayout: newLayout }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { profile: PlayerProfile };
-        setProfile(data.profile);
-        if (authMode === 'firebase') {
-          await updateFirestoreProfile(data.profile.playerId, {
-            settings: data.profile.settings,
-            buttonLayout: data.profile.buttonLayout,
-          });
+    const session = await ensureServerAccount();
+    if (session) {
+      try {
+        const res = await fetch('/api/profile', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
+          body: JSON.stringify({ settings: newSettings, buttonLayout: newLayout }),
+        });
+        const parsed = await parseJsonSafe<{ profile?: PlayerProfile }>(res);
+        if (parsed.ok && parsed.data?.profile) {
+          setProfile(parsed.data.profile);
+          if (authMode === 'firebase') {
+            await updateFirestoreProfile(parsed.data.profile.playerId, {
+              settings: parsed.data.profile.settings,
+              buttonLayout: parsed.data.profile.buttonLayout,
+            });
+          }
+          return;
         }
-        return;
+      } catch {
+        // Static host fallback below
       }
-    } catch {
-      // Static host fallback below
     }
     const updated = { ...profile, settings: newSettings, buttonLayout: newLayout };
     setProfile(updated);
@@ -997,39 +1262,82 @@ export function App() {
   };
 
   const handleSoloMatchEnd = useCallback(
-    async (won: boolean, smashes: number, p1Score: number, p2Score: number) => {
-      try {
-        const { token } = await ensureServerAccount();
-        const res = await fetch('/api/match/solo-result', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ won, smashes, playerScore: p1Score, botScore: p2Score }),
-        });
-        if (res.ok) {
-          const data = (await res.json()) as { profile: PlayerProfile };
-          setProfile(data.profile);
-          if (authMode === 'firebase') {
-            await updateFirestoreProfile(data.profile.playerId, {
-              coins: data.profile.coins,
-              gems: data.profile.gems,
-              rating: data.profile.rating,
-              wins: data.profile.wins,
-              losses: data.profile.losses,
-              matchesPlayed: data.profile.matchesPlayed,
-              smashes: data.profile.smashes,
-              winStreak: data.profile.winStreak,
-              bestStreak: data.profile.bestStreak,
-              xp: data.profile.xp,
-              level: data.profile.level,
-            });
-            await syncFirestoreLeaderboard(data.profile);
+    async (won: boolean, smashes: number, _p1Score: number, _p2Score: number) => {
+      const session = await ensureServerAccount();
+      if (session) {
+        try {
+          const res = await fetch('/api/match/solo-result', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${session.token}`,
+            },
+            body: JSON.stringify({ won, smashes, playerScore: _p1Score, botScore: _p2Score }),
+          });
+          const parsed = await parseJsonSafe<{ profile?: PlayerProfile }>(res);
+          if (parsed.ok && parsed.data?.profile) {
+            setProfile(parsed.data.profile);
+            if (authMode === 'firebase') {
+              await updateFirestoreProfile(parsed.data.profile.playerId, {
+                coins: parsed.data.profile.coins,
+                gems: parsed.data.profile.gems,
+                rating: parsed.data.profile.rating,
+                wins: parsed.data.profile.wins,
+                losses: parsed.data.profile.losses,
+                matchesPlayed: parsed.data.profile.matchesPlayed,
+                smashes: parsed.data.profile.smashes,
+                winStreak: parsed.data.profile.winStreak,
+                bestStreak: parsed.data.profile.bestStreak,
+                xp: parsed.data.profile.xp,
+                level: parsed.data.profile.level,
+              });
+              await syncFirestoreLeaderboard(parsed.data.profile);
+            }
+            return;
           }
+        } catch {
+          // Offline / static host fallback below
         }
-      } catch {
-        // Non-fatal offline practice
+      }
+
+      const cleanSmashes = Math.max(0, Math.min(80, Math.round(Number(smashes || 0))));
+      const coinsEarned = won ? 75 : 30;
+      const gemsEarned = won ? 2 : 0;
+      const xpEarned = won ? 85 : 35;
+      const nextXp = profile.xp + xpEarned;
+      const nextStreak = won ? profile.winStreak + 1 : 0;
+      const updated: PlayerProfile = {
+        ...profile,
+        coins: profile.coins + coinsEarned,
+        gems: profile.gems + gemsEarned,
+        xp: nextXp,
+        level: calculateLevelFromXp(nextXp),
+        matchesPlayed: profile.matchesPlayed + 1,
+        smashes: profile.smashes + cleanSmashes,
+        wins: won ? profile.wins + 1 : profile.wins,
+        losses: won ? profile.losses : profile.losses + 1,
+        winStreak: nextStreak,
+        bestStreak: Math.max(profile.bestStreak, nextStreak),
+      };
+      setProfile(updated);
+      if (authMode === 'firebase') {
+        await updateFirestoreProfile(updated.playerId, {
+          coins: updated.coins,
+          gems: updated.gems,
+          rating: updated.rating,
+          wins: updated.wins,
+          losses: updated.losses,
+          matchesPlayed: updated.matchesPlayed,
+          smashes: updated.smashes,
+          winStreak: updated.winStreak,
+          bestStreak: updated.bestStreak,
+          xp: updated.xp,
+          level: updated.level,
+        });
+        await syncFirestoreLeaderboard(updated);
       }
     },
-    [authMode, ensureServerAccount]
+    [authMode, ensureServerAccount, profile]
   );
 
   const handleSendOnlineInput = useCallback(
