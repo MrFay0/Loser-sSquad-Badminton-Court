@@ -1,0 +1,295 @@
+import { initializeApp } from 'firebase/app';
+import {
+  Auth,
+  FacebookAuthProvider,
+  GoogleAuthProvider,
+  User,
+  createUserWithEmailAndPassword,
+  getAuth,
+  onAuthStateChanged,
+  signInAnonymously,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  updateProfile,
+} from 'firebase/auth';
+import {
+  Firestore,
+  collection,
+  doc,
+  getDoc,
+  getDocFromServer,
+  getDocs,
+  getFirestore,
+  limit,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+import firebaseConfig from '../firebase-applet-config.json';
+import {
+  AuthProviderType,
+  LeaderboardEntry,
+  PlayerProfile,
+  createStarterProfile,
+  getRankTier,
+  normalizeButtonLayout,
+  sanitizeDisplayName,
+} from './shared/catalog';
+
+const app = initializeApp(firebaseConfig);
+export const db: Firestore = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const auth: Auth = getAuth(app);
+
+export enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+export interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId?: string | null;
+    email?: string | null;
+    emailVerified?: boolean | null;
+    isAnonymous?: boolean | null;
+    tenantId?: string | null;
+    providerInfo?: {
+      providerId?: string | null;
+      email?: string | null;
+    }[];
+  };
+}
+
+export function handleFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string | null
+): never {
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid,
+      email: auth.currentUser?.email,
+      emailVerified: auth.currentUser?.emailVerified,
+      isAnonymous: auth.currentUser?.isAnonymous,
+      tenantId: auth.currentUser?.tenantId,
+      providerInfo:
+        auth.currentUser?.providerData?.map((provider) => ({
+          providerId: provider.providerId,
+          email: provider.email,
+        })) || [],
+    },
+    operationType,
+    path,
+  };
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
+
+async function testConnection(): Promise<void> {
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.error('Please check your Firebase configuration.');
+    }
+  }
+}
+void testConnection();
+
+export function subscribeFirebaseAuth(cb: (user: User | null) => void): () => void {
+  return onAuthStateChanged(auth, cb);
+}
+
+export async function signInWithGoogle(): Promise<User> {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  const cred = await signInWithPopup(auth, provider);
+  return cred.user;
+}
+
+export async function signInWithFacebook(): Promise<User> {
+  const provider = new FacebookAuthProvider();
+  const cred = await signInWithPopup(auth, provider);
+  return cred.user;
+}
+
+function toEmailFormat(usernameOrEmail: string): string {
+  const trimmed = usernameOrEmail.trim();
+  if (trimmed.includes('@')) return trimmed;
+  const safeHandle = trimmed.toLowerCase().replace(/[^a-z0-9._-]/g, '');
+  return `${safeHandle || 'player'}@badminton-court.local`;
+}
+
+export async function registerWithFirebasePassword(
+  usernameOrEmail: string,
+  password: string,
+  displayName: string
+): Promise<User> {
+  const email = toEmailFormat(usernameOrEmail);
+  const cred = await createUserWithEmailAndPassword(auth, email, password);
+  if (displayName.trim()) {
+    await updateProfile(cred.user, { displayName: sanitizeDisplayName(displayName) });
+  }
+  return cred.user;
+}
+
+export async function signInWithFirebasePassword(
+  usernameOrEmail: string,
+  password: string
+): Promise<User> {
+  const email = toEmailFormat(usernameOrEmail);
+  const cred = await signInWithEmailAndPassword(auth, email, password);
+  return cred.user;
+}
+
+export async function signInGuestWithFirebase(): Promise<User> {
+  const cred = await signInAnonymously(auth);
+  return cred.user;
+}
+
+export async function signOutFirebase(): Promise<void> {
+  await signOut(auth);
+}
+
+export function inferAuthProvider(user: User): AuthProviderType {
+  if (user.isAnonymous) return 'guest';
+  const pid = user.providerData[0]?.providerId ?? '';
+  if (pid.includes('google')) return 'google';
+  if (pid.includes('facebook')) return 'facebook';
+  return 'password';
+}
+
+export async function loadOrCreateFirestoreProfile(
+  user: User,
+  preferredLang: 'bn' | 'en',
+  preferredDisplayName?: string
+): Promise<PlayerProfile> {
+  const playerId = user.uid;
+  const path = `players/${playerId}`;
+  try {
+    const ref = doc(db, 'players', playerId);
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      const data = snap.data() as PlayerProfile;
+      const normalizedLayout = normalizeButtonLayout(data.buttonLayout);
+      if (preferredDisplayName && preferredDisplayName.trim().length >= 2 && data.displayName === 'ShuttlePro') {
+        const cleanName = sanitizeDisplayName(preferredDisplayName);
+        await updateDoc(ref, { displayName: cleanName, updatedAt: serverTimestamp() });
+        const updated = { ...data, playerId, displayName: cleanName, buttonLayout: normalizedLayout };
+        await syncFirestoreLeaderboard(updated);
+        return updated;
+      }
+      return { ...data, playerId, buttonLayout: normalizedLayout };
+    }
+    const baseName = sanitizeDisplayName(
+      preferredDisplayName ||
+        user.displayName ||
+        (user.isAnonymous ? `Guest-${playerId.slice(0, 4)}` : 'ShuttlePro')
+    );
+    const starter = createStarterProfile(playerId, baseName, inferAuthProvider(user), preferredLang);
+    await setDoc(ref, {
+      ...starter,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    await syncFirestoreLeaderboard(starter);
+    return starter;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+}
+
+export async function updateFirestoreProfile(
+  playerId: string,
+  patch: Partial<
+    Pick<
+      PlayerProfile,
+      | 'displayName'
+      | 'equipped'
+      | 'settings'
+      | 'buttonLayout'
+      | 'coins'
+      | 'gems'
+      | 'ownedItems'
+      | 'rating'
+      | 'wins'
+      | 'losses'
+      | 'matchesPlayed'
+      | 'smashes'
+      | 'winStreak'
+      | 'bestStreak'
+      | 'xp'
+      | 'level'
+    >
+  >
+): Promise<void> {
+  if (!auth.currentUser || auth.currentUser.uid !== playerId) return;
+  const path = `players/${playerId}`;
+  try {
+    await updateDoc(doc(db, 'players', playerId), {
+      ...patch,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function syncFirestoreLeaderboard(profile: PlayerProfile): Promise<void> {
+  if (!auth.currentUser || auth.currentUser.uid !== profile.playerId) return;
+  const path = `leaderboard/${profile.playerId}`;
+  const entry: Record<string, unknown> = {
+    playerId: profile.playerId,
+    displayName: sanitizeDisplayName(profile.displayName),
+    rating: Math.round(profile.rating),
+    wins: Math.round(profile.wins),
+    losses: Math.round(profile.losses),
+    matchesPlayed: Math.round(profile.matchesPlayed),
+    smashes: Math.round(profile.smashes),
+    bestStreak: Math.round(profile.bestStreak),
+    level: Math.round(profile.level),
+    tier: getRankTier(profile.rating),
+    equipped: profile.equipped,
+    updatedAt: serverTimestamp(),
+  };
+  try {
+    await setDoc(doc(db, 'leaderboard', profile.playerId), entry, { merge: true });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function fetchFirestoreLeaderboard(
+  sortBy: 'rating' | 'wins' | 'smashes' = 'rating'
+): Promise<LeaderboardEntry[]> {
+  const path = 'leaderboard';
+  try {
+    const q = query(
+      collection(db, 'leaderboard'),
+      where('rating', '>=', 100),
+      orderBy('rating', 'desc'),
+      limit(50)
+    );
+    const snap = await getDocs(q);
+    const list = snap.docs.map((d) => d.data() as LeaderboardEntry);
+    list.sort((a, b) => {
+      if (sortBy === 'wins') return b.wins - a.wins || b.rating - a.rating;
+      if (sortBy === 'smashes') return b.smashes - a.smashes || b.rating - a.rating;
+      return b.rating - a.rating || b.wins - a.wins;
+    });
+    return list;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}

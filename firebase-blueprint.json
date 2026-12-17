@@ -1,0 +1,186 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Authenticated player profile storing currency, stats, equipped character cosmetics, owned item IDs, settings, and touch/key layout.",
+      "type": "object",
+      "properties": {
+        "playerId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this profile.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public player handle shown in lobby and leaderboard.",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\-. \\u0980-\\u09FF]+$"
+        },
+        "authProvider": {
+          "type": "string",
+          "enum": ["google", "password", "facebook", "guest"]
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Soft currency earned from matches and daily rewards."
+        },
+        "gems": {
+          "type": "integer",
+          "description": "Premium currency earned from wins, milestones, and rank-ups."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Competitive ELO rating starting at 1000."
+        },
+        "wins": {
+          "type": "integer"
+        },
+        "losses": {
+          "type": "integer"
+        },
+        "matchesPlayed": {
+          "type": "integer"
+        },
+        "smashes": {
+          "type": "integer"
+        },
+        "winStreak": {
+          "type": "integer"
+        },
+        "bestStreak": {
+          "type": "integer"
+        },
+        "xp": {
+          "type": "integer"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "equipped": {
+          "type": "object",
+          "description": "Equipped character customization slots (archetypeId, skinTone, hairColor, jerseyId, headgearId, racketId, shoesId, trailId)."
+        },
+        "ownedItems": {
+          "type": "array",
+          "description": "List of owned cosmetic/equipment item IDs (max 150)."
+        },
+        "settings": {
+          "type": "object",
+          "description": "Audio, graphics, and language settings."
+        },
+        "buttonLayout": {
+          "type": "object",
+          "description": "Custom touch control coordinates, scale, opacity, and keybindings."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "playerId",
+        "displayName",
+        "authProvider",
+        "coins",
+        "gems",
+        "rating",
+        "wins",
+        "losses",
+        "matchesPlayed",
+        "smashes",
+        "winStreak",
+        "bestStreak",
+        "xp",
+        "level",
+        "equipped",
+        "ownedItems",
+        "settings",
+        "buttonLayout",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Publicly readable competitive ranking entry without any PII.",
+      "type": "object",
+      "properties": {
+        "playerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\-. \\u0980-\\u09FF]+$"
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "wins": {
+          "type": "integer"
+        },
+        "losses": {
+          "type": "integer"
+        },
+        "matchesPlayed": {
+          "type": "integer"
+        },
+        "smashes": {
+          "type": "integer"
+        },
+        "bestStreak": {
+          "type": "integer"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["bronze", "silver", "gold", "platinum", "diamond", "master"]
+        },
+        "equipped": {
+          "type": "object"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "playerId",
+        "displayName",
+        "rating",
+        "wins",
+        "losses",
+        "matchesPlayed",
+        "smashes",
+        "bestStreak",
+        "level",
+        "tier",
+        "equipped",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/players/{playerId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Private owner-scoped player progression, inventory, customization, and settings."
+    },
+    "/leaderboard/{playerId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public competitive leaderboard entries without email or private fields."
+    }
+  }
+}
