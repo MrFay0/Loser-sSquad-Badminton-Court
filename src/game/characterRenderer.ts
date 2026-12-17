@@ -2,7 +2,6 @@ import {
   BodyBuildId,
   EquippedLoadout,
   FacialHairId,
-  FrameShape,
   HairStyleId,
   HeadgearStyle,
   JerseyPattern,
@@ -11,6 +10,7 @@ import {
   getDefaultHairStyleForArchetype,
 } from '../shared/catalog';
 import { FLOOR_Y } from '../shared/gamePhysics';
+import { drawStyledRacketGeometry } from './racketRenderer';
 
 export interface CharacterRenderState {
   x: number;
@@ -786,71 +786,11 @@ export function drawDetailedFighter(
   ctx.arc(16.2, -4.2, 2.8, 0, Math.PI * 2);
   ctx.fill();
 
-  // Contoured Racket Handle Grip & Cone
-  ctx.strokeStyle = racket.accentColor;
-  ctx.lineWidth = 4.2;
-  ctx.beginPath();
-  ctx.moveTo(14.5, -3.6);
-  ctx.lineTo(20.5, -6.8);
-  ctx.stroke();
-
-  // Graphite Shaft + T-Joint Throat
-  ctx.strokeStyle = racket.primaryColor;
-  ctx.lineWidth = 2.6;
-  ctx.beginPath();
-  ctx.moveTo(20.5, -6.8);
-  ctx.lineTo(34.5, -14.2);
-  ctx.stroke();
-
-  // Racket Frame Head (4 distinct silhouettes: isometric, aero, teardrop, box)
-  const frameShape: FrameShape = racket.frameShape ?? 'isometric';
+  // Full Structurally Distinct Racket (grip -> shaft -> throat -> hoop & strings)
   ctx.save();
-  ctx.translate(42.5, -18.5);
-  ctx.rotate(-0.46);
-
-  if (racket.rarity === 'legendary' || fighter.swingTimer > 0) {
-    ctx.shadowColor = racket.secondaryColor;
-    ctx.shadowBlur = fighter.swingTimer > 0 ? 11 : 4.5;
-  }
-
-  ctx.strokeStyle = racket.secondaryColor;
-  ctx.lineWidth = frameShape === 'box' ? 3.1 : frameShape === 'aero' ? 2.4 : 2.8;
-  ctx.beginPath();
-  if (frameShape === 'isometric') {
-    ctx.roundRect(-9.5, -13, 19, 26, [8, 8, 9.5, 9.5]);
-  } else if (frameShape === 'box') {
-    ctx.roundRect(-9.2, -12.6, 18.4, 25.2, [5.5, 5.5, 9, 9]);
-  } else if (frameShape === 'aero') {
-    ctx.ellipse(0, 0, 9.2, 13.4, 0, 0, Math.PI * 2);
-  } else {
-    ctx.ellipse(0, 0, 10, 13, 0, 0, Math.PI * 2);
-  }
-  ctx.stroke();
-
-  // Metallic frame rim accent
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = racket.primaryColor;
-  ctx.lineWidth = 0.9;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 8.6, 11.8, 0, -Math.PI * 0.35, Math.PI * 0.35);
-  ctx.stroke();
-
-  // High-tension Racket Strings Grid
-  ctx.strokeStyle = racket.accentColor;
-  ctx.globalAlpha = 0.7;
-  ctx.lineWidth = 0.75;
-  for (let gx = -6; gx <= 6; gx += 3) {
-    ctx.beginPath();
-    ctx.moveTo(gx, -10.5);
-    ctx.lineTo(gx, 10.5);
-    ctx.stroke();
-  }
-  for (let gy = -9; gy <= 9; gy += 3) {
-    ctx.beginPath();
-    ctx.moveTo(-7.5, gy);
-    ctx.lineTo(7.5, gy);
-    ctx.stroke();
-  }
+  ctx.translate(15.2, -3.9);
+  ctx.rotate(1.082);
+  drawStyledRacketGeometry(ctx, racket, { isSwinging: fighter.swingTimer > 0 });
   ctx.restore();
   ctx.restore();
 

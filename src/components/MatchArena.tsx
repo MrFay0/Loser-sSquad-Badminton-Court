@@ -42,6 +42,7 @@ import {
 } from '../shared/gamePhysics';
 import { drawDetailedFighter } from '../game/characterRenderer';
 import {
+  computeLandscapeShellGeometry,
   exitFullscreenSafe,
   isFullscreenActive,
   requestFullscreenLandscape,
@@ -231,8 +232,15 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
   const onSoloMatchEndRef = useRef(onSoloMatchEnd);
   onSoloMatchEndRef.current = onSoloMatchEnd;
 
-  const isPortraitViewport = viewport.w < viewport.h && viewport.w <= 920;
-  const isPortraitRotated = isPortraitViewport && orientationPref === 'landscape';
+  const shellGeo = computeLandscapeShellGeometry(
+    viewport.w,
+    viewport.h,
+    viewport.left,
+    viewport.top,
+    orientationPref
+  );
+  const isPortraitViewport = shellGeo.isPortraitViewport;
+  const isPortraitRotated = shellGeo.isPortraitRotated;
   const isUprightPortrait = isPortraitViewport && orientationPref === 'portrait';
   const isPortraitRotatedRef = useRef(isPortraitRotated);
   isPortraitRotatedRef.current = isPortraitRotated;
@@ -1087,23 +1095,7 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
       ref={shellRef}
       data-testid="match-arena-shell"
       data-rotated={isPortraitRotated ? 'true' : 'false'}
-      style={
-        isPortraitRotated
-          ? {
-              width: `${viewport.h}px`,
-              height: `${viewport.w}px`,
-              top: `${viewport.top + viewport.h / 2}px`,
-              left: `${viewport.left + viewport.w / 2}px`,
-              transform: 'translate(-50%, -50%) rotate(90deg)',
-              transformOrigin: 'center center',
-            }
-          : {
-              width: `${viewport.w}px`,
-              height: `${viewport.h}px`,
-              top: `${viewport.top}px`,
-              left: `${viewport.left}px`,
-            }
-      }
+      style={shellGeo.style}
       className="arena-landscape-shell fixed z-50 bg-[#071122] flex flex-col overflow-hidden select-none"
     >
       {/* World-Matched Top Match HUD */}

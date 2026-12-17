@@ -405,6 +405,7 @@ test('expanded catalog includes 75+ items and 25+ distinct rackets and normalize
 
 import {
   getCatalogItem,
+  getRacketDesign,
   setDynamicCatalogItems,
 } from './catalog';
 import {
@@ -413,6 +414,7 @@ import {
   normalizeShopConfig,
   normalizeSiteContent,
 } from './siteConfig';
+import { computeLandscapeShellGeometry } from '../game/fullscreen';
 
 test('limited real-money store items are excluded from coin/gem crates and dynamic CMS normalizes cleanly', () => {
   const moneyItems = CATALOG_ITEMS.filter((item) => item.currency === 'money');
@@ -453,6 +455,53 @@ test('limited real-money store items are excluded from coin/gem crates and dynam
   setDynamicCatalogItems(normShop.items);
   assert.equal(getCatalogItem('racket_custom_admin').name.en, 'Admin Custom Racket');
   setDynamicCatalogItems(CATALOG_ITEMS);
+});
+
+test('all 30 rackets feature structurally distinct designs across head, throat, shaft, strings, and grip', () => {
+  const rackets = CATALOG_ITEMS.filter((i) => i.category === 'racket');
+  assert.equal(rackets.length, 30);
+
+  const heads = new Set<string>();
+  const throats = new Set<string>();
+  const shafts = new Set<string>();
+  const strings = new Set<string>();
+  const grips = new Set<string>();
+  const combos = new Set<string>();
+
+  for (const r of rackets) {
+    const d = getRacketDesign(r);
+    heads.add(d.headStyle);
+    throats.add(d.throatStyle);
+    shafts.add(d.shaftStyle);
+    strings.add(d.stringStyle);
+    grips.add(d.gripStyle);
+    combos.add(`${d.headStyle}|${d.throatStyle}|${d.shaftStyle}|${d.stringStyle}|${d.gripStyle}`);
+  }
+
+  assert.equal(heads.size, 10, `expected all 10 head styles, got ${heads.size}`);
+  assert.equal(throats.size, 5, `expected all 5 throat styles, got ${throats.size}`);
+  assert.equal(shafts.size, 5, `expected all 5 shaft styles, got ${shafts.size}`);
+  assert.equal(strings.size, 5, `expected all 5 string styles, got ${strings.size}`);
+  assert.equal(grips.size, 3, `expected all 3 grip styles, got ${grips.size}`);
+  assert.ok(combos.size >= 28, `expected >= 28 unique structural combos, got ${combos.size}`);
+});
+
+test('computeLandscapeShellGeometry forces landscape rotation on portrait mobile viewports', () => {
+  const mobilePortrait = computeLandscapeShellGeometry(390, 844, 0, 0, 'landscape');
+  assert.equal(mobilePortrait.isPortraitViewport, true);
+  assert.equal(mobilePortrait.isPortraitRotated, true);
+  assert.equal(mobilePortrait.widthPx, 844);
+  assert.equal(mobilePortrait.heightPx, 390);
+  assert.equal(mobilePortrait.style.width, '844px');
+  assert.equal(mobilePortrait.style.height, '390px');
+  assert.equal(mobilePortrait.style.transform, 'translate(-50%, -50%) rotate(90deg)');
+
+  const desktopLandscape = computeLandscapeShellGeometry(1440, 900, 0, 0, 'landscape');
+  assert.equal(desktopLandscape.isPortraitViewport, false);
+  assert.equal(desktopLandscape.isPortraitRotated, false);
+  assert.equal(desktopLandscape.widthPx, 1440);
+  assert.equal(desktopLandscape.heightPx, 900);
+  assert.equal(desktopLandscape.style.transform, undefined);
 });
 
 

@@ -8,9 +8,9 @@ import {
   Maximize2,
   Minimize2,
   PackageOpen,
+  RotateCw,
   Settings,
   Shirt,
-  Smartphone,
   Swords,
   Trophy,
   User,
@@ -79,6 +79,7 @@ import { SettingsLayoutView } from './components/SettingsLayoutView';
 import { AdminPortalView } from './components/AdminPortalView';
 import { MatchArena, OnlineMatchResult } from './components/MatchArena';
 import {
+  computeLandscapeShellGeometry,
   exitFullscreenSafe,
   isFullscreenActive,
   requestFullscreenLandscape,
@@ -182,6 +183,7 @@ export function App() {
   }, []);
 
   const navigateToGame = useCallback((tab: ArenaTab = 'lobby') => {
+    setHubOrientationPref('landscape');
     setArenaTab(tab);
     setSurface('hub');
     const targetHash = `#/game/${tab}`;
@@ -204,7 +206,17 @@ export function App() {
   }, []);
 
   const [isFullscreen, setIsFullscreen] = useState<boolean>(() => isFullscreenActive());
-  const [portraitHintDismissed, setPortraitHintDismissed] = useState(false);
+  const [hubOrientationPref, setHubOrientationPref] = useState<'landscape' | 'portrait'>('landscape');
+  const [hubViewport, setHubViewport] = useState<{ w: number; h: number; left: number; top: number }>(() => {
+    if (typeof window === 'undefined') return { w: 1280, h: 720, left: 0, top: 0 };
+    const vv = window.visualViewport;
+    return {
+      w: Math.round(vv?.width ?? window.innerWidth),
+      h: Math.round(vv?.height ?? window.innerHeight),
+      left: Math.round(vv?.offsetLeft ?? 0),
+      top: Math.round(vv?.offsetTop ?? 0),
+    };
+  });
 
   useEffect(() => {
     const syncFs = () => setIsFullscreen(isFullscreenActive());
@@ -263,6 +275,54 @@ export function App() {
     autostart
       ? { mode: 'solo', botDifficulty: 'medium', yourSide: 'p1', initialSim: null }
       : null
+  );
+
+  useEffect(() => {
+    if (surface !== 'hub' || activeMatch) return;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevOverscroll = document.body.style.overscrollBehavior;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    document.body.style.overscrollBehavior = 'none';
+    window.scrollTo(0, 0);
+
+    const syncViewport = () => {
+      const vv = window.visualViewport;
+      const w = Math.round(vv?.width ?? window.innerWidth);
+      const h = Math.round(vv?.height ?? window.innerHeight);
+      const left = Math.round(vv?.offsetLeft ?? 0);
+      const top = Math.round(vv?.offsetTop ?? 0);
+      setHubViewport((prev) =>
+        prev.w === w && prev.h === h && prev.left === left && prev.top === top
+          ? prev
+          : { w, h, left, top }
+      );
+    };
+
+    syncViewport();
+    window.addEventListener('resize', syncViewport);
+    window.addEventListener('orientationchange', syncViewport);
+    window.visualViewport?.addEventListener('resize', syncViewport);
+    window.visualViewport?.addEventListener('scroll', syncViewport);
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.overscrollBehavior = prevOverscroll;
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', syncViewport);
+      window.visualViewport?.removeEventListener('resize', syncViewport);
+      window.visualViewport?.removeEventListener('scroll', syncViewport);
+    };
+  }, [surface, activeMatch]);
+
+  const hubShell = computeLandscapeShellGeometry(
+    hubViewport.w,
+    hubViewport.h,
+    hubViewport.left,
+    hubViewport.top,
+    hubOrientationPref
   );
 
   const onlineSimRef = useRef<MatchSimulation | null>(null);
@@ -1412,7 +1472,10 @@ export function App() {
       ) : (
         <div
           key="surface-game-hub"
-          className="page-transition-enter h-dvh w-screen overflow-hidden bg-[#050b16] text-white flex flex-col relative select-none"
+          data-testid="game-hub-shell"
+          data-rotated={hubShell.isPortraitRotated ? 'true' : 'false'}
+          style={hubShell.style}
+          className="@container fixed overflow-hidden bg-[#050b16] text-white flex flex-col select-none z-20"
         >
           {/* PUBG-style Floodlit Stadium & Tactical Ambient Backdrop */}
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -1428,33 +1491,37 @@ export function App() {
           </div>
 
           {/* PUBG-style Tactical Top Navigation Bar */}
-          <header className="relative z-30 shrink-0 h-14 bg-[#071020]/95 border-b border-white/10 backdrop-blur-md">
-            <div className="max-w-[1600px] mx-auto px-3 sm:px-5 h-full flex items-center justify-between gap-2 sm:gap-4">
+          <header
+            className={`relative z-30 shrink-0 ${
+              hubShell.heightPx < 520 ? 'h-10' : 'h-12 @3xl:h-14'
+            } bg-[#071020]/95 border-b border-white/10 backdrop-blur-md`}
+          >
+            <div className="max-w-[1600px] mx-auto px-2 @3xl:px-3 @4xl:px-5 h-full flex items-center justify-between gap-1.5 @3xl:gap-2 @4xl:gap-4">
               {/* Left: Exit to Club Website + Brand Tag */}
-              <div className="flex items-center gap-2.5 shrink-0">
+              <div className="flex items-center gap-2 shrink-0">
                 <a
                   href="#/"
                   onClick={(e) => {
                     e.preventDefault();
                     navigateToWebsite();
                   }}
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-white/10 text-[11px] font-bold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="px-2 py-1 @4xl:px-2.5 @4xl:py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-white/10 text-[11px] font-bold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <ArrowLeft className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="hidden sm:inline">
+                  <span className="hidden @5xl:inline">
                     {lang === 'bn' ? 'মাঠের ওয়েবসাইট' : 'Club Website'}
                   </span>
                 </a>
-                <div className="hidden md:flex items-center gap-2 pl-2 border-l border-white/10">
+                <div className="hidden @4xl:flex items-center gap-1.5 pl-2 border-l border-white/10">
                   <span className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.9)]" />
-                  <span className="font-display font-extrabold text-sm tracking-[0.14em] uppercase text-white">
+                  <span className="font-display font-extrabold text-xs @5xl:text-sm tracking-[0.12em] uppercase text-white whitespace-nowrap">
                     PLAY<span className="text-amber-400">BADMINTON</span>
                   </span>
                 </div>
               </div>
 
               {/* Center: Tactical Uppercase Mode Tabs */}
-              <nav className="flex items-center gap-1 sm:gap-1.5 h-full overflow-x-auto no-scrollbar">
+              <nav className="flex items-center gap-0.5 @4xl:gap-1 h-full overflow-x-auto no-scrollbar min-w-0">
                 {(
                   [
                     { id: 'lobby', icon: Swords, bn: 'লবি', en: 'PLAY' },
@@ -1472,30 +1539,53 @@ export function App() {
                       type="button"
                       data-testid={`nav-${item.id}`}
                       onClick={() => navigateToGame(item.id)}
-                      className={`relative h-full px-3 sm:px-4 text-xs font-black uppercase tracking-[0.1em] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-all ${
+                      className={`relative h-full px-1.5 @3xl:px-2 @4xl:px-4 text-[10px] @4xl:text-xs font-black uppercase tracking-[0.04em] @4xl:tracking-[0.06em] inline-flex items-center gap-1 @4xl:gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-all ${
                         active
                           ? 'bg-gradient-to-t from-amber-400/20 via-amber-400/5 to-transparent text-amber-300 border-b-2 border-amber-400'
                           : 'text-slate-300 hover:text-white hover:bg-white/[0.04] border-b-2 border-transparent'
                       }`}
                     >
-                      <Icon className={`w-3.5 h-3.5 ${active ? 'text-amber-300' : 'text-slate-400'}`} />
+                      <Icon className={`w-3 h-3 @4xl:w-3.5 @4xl:h-3.5 ${active ? 'text-amber-300' : 'text-slate-400'}`} />
                       <span>{item[lang]}</span>
                     </button>
                   );
                 })}
               </nav>
 
-              {/* Right: Wallet + Fullscreen Toggle + Player Account */}
-              <div className="flex items-center gap-2 shrink-0">
-                <div className="hidden lg:flex items-center gap-3 text-xs font-mono-num font-bold bg-[#0c162b] border border-white/10 px-3 py-1.5 rounded-lg">
+              {/* Right: Wallet + Orientation/Fullscreen Toggle + Player Account */}
+              <div className="flex items-center gap-1 @4xl:gap-1.5 shrink-0">
+                <div className="hidden @3xl:flex items-center gap-1.5 @4xl:gap-2 text-[10px] @4xl:text-[11px] font-mono-num font-bold bg-[#0c162b] border border-white/10 px-1.5 @4xl:px-2 py-1 rounded-lg">
                   <span className="inline-flex items-center gap-1 text-amber-300">
-                    <Coins className="w-3.5 h-3.5" /> {profile.coins}
+                    <Coins className="w-3 h-3" /> {profile.coins}
                   </span>
-                  <span className="w-px h-3.5 bg-white/10" />
+                  <span className="w-px h-3 bg-white/10" />
                   <span className="inline-flex items-center gap-1 text-sky-300">
-                    <Gem className="w-3.5 h-3.5" /> {profile.gems}
+                    <Gem className="w-3 h-3" /> {profile.gems}
                   </span>
                 </div>
+
+                {hubShell.isPortraitViewport ? (
+                  <button
+                    type="button"
+                    data-testid="hub-rotate-toggle-btn"
+                    onClick={() =>
+                      setHubOrientationPref((p) => (p === 'landscape' ? 'portrait' : 'landscape'))
+                    }
+                    title={
+                      hubOrientationPref === 'landscape'
+                        ? lang === 'bn'
+                          ? 'পোর্ট্রেট দেখুন'
+                          : 'Switch Orientation'
+                        : lang === 'bn'
+                          ? 'ল্যান্ডস্কেপ মোড'
+                          : 'Lock Landscape'
+                    }
+                    aria-label="Toggle orientation"
+                    className="p-1.5 rounded-lg bg-[#0c162b] hover:bg-slate-800 border border-amber-400/30 text-amber-300 cursor-pointer transition-colors"
+                  >
+                    <RotateCw className="w-3.5 h-3.5" />
+                  </button>
+                ) : null}
 
                 <button
                   type="button"
@@ -1503,7 +1593,7 @@ export function App() {
                   onClick={() => void toggleGameFullscreen()}
                   title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Landscape'}
                   aria-label={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Landscape'}
-                  className="p-2 rounded-lg bg-[#0c162b] hover:bg-slate-800 border border-white/10 text-slate-200 hover:text-amber-300 cursor-pointer transition-colors"
+                  className="p-1.5 @3xl:p-2 rounded-lg bg-[#0c162b] hover:bg-slate-800 border border-white/10 text-slate-200 hover:text-amber-300 cursor-pointer transition-colors"
                 >
                   {isFullscreen ? (
                     <Minimize2 className="w-3.5 h-3.5" />
@@ -1513,21 +1603,21 @@ export function App() {
                 </button>
 
                 {isSignedIn ? (
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1">
                     <button
                       type="button"
                       data-testid="account-btn"
                       onClick={() => setAuthModalOpen(true)}
-                      className="px-2.5 py-1.5 rounded-lg bg-[#0c162b] hover:bg-slate-800 border border-emerald-400/25 text-xs font-bold text-emerald-300 inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-2 py-1 @3xl:px-2.5 @3xl:py-1.5 rounded-lg bg-[#0c162b] hover:bg-slate-800 border border-emerald-400/25 text-[11px] font-bold text-emerald-300 inline-flex items-center gap-1 cursor-pointer"
                     >
                       <User className="w-3.5 h-3.5" />
-                      <span className="max-w-[84px] truncate">{profile.displayName}</span>
+                      <span className="max-w-[68px] truncate">{profile.displayName}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleSignOut()}
                       aria-label="Sign out"
-                      className="p-2 rounded-lg bg-[#0c162b] hover:bg-rose-600/80 border border-white/10 text-slate-300 hover:text-white cursor-pointer"
+                      className="p-1.5 rounded-lg bg-[#0c162b] hover:bg-rose-600/80 border border-white/10 text-slate-300 hover:text-white cursor-pointer"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                     </button>
@@ -1537,7 +1627,7 @@ export function App() {
                     type="button"
                     data-testid="login-open-btn"
                     onClick={() => setAuthModalOpen(true)}
-                    className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-950 text-xs font-black uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-[0_0_16px_rgba(245,158,11,0.3)]"
+                    className="px-2.5 py-1 @3xl:px-3 @3xl:py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-950 text-[11px] font-black uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shadow-[0_0_16px_rgba(245,158,11,0.3)]"
                   >
                     <LogIn className="w-3.5 h-3.5" />
                     <span>{lang === 'bn' ? 'লগইন' : 'Sign In'}</span>
@@ -1548,7 +1638,7 @@ export function App() {
           </header>
 
           {/* Fullscreen Landscape Tactical Workspace */}
-          <main className="relative z-10 flex-1 min-h-0 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-2.5 sm:py-3 overflow-hidden">
+          <main className="@container relative z-10 flex-1 min-h-0 max-w-[1600px] w-full mx-auto px-2 @3xl:px-5 py-1.5 @3xl:py-3 overflow-hidden">
             {arenaTab === 'lobby' ? (
               <LobbyView
                 lang={lang}
@@ -1626,48 +1716,17 @@ export function App() {
             )}
           </main>
 
-          {/* Non-blocking Portrait Landscape Hint for Narrow Mobile Portrait */}
-          {!portraitHintDismissed && (
-            <div className="sm:hidden portrait:flex hidden items-center justify-between gap-2 px-3 py-2 bg-amber-500/15 border-t border-amber-400/30 text-[11px] text-amber-200 shrink-0 z-20">
-              <div className="flex items-center gap-2 min-w-0">
-                <Smartphone className="w-4 h-4 shrink-0 rotate-90 text-amber-300" />
-                <span className="truncate">
-                  {lang === 'bn'
-                    ? 'সেরা অভিজ্ঞতার জন্য ফোনটি ল্যান্ডস্কেপ মোডে ঘোরান'
-                    : 'Rotate phone or tap Fullscreen for landscape'}
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => void toggleGameFullscreen()}
-                  className="px-2 py-1 rounded bg-amber-400 text-slate-950 font-black uppercase text-[10px] cursor-pointer"
-                >
-                  {lang === 'bn' ? 'ফুলস্ক্রিন' : 'Full'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPortraitHintDismissed(true)}
-                  className="px-1.5 py-1 text-slate-300 hover:text-white cursor-pointer"
-                  aria-label="Dismiss"
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-          )}
+          <AuthModal
+            open={authModalOpen}
+            lang={lang}
+            onClose={() => setAuthModalOpen(false)}
+            onPasswordAuth={handlePasswordAuth}
+            onGoogleLogin={handleGoogleLogin}
+            onFacebookLogin={handleFacebookLogin}
+            onGuestLogin={handleGuestLogin}
+          />
         </div>
       )}
-
-      <AuthModal
-        open={authModalOpen}
-        lang={lang}
-        onClose={() => setAuthModalOpen(false)}
-        onPasswordAuth={handlePasswordAuth}
-        onGoogleLogin={handleGoogleLogin}
-        onFacebookLogin={handleFacebookLogin}
-        onGuestLogin={handleGuestLogin}
-      />
     </ErrorBoundary>
   );
 }

@@ -123,7 +123,7 @@ export const CharacterPreviewCanvas: React.FC<CharacterPreviewCanvasProps> = ({
       ref={canvasRef}
       width={width}
       height={height}
-      className={`block mx-auto ${className}`}
+      className={`block mx-auto max-h-full max-w-full w-auto h-auto object-contain ${className}`}
     />
   );
 };

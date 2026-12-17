@@ -14,6 +14,45 @@ export type SleeveStyle = 'none' | 'wrist_tape' | 'arm_sleeve' | 'pro_band';
 export type SleeveStyleId = SleeveStyle;
 
 export type FrameShape = 'oval' | 'isometric' | 'teardrop' | 'aero' | 'box';
+export type RacketHeadStyle =
+  | 'classic_oval'
+  | 'iso_weighted'
+  | 'aero_vented'
+  | 'teardrop_crest'
+  | 'box_armor'
+  | 'hex_cyber'
+  | 'phoenix_wing'
+  | 'dragon_claw'
+  | 'lightning_split'
+  | 'sovereign_halo';
+export type RacketThroatStyle =
+  | 'classic_t'
+  | 'y_fork'
+  | 'twin_truss'
+  | 'winged_guard'
+  | 'diamond_core';
+export type RacketShaftStyle =
+  | 'standard'
+  | 'twin_flex'
+  | 'spiral_weave'
+  | 'heavy_taper'
+  | 'blade_rib';
+export type RacketStringStyle =
+  | 'classic'
+  | 'sweetspot_stencil'
+  | 'power_fan'
+  | 'dual_cross'
+  | 'lightning_stencil';
+export type RacketGripStyle = 'classic_wrap' | 'spiral_ridge' | 'pro_flared';
+
+export interface RacketDesignSpec {
+  headStyle: RacketHeadStyle;
+  throatStyle: RacketThroatStyle;
+  shaftStyle: RacketShaftStyle;
+  stringStyle: RacketStringStyle;
+  gripStyle: RacketGripStyle;
+}
+
 export type HeadgearStyle =
   | 'none'
   | 'sweatband'
@@ -46,6 +85,7 @@ export interface CatalogItem {
   isLimited?: boolean;
   limitedTag?: { bn: string; en: string };
   frameShape?: FrameShape;
+  racketDesign?: RacketDesignSpec;
   headgearStyle?: HeadgearStyle;
   jerseyPattern?: JerseyPattern;
   perk?: {
@@ -234,6 +274,257 @@ export const STARTER_ITEMS: string[] = [
   'trail_classic',
 ];
 
+export const RACKET_DESIGN_BY_ID: Record<string, RacketDesignSpec> = {
+  racket_club: {
+    headStyle: 'classic_oval',
+    throatStyle: 'classic_t',
+    shaftStyle: 'standard',
+    stringStyle: 'classic',
+    gripStyle: 'classic_wrap',
+  },
+  racket_breeze: {
+    headStyle: 'aero_vented',
+    throatStyle: 'y_fork',
+    shaftStyle: 'standard',
+    stringStyle: 'power_fan',
+    gripStyle: 'classic_wrap',
+  },
+  racket_emerald_lite: {
+    headStyle: 'iso_weighted',
+    throatStyle: 'twin_truss',
+    shaftStyle: 'spiral_weave',
+    stringStyle: 'sweetspot_stencil',
+    gripStyle: 'spiral_ridge',
+  },
+  racket_ash_duo: {
+    headStyle: 'teardrop_crest',
+    throatStyle: 'classic_t',
+    shaftStyle: 'heavy_taper',
+    stringStyle: 'classic',
+    gripStyle: 'classic_wrap',
+  },
+  racket_sparrow: {
+    headStyle: 'aero_vented',
+    throatStyle: 'winged_guard',
+    shaftStyle: 'twin_flex',
+    stringStyle: 'power_fan',
+    gripStyle: 'pro_flared',
+  },
+  racket_graphite_star: {
+    headStyle: 'hex_cyber',
+    throatStyle: 'twin_truss',
+    shaftStyle: 'twin_flex',
+    stringStyle: 'dual_cross',
+    gripStyle: 'spiral_ridge',
+  },
+  racket_carbon: {
+    headStyle: 'box_armor',
+    throatStyle: 'y_fork',
+    shaftStyle: 'spiral_weave',
+    stringStyle: 'sweetspot_stencil',
+    gripStyle: 'pro_flared',
+  },
+  racket_falcon_wing: {
+    headStyle: 'phoenix_wing',
+    throatStyle: 'winged_guard',
+    shaftStyle: 'blade_rib',
+    stringStyle: 'power_fan',
+    gripStyle: 'spiral_ridge',
+  },
+  racket_cobalt_edge: {
+    headStyle: 'hex_cyber',
+    throatStyle: 'twin_truss',
+    shaftStyle: 'heavy_taper',
+    stringStyle: 'dual_cross',
+    gripStyle: 'pro_flared',
+  },
+  racket_crimson_swift: {
+    headStyle: 'teardrop_crest',
+    throatStyle: 'diamond_core',
+    shaftStyle: 'blade_rib',
+    stringStyle: 'lightning_stencil',
+    gripStyle: 'spiral_ridge',
+  },
+  racket_titanium_mesh: {
+    headStyle: 'box_armor',
+    throatStyle: 'twin_truss',
+    shaftStyle: 'twin_flex',
+    stringStyle: 'dual_cross',
+    gripStyle: 'pro_flared',
+  },
+  racket_monsoon: {
+    headStyle: 'lightning_split',
+    throatStyle: 'y_fork',
+    shaftStyle: 'spiral_weave',
+    stringStyle: 'power_fan',
+    gripStyle: 'classic_wrap',
+  },
+  racket_jade_wave: {
+    headStyle: 'iso_weighted',
+    throatStyle: 'diamond_core',
+    shaftStyle: 'heavy_taper',
+    stringStyle: 'sweetspot_stencil',
+    gripStyle: 'spiral_ridge',
+  },
+  racket_venom: {
+    headStyle: 'dragon_claw',
+    throatStyle: 'y_fork',
+    shaftStyle: 'blade_rib',
+    stringStyle: 'power_fan',
+    gripStyle: 'pro_flared',
+  },
+  racket_blaze_force: {
+    headStyle: 'box_armor',
+    throatStyle: 'winged_guard',
+    shaftStyle: 'heavy_taper',
+    stringStyle: 'sweetspot_stencil',
+    gripStyle: 'pro_flared',
+  },
+  racket_cyclone_z: {
+    headStyle: 'lightning_split',
+    throatStyle: 'twin_truss',
+    shaftStyle: 'twin_flex',
+    stringStyle: 'dual_cross',
+    gripStyle: 'spiral_ridge',
+  },
+  racket_obsidian_arc: {
+    headStyle: 'hex_cyber',
+    throatStyle: 'diamond_core',
+    shaftStyle: 'blade_rib',
+    stringStyle: 'lightning_stencil',
+    gripStyle: 'pro_flared',
+  },
+  racket_glacier_mint: {
+    headStyle: 'aero_vented',
+    throatStyle: 'diamond_core',
+    shaftStyle: 'twin_flex',
+    stringStyle: 'sweetspot_stencil',
+    gripStyle: 'spiral_ridge',
+  },
+  racket_scarlet_sabre: {
+    headStyle: 'phoenix_wing',
+    throatStyle: 'y_fork',
+    shaftStyle: 'blade_rib',
+    stringStyle: 'power_fan',
+    gripStyle: 'pro_flared',
+  },
+  racket_storm_breaker: {
+    headStyle: 'lightning_split',
+    throatStyle: 'winged_guard',
+    shaftStyle: 'twin_flex',
+    stringStyle: 'lightning_stencil',
+    gripStyle: 'pro_flared',
+  },
+  racket_dragon_pulse: {
+    headStyle: 'dragon_claw',
+    throatStyle: 'diamond_core',
+    shaftStyle: 'spiral_weave',
+    stringStyle: 'dual_cross',
+    gripStyle: 'pro_flared',
+  },
+  racket_thunder: {
+    headStyle: 'lightning_split',
+    throatStyle: 'diamond_core',
+    shaftStyle: 'twin_flex',
+    stringStyle: 'lightning_stencil',
+    gripStyle: 'pro_flared',
+  },
+  racket_astrox_apex: {
+    headStyle: 'box_armor',
+    throatStyle: 'diamond_core',
+    shaftStyle: 'heavy_taper',
+    stringStyle: 'sweetspot_stencil',
+    gripStyle: 'pro_flared',
+  },
+  racket_hyperion_lux: {
+    headStyle: 'sovereign_halo',
+    throatStyle: 'winged_guard',
+    shaftStyle: 'spiral_weave',
+    stringStyle: 'sweetspot_stencil',
+    gripStyle: 'pro_flared',
+  },
+  racket_valkyrie_frost: {
+    headStyle: 'phoenix_wing',
+    throatStyle: 'twin_truss',
+    shaftStyle: 'twin_flex',
+    stringStyle: 'power_fan',
+    gripStyle: 'spiral_ridge',
+  },
+  racket_inferno_phoenix: {
+    headStyle: 'phoenix_wing',
+    throatStyle: 'diamond_core',
+    shaftStyle: 'blade_rib',
+    stringStyle: 'lightning_stencil',
+    gripStyle: 'pro_flared',
+  },
+  racket_eclipse_prime: {
+    headStyle: 'hex_cyber',
+    throatStyle: 'winged_guard',
+    shaftStyle: 'blade_rib',
+    stringStyle: 'dual_cross',
+    gripStyle: 'pro_flared',
+  },
+  racket_zenith_emerald: {
+    headStyle: 'iso_weighted',
+    throatStyle: 'winged_guard',
+    shaftStyle: 'spiral_weave',
+    stringStyle: 'sweetspot_stencil',
+    gripStyle: 'pro_flared',
+  },
+  racket_sovereign_gold: {
+    headStyle: 'sovereign_halo',
+    throatStyle: 'diamond_core',
+    shaftStyle: 'heavy_taper',
+    stringStyle: 'lightning_stencil',
+    gripStyle: 'pro_flared',
+  },
+  racket_celestial_dragon: {
+    headStyle: 'dragon_claw',
+    throatStyle: 'winged_guard',
+    shaftStyle: 'blade_rib',
+    stringStyle: 'lightning_stencil',
+    gripStyle: 'pro_flared',
+  },
+};
+
+export function getRacketDesign(item: Pick<CatalogItem, 'id' | 'frameShape' | 'rarity' | 'racketDesign'>): RacketDesignSpec {
+  if (item.racketDesign) return item.racketDesign;
+  const known = RACKET_DESIGN_BY_ID[item.id];
+  if (known) return known;
+
+  const shapeHeadMap: Record<FrameShape, RacketHeadStyle> = {
+    oval: 'classic_oval',
+    isometric: 'iso_weighted',
+    teardrop: 'teardrop_crest',
+    aero: 'aero_vented',
+    box: 'box_armor',
+  };
+  return {
+    headStyle: shapeHeadMap[item.frameShape ?? 'isometric'],
+    throatStyle:
+      item.rarity === 'legendary'
+        ? 'diamond_core'
+        : item.rarity === 'epic'
+          ? 'winged_guard'
+          : item.rarity === 'rare'
+            ? 'twin_truss'
+            : 'classic_t',
+    shaftStyle:
+      item.rarity === 'legendary'
+        ? 'blade_rib'
+        : item.rarity === 'epic'
+          ? 'twin_flex'
+          : 'standard',
+    stringStyle:
+      item.rarity === 'legendary'
+        ? 'lightning_stencil'
+        : item.rarity === 'epic'
+          ? 'sweetspot_stencil'
+          : 'classic',
+    gripStyle: item.rarity === 'common' ? 'classic_wrap' : 'pro_flared',
+  };
+}
+
 function mkRacket(
   id: string,
   en: string,
@@ -262,6 +553,7 @@ function mkRacket(
     secondaryColor: sCol,
     accentColor: aCol,
     frameShape,
+    racketDesign: RACKET_DESIGN_BY_ID[id],
     perk: { reachBonus: reach, powerGainMul: Number((1 + pwrPct / 100).toFixed(2)) },
     perkLabel: {
       en: `+${reach}px Reach · +${pwrPct}% Power`,
@@ -772,6 +1064,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     secondaryColor: '#cbd5e1',
     accentColor: '#34d399',
     frameShape: 'oval',
+    racketDesign: RACKET_DESIGN_BY_ID.racket_club,
     starter: true,
     perkLabel: { bn: 'ব্যালান্সড স্ট্যাটস', en: 'Balanced Control' },
   },
@@ -819,6 +1112,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     secondaryColor: '#facc15',
     accentColor: '#ffffff',
     frameShape: 'aero',
+    racketDesign: RACKET_DESIGN_BY_ID.racket_sovereign_gold,
     perk: { reachBonus: 10, powerGainMul: 1.22 },
     perkLabel: { bn: '+১০px রিচ · +২২% পাওয়ার', en: '+10px Reach · +22% Power' },
   },
@@ -836,6 +1130,7 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     secondaryColor: '#f59e0b',
     accentColor: '#38bdf8',
     frameShape: 'teardrop',
+    racketDesign: RACKET_DESIGN_BY_ID.racket_celestial_dragon,
     perk: { reachBonus: 9, powerGainMul: 1.24 },
     perkLabel: { bn: '+৯px রিচ · +২৪% পাওয়ার', en: '+9px Reach · +24% Power' },
   },

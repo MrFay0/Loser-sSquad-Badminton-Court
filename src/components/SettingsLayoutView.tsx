@@ -83,8 +83,13 @@ export const SettingsLayoutView: React.FC<SettingsLayoutViewProps> = ({
   const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!draggingBtn || !stageRef.current) return;
     const rect = stageRef.current.getBoundingClientRect();
-    const xPct = Math.max(6, Math.min(94, ((e.clientX - rect.left) / rect.width) * 100));
-    const yPct = Math.max(18, Math.min(88, ((e.clientY - rect.top) / rect.height) * 100));
+    const isRotated = Boolean(stageRef.current.closest('[data-rotated="true"]'));
+    const xPct = isRotated
+      ? Math.max(6, Math.min(94, ((e.clientY - rect.top) / rect.height) * 100))
+      : Math.max(6, Math.min(94, ((e.clientX - rect.left) / rect.width) * 100));
+    const yPct = isRotated
+      ? Math.max(18, Math.min(88, (1 - (e.clientX - rect.left) / rect.width) * 100))
+      : Math.max(18, Math.min(88, ((e.clientY - rect.top) / rect.height) * 100));
     setLayout((prev) => ({
       ...prev,
       preset: 'custom',
@@ -136,9 +141,9 @@ export const SettingsLayoutView: React.FC<SettingsLayoutViewProps> = ({
   };
 
   return (
-    <div className="h-full min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch overflow-y-auto lg:overflow-hidden">
+    <div className="h-full min-h-0 grid grid-cols-1 @xl:grid-cols-12 gap-2.5 @3xl:gap-4 items-stretch overflow-y-auto @xl:overflow-hidden">
       {/* Left: Scrollable Audio, Graphics, Language & Keyboard Remapping */}
-      <aside className="lg:col-span-5 bg-[#0a1324]/85 border border-white/10 rounded-xl p-4 flex flex-col gap-3 backdrop-blur-md min-h-0">
+      <aside className="@xl:col-span-5 bg-[#0a1324]/85 border border-white/10 rounded-xl p-2.5 @3xl:p-4 flex flex-col gap-2.5 backdrop-blur-md min-h-0">
         <div className="flex items-center justify-between border-b border-white/10 pb-2.5 shrink-0">
           <h2 className="text-base font-extrabold text-white flex items-center gap-2">
             <Sliders className="w-4 h-4 text-emerald-400" />
@@ -314,7 +319,7 @@ export const SettingsLayoutView: React.FC<SettingsLayoutViewProps> = ({
       </aside>
 
       {/* Right: Interactive Drag-and-Drop Touch HUD Customizer */}
-      <section className="lg:col-span-7 bg-[#0a1324]/85 border border-white/10 rounded-xl p-4 flex flex-col justify-between gap-3 backdrop-blur-md min-h-0">
+      <section className="@xl:col-span-7 bg-[#0a1324]/85 border border-white/10 rounded-xl p-2.5 @3xl:p-4 flex flex-col justify-between gap-2 backdrop-blur-md min-h-0">
         <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div>
             <h2 className="text-base font-extrabold text-white">

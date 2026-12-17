@@ -64,3 +64,59 @@ export async function exitFullscreenSafe(): Promise<void> {
     // Ignore
   }
 }
+
+export interface LandscapeShellGeometry {
+  isPortraitViewport: boolean;
+  isPortraitRotated: boolean;
+  widthPx: number;
+  heightPx: number;
+  style: {
+    width: string;
+    height: string;
+    top: string;
+    left: string;
+    transform?: string;
+    transformOrigin?: string;
+  };
+}
+
+export function computeLandscapeShellGeometry(
+  viewportW: number,
+  viewportH: number,
+  offsetLeft = 0,
+  offsetTop = 0,
+  pref: 'landscape' | 'portrait' = 'landscape'
+): LandscapeShellGeometry {
+  const safeW = Math.max(1, Math.round(viewportW));
+  const safeH = Math.max(1, Math.round(viewportH));
+  const isPortraitViewport = safeW < safeH && safeW <= 920;
+  const isPortraitRotated = isPortraitViewport && pref === 'landscape';
+  if (isPortraitRotated) {
+    return {
+      isPortraitViewport,
+      isPortraitRotated: true,
+      widthPx: safeH,
+      heightPx: safeW,
+      style: {
+        width: `${safeH}px`,
+        height: `${safeW}px`,
+        top: `${offsetTop + safeH / 2}px`,
+        left: `${offsetLeft + safeW / 2}px`,
+        transform: 'translate(-50%, -50%) rotate(90deg)',
+        transformOrigin: 'center center',
+      },
+    };
+  }
+  return {
+    isPortraitViewport,
+    isPortraitRotated: false,
+    widthPx: safeW,
+    heightPx: safeH,
+    style: {
+      width: `${safeW}px`,
+      height: `${safeH}px`,
+      top: `${offsetTop}px`,
+      left: `${offsetLeft}px`,
+    },
+  };
+}

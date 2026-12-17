@@ -26,6 +26,7 @@ import {
   normalizeEquipped,
 } from '../shared/catalog';
 import { CharacterPreviewCanvas } from './CharacterPreviewCanvas';
+import { ItemPreviewGraphic } from './ItemPreviewGraphic';
 
 interface LockerViewProps {
   lang: Lang;
@@ -113,9 +114,9 @@ export const LockerView: React.FC<LockerViewProps> = ({
   };
 
   return (
-    <div className="h-full min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch overflow-y-auto lg:overflow-hidden">
+    <div className="h-full min-h-0 grid grid-cols-1 @xl:grid-cols-12 gap-2.5 @3xl:gap-4 items-stretch overflow-y-auto @xl:overflow-hidden">
       {/* LEFT PINNED REALISTIC FIGHTER PODIUM */}
-      <aside className="lg:col-span-5 bg-[#0a1324]/85 border border-white/10 rounded-xl p-4 flex flex-col justify-between gap-3 backdrop-blur-md min-h-0">
+      <aside className="@xl:col-span-5 bg-[#0a1324]/85 border border-white/10 rounded-xl p-2.5 @3xl:p-4 flex flex-col justify-between gap-2 backdrop-blur-md min-h-0">
         <div className="flex items-center justify-between gap-2 shrink-0">
           <span className="text-[11px] font-black tracking-widest uppercase text-emerald-400">
             {lang === 'bn' ? 'অপারেটর প্রিভিউ' : 'FIGHTER ARMORY'}
@@ -144,7 +145,7 @@ export const LockerView: React.FC<LockerViewProps> = ({
           </div>
         </div>
 
-        <div className="flex-1 min-h-[210px] flex items-center justify-center">
+        <div className="flex-1 min-h-0 flex items-center justify-center py-0.5">
           <CharacterPreviewCanvas
             equipped={normalizedEq}
             width={300}
@@ -207,7 +208,7 @@ export const LockerView: React.FC<LockerViewProps> = ({
       </aside>
 
       {/* RIGHT TACTICAL CUSTOMIZATION & INVENTORY PANE */}
-      <section className="lg:col-span-7 bg-[#0a1324]/85 border border-white/10 rounded-xl p-4 flex flex-col gap-3 backdrop-blur-md min-h-0">
+      <section className="@xl:col-span-7 bg-[#0a1324]/85 border border-white/10 rounded-xl p-2.5 @3xl:p-4 flex flex-col gap-2 @3xl:gap-3 backdrop-blur-md min-h-0">
         {/* Top Mode Tabs: Appearance & Build vs Gear & Rackets */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3 shrink-0">
           <div className="flex items-center gap-2">
@@ -450,39 +451,31 @@ export const LockerView: React.FC<LockerViewProps> = ({
             </div>
 
             {/* Scrollable Armory Item Grid */}
-            <div className="flex-1 min-h-0 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-3 content-start">
+            <div className="flex-1 min-h-0 overflow-y-auto pr-1 grid grid-cols-2 gap-2 @3xl:gap-3 content-start">
               {items.map((item) => {
                 const owned = profile.ownedItems.includes(item.id);
                 const equipped = normalizedEq[slotKey] === item.id;
                 return (
                   <div
                     key={item.id}
-                    className={`rounded-xl border p-3.5 flex flex-col justify-between transition-colors ${
+                    className={`rounded-xl border p-3 flex flex-col justify-between transition-colors ${
                       equipped
                         ? 'bg-emerald-500/10 border-emerald-400'
                         : 'bg-[#070d19]/75 border-white/10 hover:border-white/25'
                     }`}
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase">
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase mb-1.5">
                         <span className={RARITY_COLOR[item.rarity]}>{item.rarity}</span>
-                        <div className="flex items-center gap-1">
-                          <span
-                            className="w-2.5 h-2.5 rounded-full border border-white/20"
-                            style={{ backgroundColor: item.primaryColor }}
-                          />
-                          <span
-                            className="w-2.5 h-2.5 rounded-full border border-white/20"
-                            style={{ backgroundColor: item.accentColor }}
-                          />
-                        </div>
+                        <span className="text-slate-500">{item.category}</span>
                       </div>
-                      <h4 className="mt-1 text-sm font-extrabold text-white">{item.name[lang]}</h4>
-                      <p className="mt-0.5 text-[11px] text-slate-400">{item.description[lang]}</p>
+                      <ItemPreviewGraphic item={item} size="sm" className="mb-2" />
+                      <h4 className="text-xs md:text-sm font-extrabold text-white line-clamp-1">{item.name[lang]}</h4>
+                      <p className="mt-0.5 text-[11px] text-slate-400 line-clamp-2">{item.description[lang]}</p>
                       {item.perkLabel ? (
-                        <div className="mt-1.5 text-[11px] font-semibold text-emerald-300 flex items-center gap-1">
-                          <Sparkles className="w-3 h-3" />
-                          <span>{item.perkLabel[lang]}</span>
+                        <div className="mt-1.5 text-[10px] font-semibold text-emerald-300 flex items-center gap-1">
+                          <Sparkles className="w-3 h-3 shrink-0" />
+                          <span className="truncate">{item.perkLabel[lang]}</span>
                         </div>
                       ) : null}
                     </div>
