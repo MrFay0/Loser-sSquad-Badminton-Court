@@ -60,13 +60,60 @@ import { soundFx } from './game/soundFx';
 
 type ArenaTab = 'lobby' | 'locker' | 'shop' | 'leaderboard' | 'settings';
 
+const ARENA_TABS: readonly ArenaTab[] = ['lobby', 'locker', 'shop', 'leaderboard', 'settings'];
+
+function parseRouteState(hash: string, autostart: boolean): { surface: 'rules' | 'hub'; tab: ArenaTab } {
+  if (autostart) return { surface: 'hub', tab: 'lobby' };
+  const clean = hash.replace(/^#\/?/, '').toLowerCase();
+  if (clean === 'game' || clean.startsWith('game/')) {
+    const maybeTab = clean.split('/')[1] as ArenaTab | undefined;
+    const tab = maybeTab && ARENA_TABS.includes(maybeTab) ? maybeTab : 'lobby';
+    return { surface: 'hub', tab };
+  }
+  return { surface: 'rules', tab: 'lobby' };
+}
+
 export function App() {
   const params = new URLSearchParams(window.location.search);
   const autostart = params.get('autostart') === '1';
 
-  const [surface, setSurface] = useState<'rules' | 'hub'>(autostart ? 'hub' : 'rules');
-  const [arenaTab, setArenaTab] = useState<ArenaTab>('lobby');
+  const initialRoute = parseRouteState(window.location.hash, autostart);
+  const [surface, setSurface] = useState<'rules' | 'hub'>(initialRoute.surface);
+  const [arenaTab, setArenaTab] = useState<ArenaTab>(initialRoute.tab);
   const [lang, setLang] = useState<Lang>('bn');
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = parseRouteState(window.location.hash, false);
+      setSurface(next.surface);
+      if (next.surface === 'hub') {
+        setArenaTab(next.tab);
+      } else {
+        setActiveMatch(null);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const navigateToGame = useCallback((tab: ArenaTab = 'lobby') => {
+    setArenaTab(tab);
+    setSurface('hub');
+    const targetHash = `#/game/${tab}`;
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const navigateToWebsite = useCallback(() => {
+    setActiveMatch(null);
+    setSurface('rules');
+    if (window.location.hash.startsWith('#/game')) {
+      window.location.hash = '#/';
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
 
   const [profile, setProfile] = useState<PlayerProfile>(() =>
     createStarterProfile('guest_local', 'Guest Player', 'guest', 'bn')
@@ -242,8 +289,9 @@ export function App() {
     }
   }, [surface, arenaTab, leaderboardSort, refreshLeaderboard]);
 
-  // WebSocket Connection
+  // WebSocket Connection (active only inside the standalone #/game portal)
   useEffect(() => {
+    if (surface !== 'hub') return;
     let closed = false;
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     let pingTimer: ReturnType<typeof setInterval> | null = null;
@@ -408,9 +456,9 @@ export function App() {
       if (reconnectTimer) clearTimeout(reconnectTimer);
       wsRef.current?.close();
     };
-    // Reconnect only once on mount
+    // Connect/disconnect when entering or leaving the #/game portal
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [surface]);
 
   // Re-sync identity over live WS when profile changes
   useEffect(() => {
@@ -848,35 +896,37 @@ export function App() {
             }
             setActiveMatch(null);
             setOnlineResult(null);
-            setSurface('hub');
+            navigateToGame(arenaTab);
           }}
         />
       ) : surface === 'rules' ? (
-        <CourtRulesView
-          lang={lang}
-          onChangeLang={(next) => setLang(next)}
-          playerName={isSignedIn ? profile.displayName : undefined}
-          onOpenArena={(tab) => {
-            setSurface('hub');
-            setArenaTab(tab ?? 'lobby');
-          }}
-        />
+        <div key="surface-website" className="page-transition-enter">
+          <CourtRulesView
+            lang={lang}
+            onChangeLang={(next) => setLang(next)}
+            playerName={isSignedIn ? profile.displayName : undefined}
+            onOpenArena={(tab) => navigateToGame(tab ?? 'lobby')}
+          />
+        </div>
       ) : (
-        <div className="min-h-screen bg-[#071122] text-white flex flex-col">
+        <div key="surface-game-hub" className="page-transition-enter min-h-screen bg-[#071122] text-white flex flex-col">
           {/* Production Game Hub Top Bar */}
           <header className="sticky top-0 z-30 bg-[#091529]/95 border-b border-slate-800 backdrop-blur-sm">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setSurface('rules')}
+                <a
+                  href="#/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToWebsite();
+                  }}
                   className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>{lang === 'bn' ? 'মাঠের নিয়ম' : 'Court Rules'}</span>
-                </button>
+                  <span>{lang === 'bn' ? 'মাঠের ওয়েবসাইট' : 'Club Website'}</span>
+                </a>
                 <span className="font-display font-extrabold text-base sm:text-lg tracking-tight text-white hidden sm:inline">
-                  {lang === 'bn' ? 'ব্যাডমিন্টন এরিনা' : 'Shuttle Pro Arena'}
+                  {lang === 'bn' ? 'PlayBadminton গেম' : 'PlayBadminton'}
                 </span>
               </div>
 
@@ -898,7 +948,7 @@ export function App() {
                       key={item.id}
                       type="button"
                       data-testid={`nav-${item.id}`}
-                      onClick={() => setArenaTab(item.id)}
+                      onClick={() => navigateToGame(item.id)}
                       className={`px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
                         active
                           ? 'bg-emerald-500 text-slate-950'

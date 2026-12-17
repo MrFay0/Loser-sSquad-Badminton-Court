@@ -179,43 +179,83 @@ export function inferAuthProvider(user: User): AuthProviderType {
   return 'password';
 }
 
+const inflightProfileLoads = new Map<string, Promise<PlayerProfile>>();
+
 export async function loadOrCreateFirestoreProfile(
   user: User,
   preferredLang: 'bn' | 'en',
   preferredDisplayName?: string
 ): Promise<PlayerProfile> {
   const playerId = user.uid;
-  const path = `players/${playerId}`;
-  try {
+  const existingPromise = inflightProfileLoads.get(playerId);
+  if (existingPromise) return existingPromise;
+
+  const task = (async (): Promise<PlayerProfile> => {
+    const path = `players/${playerId}`;
     const ref = doc(db, 'players', playerId);
-    const snap = await getDoc(ref);
+
+    let snap;
+    try {
+      snap = await getDoc(ref);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.GET, path);
+    }
+
     if (snap.exists()) {
       const data = snap.data() as PlayerProfile;
       const normalizedLayout = normalizeButtonLayout(data.buttonLayout);
-      if (preferredDisplayName && preferredDisplayName.trim().length >= 2 && data.displayName === 'ShuttlePro') {
+      if (
+        preferredDisplayName &&
+        preferredDisplayName.trim().length >= 2 &&
+        data.displayName === 'ShuttlePro'
+      ) {
         const cleanName = sanitizeDisplayName(preferredDisplayName);
-        await updateDoc(ref, { displayName: cleanName, updatedAt: serverTimestamp() });
-        const updated = { ...data, playerId, displayName: cleanName, buttonLayout: normalizedLayout };
+        try {
+          await updateDoc(ref, { displayName: cleanName, updatedAt: serverTimestamp() });
+        } catch (error) {
+          handleFirestoreError(error, OperationType.UPDATE, path);
+        }
+        const updated = {
+          ...data,
+          playerId,
+          displayName: cleanName,
+          buttonLayout: normalizedLayout,
+        };
         await syncFirestoreLeaderboard(updated);
         return updated;
       }
       return { ...data, playerId, buttonLayout: normalizedLayout };
     }
+
     const baseName = sanitizeDisplayName(
       preferredDisplayName ||
         user.displayName ||
         (user.isAnonymous ? `Guest-${playerId.slice(0, 4)}` : 'ShuttlePro')
     );
-    const starter = createStarterProfile(playerId, baseName, inferAuthProvider(user), preferredLang);
-    await setDoc(ref, {
-      ...starter,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
+    const starter = createStarterProfile(
+      playerId,
+      baseName,
+      inferAuthProvider(user),
+      preferredLang
+    );
+    try {
+      await setDoc(ref, {
+        ...starter,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, path);
+    }
     await syncFirestoreLeaderboard(starter);
     return starter;
-  } catch (error) {
-    handleFirestoreError(error, OperationType.GET, path);
+  })();
+
+  inflightProfileLoads.set(playerId, task);
+  try {
+    return await task;
+  } finally {
+    inflightProfileLoads.delete(playerId);
   }
 }
 
