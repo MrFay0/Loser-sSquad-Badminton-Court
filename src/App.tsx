@@ -37,6 +37,7 @@ import {
   registerWithFirebasePassword,
   signInGuestWithFirebase,
   signInWithFacebook,
+  signInWithFacebookAccessToken,
   signInWithFirebasePassword,
   signInWithGoogle,
   signOutFirebase,
@@ -44,6 +45,7 @@ import {
   syncFirestoreLeaderboard,
   updateFirestoreProfile,
 } from './firebase';
+import { initFacebookSdk, loginWithFacebookSdk } from './game/facebookSdk';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { CourtRulesView } from './components/CourtRulesView';
 import { AuthModal } from './components/AuthModal';
@@ -73,6 +75,9 @@ export function App() {
   const [authMode, setAuthMode] = useState<'none' | 'firebase' | 'server'>('none');
   const serverTokenRef = useRef<string>('');
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const facebookAppIdRef = useRef<string>(
+    (import.meta.env.VITE_FACEBOOK_APP_ID as string | undefined)?.trim() || ''
+  );
 
   // Leaderboard state
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
@@ -136,6 +141,38 @@ export function App() {
     soundFx.ambienceEnabled = profile.settings.ambienceEnabled;
   }, [profile.settings]);
 
+  // Pre-initialize Meta Facebook JS SDK when a public App ID is configured
+  useEffect(() => {
+    let cancelled = false;
+    const bootstrapFacebookSdk = async () => {
+      let appId = facebookAppIdRef.current;
+      if (!appId) {
+        try {
+          const res = await fetch('/api/auth/config');
+          const contentType = res.headers.get('content-type') || '';
+          if (res.ok && contentType.includes('application/json')) {
+            const cfg = (await res.json()) as { facebookAppId?: string };
+            if (cfg.facebookAppId) {
+              appId = cfg.facebookAppId.trim();
+              facebookAppIdRef.current = appId;
+            }
+          }
+        } catch {
+          // Non-fatal on static hosts without Express backend
+        }
+      }
+      if (!cancelled && appId) {
+        void initFacebookSdk(appId).catch(() => {
+          // Handled explicitly if user initiates Facebook login
+        });
+      }
+    };
+    void bootstrapFacebookSdk();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Subscribe to Firebase auth changes
   useEffect(() => {
     const unsub = subscribeFirebaseAuth(async (user) => {
@@ -161,10 +198,16 @@ export function App() {
     async (sort = leaderboardSort) => {
       setLeaderboardLoading(true);
       try {
-        const serverRes = await fetch(`/api/leaderboard?sort=${sort}`);
-        const serverData = serverRes.ok
-          ? ((await serverRes.json()) as { entries: LeaderboardEntry[] }).entries
-          : [];
+        let serverData: LeaderboardEntry[] = [];
+        try {
+          const serverRes = await fetch(`/api/leaderboard?sort=${sort}`);
+          const contentType = serverRes.headers.get('content-type') || '';
+          if (serverRes.ok && contentType.includes('application/json')) {
+            serverData = ((await serverRes.json()) as { entries: LeaderboardEntry[] }).entries;
+          }
+        } catch {
+          // Static host fallback: continue with Firestore leaderboard
+        }
 
         let fireEntries: LeaderboardEntry[] = [];
         try {
@@ -205,10 +248,19 @@ export function App() {
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     let pingTimer: ReturnType<typeof setInterval> | null = null;
 
+    const wsBase = (import.meta.env.VITE_WS_URL as string | undefined)?.trim();
+    const isStaticPages =
+      typeof window !== 'undefined' &&
+      window.location.hostname.endsWith('.github.io') &&
+      !wsBase;
+    if (isStaticPages) {
+      return;
+    }
+
     const connect = () => {
       if (closed) return;
       const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const ws = new WebSocket(`${proto}//${window.location.host}/ws`);
+      const ws = new WebSocket(wsBase || `${proto}//${window.location.host}/ws`);
       wsRef.current = ws;
 
       ws.onopen = () => {
@@ -480,6 +532,60 @@ export function App() {
   };
 
   const handleFacebookLogin = async () => {
+    let fbAppId = facebookAppIdRef.current;
+    if (!fbAppId) {
+      try {
+        const cfgRes = await fetch('/api/auth/config');
+        const ct = cfgRes.headers.get('content-type') || '';
+        if (cfgRes.ok && ct.includes('application/json')) {
+          const cfg = (await cfgRes.json()) as { facebookAppId?: string };
+          if (cfg.facebookAppId) {
+            fbAppId = cfg.facebookAppId.trim();
+            facebookAppIdRef.current = fbAppId;
+          }
+        }
+      } catch {
+        // Ignore
+      }
+    }
+
+    if (fbAppId) {
+      const authResp = await loginWithFacebookSdk(fbAppId);
+      try {
+        const user = await signInWithFacebookAccessToken(authResp.accessToken);
+        const loaded = await loadOrCreateFirestoreProfile(user, lang);
+        setProfile(loaded);
+        setIsSignedIn(true);
+        setAuthMode('firebase');
+        await syncProfileToServer(loaded);
+        return;
+      } catch {
+        // If Firebase Facebook provider isn't enabled yet, authenticate cleanly via server Graph API check
+        const res = await fetch('/api/auth/facebook', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accessToken: authResp.accessToken, language: lang }),
+        });
+        const ct = res.headers.get('content-type') || '';
+        const data = ct.includes('application/json')
+          ? ((await res.json()) as { token?: string; profile?: PlayerProfile; error?: string })
+          : {};
+        if (!res.ok || !data.token || !data.profile) {
+          throw new Error(
+            data.error ||
+              (lang === 'bn'
+                ? 'Firebase-এ Facebook Provider সক্রিয় করুন অথবা অ্যাপটি ফুল-স্ট্যাক সার্ভারে চালান।'
+                : 'Enable the Facebook Provider in Firebase Console or run with the backend server.')
+          );
+        }
+        serverTokenRef.current = data.token;
+        setProfile(data.profile);
+        setIsSignedIn(true);
+        setAuthMode('server');
+        return;
+      }
+    }
+
     try {
       const user = await signInWithFacebook();
       const loaded = await loadOrCreateFirestoreProfile(user, lang);
@@ -492,8 +598,8 @@ export function App() {
       if (code === 'auth/operation-not-allowed' || code === 'auth/configuration-not-found') {
         throw new Error(
           lang === 'bn'
-            ? 'Facebook লগইন সক্রিয় করতে Firebase Console -> Authentication -> Sign-in method থেকে Facebook Provider যুক্ত করুন।'
-            : 'Enable Facebook Login in Firebase Console -> Authentication -> Sign-in method (App ID & Secret required).'
+            ? 'Facebook লগইন চালু করতে AI Studio Secrets-এ FACEBOOK_APP_ID দিন অথবা Firebase Console থেকে Facebook Provider সক্রিয় করুন।'
+            : 'To enable Facebook Login, add FACEBOOK_APP_ID in Secrets or enable Facebook Provider in Firebase Console.'
         );
       }
       throw err;
@@ -545,22 +651,33 @@ export function App() {
   // Profile / Locker / Shop / Settings mutations
   const handleUpdateEquipped = async (equipped: EquippedLoadout, displayName?: string) => {
     const nextName = displayName ?? profile.displayName;
-    const { token } = await ensureServerAccount();
-    const res = await fetch('/api/profile', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ equipped, displayName: nextName }),
-    });
-    if (res.ok) {
-      const data = (await res.json()) as { profile: PlayerProfile };
-      setProfile(data.profile);
-      if (authMode === 'firebase') {
-        await updateFirestoreProfile(data.profile.playerId, {
-          equipped: data.profile.equipped,
-          displayName: data.profile.displayName,
-        });
-        await syncFirestoreLeaderboard(data.profile);
+    try {
+      const { token } = await ensureServerAccount();
+      const res = await fetch('/api/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ equipped, displayName: nextName }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { profile: PlayerProfile };
+        setProfile(data.profile);
+        if (authMode === 'firebase') {
+          await updateFirestoreProfile(data.profile.playerId, {
+            equipped: data.profile.equipped,
+            displayName: data.profile.displayName,
+          });
+          await syncFirestoreLeaderboard(data.profile);
+        }
+        return;
       }
+    } catch {
+      // Static host fallback below
+    }
+    const updated = { ...profile, equipped, displayName: nextName };
+    setProfile(updated);
+    if (authMode === 'firebase') {
+      await updateFirestoreProfile(updated.playerId, { equipped, displayName: nextName });
+      await syncFirestoreLeaderboard(updated);
     }
   };
 
@@ -630,21 +747,34 @@ export function App() {
     newLayout: ButtonLayoutConfig
   ) => {
     setLang(newSettings.language);
-    const { token } = await ensureServerAccount();
-    const res = await fetch('/api/profile', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ settings: newSettings, buttonLayout: newLayout }),
-    });
-    if (res.ok) {
-      const data = (await res.json()) as { profile: PlayerProfile };
-      setProfile(data.profile);
-      if (authMode === 'firebase') {
-        await updateFirestoreProfile(data.profile.playerId, {
-          settings: data.profile.settings,
-          buttonLayout: data.profile.buttonLayout,
-        });
+    try {
+      const { token } = await ensureServerAccount();
+      const res = await fetch('/api/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ settings: newSettings, buttonLayout: newLayout }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { profile: PlayerProfile };
+        setProfile(data.profile);
+        if (authMode === 'firebase') {
+          await updateFirestoreProfile(data.profile.playerId, {
+            settings: data.profile.settings,
+            buttonLayout: data.profile.buttonLayout,
+          });
+        }
+        return;
       }
+    } catch {
+      // Static host fallback below
+    }
+    const updated = { ...profile, settings: newSettings, buttonLayout: newLayout };
+    setProfile(updated);
+    if (authMode === 'firebase') {
+      await updateFirestoreProfile(updated.playerId, {
+        settings: newSettings,
+        buttonLayout: newLayout,
+      });
     }
   };
 

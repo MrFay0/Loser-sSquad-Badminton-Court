@@ -1,4 +1,5 @@
 import { EquippedLoadout, getCatalogItem } from '../shared/catalog';
+import { FLOOR_Y } from '../shared/gamePhysics';
 
 export interface CharacterRenderState {
   x: number;
@@ -43,7 +44,7 @@ export function drawDetailedFighter(
   const sy = fighter.squashY ?? 1;
 
   // Ground shadow
-  const airHeight = Math.max(0, 472 - fighter.y);
+  const airHeight = Math.max(0, FLOOR_Y - fighter.y);
   const shadowScale = Math.max(0.42, 1 - airHeight / 260);
   ctx.save();
   ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';

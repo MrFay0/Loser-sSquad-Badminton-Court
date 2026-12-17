@@ -7,6 +7,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  RotateCw,
   Smile,
   Volume2,
   VolumeX,
@@ -167,11 +168,15 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(!settings.sfxEnabled);
   const [isFullscreen, setIsFullscreen] = useState(() => isFullscreenActive());
-  const [viewport, setViewport] = useState<{ w: number; h: number }>(() => {
-    if (typeof window === 'undefined') return { w: 1280, h: 720 };
+  const [orientationPref, setOrientationPref] = useState<'landscape' | 'portrait'>('landscape');
+  const [viewport, setViewport] = useState<{ w: number; h: number; left: number; top: number }>(() => {
+    if (typeof window === 'undefined') return { w: 1280, h: 720, left: 0, top: 0 };
+    const vv = window.visualViewport;
     return {
-      w: Math.round(window.visualViewport?.width ?? window.innerWidth),
-      h: Math.round(window.visualViewport?.height ?? window.innerHeight),
+      w: Math.round(vv?.width ?? window.innerWidth),
+      h: Math.round(vv?.height ?? window.innerHeight),
+      left: Math.round(vv?.offsetLeft ?? 0),
+      top: Math.round(vv?.offsetTop ?? 0),
     };
   });
   const [showTouchPad, setShowTouchPad] = useState<boolean>(() => {
@@ -226,7 +231,9 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
   const onSoloMatchEndRef = useRef(onSoloMatchEnd);
   onSoloMatchEndRef.current = onSoloMatchEnd;
 
-  const isPortraitRotated = viewport.w < viewport.h && viewport.w <= 920;
+  const isPortraitViewport = viewport.w < viewport.h && viewport.w <= 920;
+  const isPortraitRotated = isPortraitViewport && orientationPref === 'landscape';
+  const isUprightPortrait = isPortraitViewport && orientationPref === 'portrait';
   const isPortraitRotatedRef = useRef(isPortraitRotated);
   isPortraitRotatedRef.current = isPortraitRotated;
 
@@ -238,11 +245,19 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
     document.body.style.overscrollBehavior = 'none';
+    window.scrollTo(0, 0);
 
     const syncViewport = () => {
-      const w = Math.round(window.visualViewport?.width ?? window.innerWidth);
-      const h = Math.round(window.visualViewport?.height ?? window.innerHeight);
-      setViewport((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+      const vv = window.visualViewport;
+      const w = Math.round(vv?.width ?? window.innerWidth);
+      const h = Math.round(vv?.height ?? window.innerHeight);
+      const left = Math.round(vv?.offsetLeft ?? 0);
+      const top = Math.round(vv?.offsetTop ?? 0);
+      setViewport((prev) =>
+        prev.w === w && prev.h === h && prev.left === left && prev.top === top
+          ? prev
+          : { w, h, left, top }
+      );
     };
 
     const syncFullscreen = () => {
@@ -254,6 +269,7 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
     window.addEventListener('resize', syncViewport);
     window.addEventListener('orientationchange', syncViewport);
     window.visualViewport?.addEventListener('resize', syncViewport);
+    window.visualViewport?.addEventListener('scroll', syncViewport);
     document.addEventListener('fullscreenchange', syncFullscreen);
     document.addEventListener('webkitfullscreenchange', syncFullscreen);
 
@@ -264,6 +280,7 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
       window.removeEventListener('resize', syncViewport);
       window.removeEventListener('orientationchange', syncViewport);
       window.visualViewport?.removeEventListener('resize', syncViewport);
+      window.visualViewport?.removeEventListener('scroll', syncViewport);
       document.removeEventListener('fullscreenchange', syncFullscreen);
       document.removeEventListener('webkitfullscreenchange', syncFullscreen);
     };
@@ -570,16 +587,16 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
       bgCtx.fillStyle = skyGrad;
       bgCtx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-      for (const lx of [220, 500, 780]) {
+      for (const lx of [260, NET_X, WORLD_W - 260]) {
         const cone = bgCtx.createLinearGradient(lx, 0, lx, FLOOR_Y);
         cone.addColorStop(0, 'rgba(186, 230, 253, 0.14)');
         cone.addColorStop(1, 'rgba(186, 230, 253, 0)');
         bgCtx.fillStyle = cone;
         bgCtx.beginPath();
-        bgCtx.moveTo(lx - 26, 0);
-        bgCtx.lineTo(lx + 26, 0);
-        bgCtx.lineTo(lx + 150, FLOOR_Y);
-        bgCtx.lineTo(lx - 150, FLOOR_Y);
+        bgCtx.moveTo(lx - 30, 0);
+        bgCtx.lineTo(lx + 30, 0);
+        bgCtx.lineTo(lx + 185, FLOOR_Y);
+        bgCtx.lineTo(lx - 185, FLOOR_Y);
         bgCtx.closePath();
         bgCtx.fill();
       }
@@ -595,8 +612,11 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
       bgCtx.fillRect(RIGHT_LINE_X - 3, FLOOR_Y, 6, 12);
       bgCtx.fillRect(LEFT_LINE_X, FLOOR_Y, RIGHT_LINE_X - LEFT_LINE_X, 3);
       bgCtx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-      bgCtx.fillRect(285, FLOOR_Y, 4, 8);
-      bgCtx.fillRect(715, FLOOR_Y, 4, 8);
+      // Short service & doubles back service court markers
+      bgCtx.fillRect(NET_X - 185, FLOOR_Y, 4, 8);
+      bgCtx.fillRect(NET_X + 185, FLOOR_Y, 4, 8);
+      bgCtx.fillRect(LEFT_LINE_X + 75, FLOOR_Y, 3, 7);
+      bgCtx.fillRect(RIGHT_LINE_X - 75, FLOOR_Y, 3, 7);
     }
 
     const drawCourt = (sim: MatchSimulation, nowSec: number) => {
@@ -683,6 +703,17 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
       // Draw Detailed Characters
       drawDetailedFighter(ctx, { ...sim.p1, isLocal: mySide === 'p1' }, nowSec, { showOverheadBars: true });
       drawDetailedFighter(ctx, { ...sim.p2, isLocal: mySide === 'p2' }, nowSec, { showOverheadBars: true });
+
+      // Subtle confusion cue when Bot misreads a drop/clear mixup
+      if (sim.mode === 'solo' && sim.botState && sim.botState.confusedTimer > 0) {
+        const bob = Math.sin(nowSec * 16) * 3;
+        ctx.save();
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '800 18px "Outfit", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('?!', sim.p2.x + 2, sim.p2.y - 116 + bob);
+        ctx.restore();
+      }
 
       // Serve prompt cue on local player's serve
       if (sim.phase === 'serve' && sim.serving === mySide) {
@@ -1040,7 +1071,8 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
       await exitFullscreenSafe();
       setIsFullscreen(false);
     } else {
-      const entered = await requestFullscreenLandscape(shellRef.current ?? document.documentElement);
+      // Always target documentElement so :fullscreen UA sizing never overrides shellRef's rotated landscape bounds
+      const entered = await requestFullscreenLandscape(document.documentElement);
       setIsFullscreen(entered);
     }
   };
@@ -1060,156 +1092,328 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
           ? {
               width: `${viewport.h}px`,
               height: `${viewport.w}px`,
-              top: '50%',
-              left: '50%',
-              right: 'auto',
-              bottom: 'auto',
+              top: `${viewport.top + viewport.h / 2}px`,
+              left: `${viewport.left + viewport.w / 2}px`,
               transform: 'translate(-50%, -50%) rotate(90deg)',
               transformOrigin: 'center center',
             }
-          : undefined
+          : {
+              width: `${viewport.w}px`,
+              height: `${viewport.h}px`,
+              top: `${viewport.top}px`,
+              left: `${viewport.left}px`,
+            }
       }
-      className="arena-landscape-shell fixed inset-0 w-full h-full z-50 bg-[#071122] flex flex-col overflow-hidden select-none"
+      className="arena-landscape-shell fixed z-50 bg-[#071122] flex flex-col overflow-hidden select-none"
     >
       {/* World-Matched Top Match HUD */}
-      <div className="h-11 sm:h-13 px-3 sm:px-5 bg-[#091529]/95 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0 z-20">
-        {/* P1 Plate */}
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="min-w-0">
-            <div className="text-xs font-extrabold text-emerald-400 truncate max-w-[120px]">
-              {activeSimSnapshot.p1.name}
+      {isUprightPortrait ? (
+        <div className="px-3 py-2 bg-[#091529]/95 border-b border-slate-800 flex flex-col gap-1.5 shrink-0 z-20">
+          <div className="flex items-center justify-between gap-2 w-full">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="min-w-0">
+                <div className="text-[11px] font-extrabold text-emerald-400 truncate max-w-[92px]">
+                  {activeSimSnapshot.p1.name}
+                </div>
+                <div className="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-0.5">
+                  <div
+                    ref={p1PowerBarRef}
+                    className="h-full bg-amber-400 origin-left"
+                    style={{ transform: 'scaleX(0)' }}
+                  />
+                </div>
+              </div>
+              <div className="font-mono-num text-xl font-extrabold text-white">{hudScore.p1}</div>
             </div>
-            <div className="w-20 sm:w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
-              <div
-                ref={p1PowerBarRef}
-                className="h-full bg-amber-400 origin-left"
-                style={{ transform: 'scaleX(0)' }}
-              />
-            </div>
-          </div>
-          <div className="font-mono-num text-xl sm:text-2xl font-extrabold text-white">{hudScore.p1}</div>
-        </div>
 
-        {/* Center Rally + Ping */}
-        <div className="flex flex-col items-center text-center">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300 font-mono-num">
-            {hudScore.deuce ? 'DEUCE' : `RALLY ${hudScore.rally}`}
-          </div>
-          <div className="text-[10px] text-slate-400 font-mono-num">
-            {mode === 'pvp'
-              ? settings.showPerf
-                ? `ONLINE PvP · ${pingMs}ms`
-                : 'ONLINE PvP'
-              : `SOLO · ${botDifficulty.toUpperCase()}`}
-          </div>
-        </div>
-
-        {/* P2 Plate + Controls */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <div className="font-mono-num text-xl sm:text-2xl font-extrabold text-white">{hudScore.p2}</div>
-          <div className="min-w-0 text-right hidden sm:block">
-            <div className="text-xs font-extrabold text-sky-400 truncate max-w-[120px]">
-              {activeSimSnapshot.p2.name}
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300 font-mono-num shrink-0">
+              {hudScore.deuce ? 'DEUCE' : `RALLY ${hudScore.rally}`}
             </div>
-            <div className="w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1 ml-auto">
-              <div
-                ref={p2PowerBarRef}
-                className="h-full bg-amber-400 origin-left"
-                style={{ transform: 'scaleX(0)' }}
-              />
+
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="font-mono-num text-xl font-extrabold text-white">{hudScore.p2}</div>
+              <div className="min-w-0 text-right">
+                <div className="text-[11px] font-extrabold text-sky-400 truncate max-w-[92px]">
+                  {activeSimSnapshot.p2.name}
+                </div>
+                <div className="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-0.5 ml-auto">
+                  <div
+                    ref={p2PowerBarRef}
+                    className="h-full bg-amber-400 origin-left"
+                    style={{ transform: 'scaleX(0)' }}
+                  />
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 ml-1">
-            <button
-              type="button"
-              tabIndex={-1}
-              data-testid="emote-toggle-btn"
-              aria-label="Send emote"
-              onClick={(e) => {
-                e.currentTarget.blur();
-                soundFx.unlock();
-                setEmoteOpen((v) => !v);
-              }}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 inline-flex items-center justify-center cursor-pointer"
-            >
-              <Smile className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              tabIndex={-1}
-              data-testid="touchpad-toggle-btn"
-              aria-label="Toggle touch buttons"
-              onClick={(e) => {
-                e.currentTarget.blur();
-                setShowTouchPad((v) => !v);
-              }}
-              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg inline-flex items-center justify-center cursor-pointer ${
-                showTouchPad ? 'bg-emerald-500/25 text-emerald-300' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
-              }`}
-            >
-              <Gamepad2 className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              tabIndex={-1}
-              data-testid="fullscreen-toggle-btn"
-              aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-              onClick={(e) => {
-                e.currentTarget.blur();
-                void toggleFullscreen();
-              }}
-              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg inline-flex items-center justify-center cursor-pointer ${
-                isFullscreen ? 'bg-sky-500/25 text-sky-300' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
-              }`}
-            >
-              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-            </button>
-            <button
-              type="button"
-              tabIndex={-1}
-              aria-label="Toggle sound"
-              onClick={(e) => {
-                e.currentTarget.blur();
-                soundFx.unlock();
-                setMuted((m) => !m);
-              }}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 inline-flex items-center justify-center cursor-pointer"
-            >
-              {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-            </button>
-            {mode === 'solo' ? (
+          <div className="flex items-center justify-between gap-2 w-full">
+            <div className="text-[10px] text-slate-400 font-mono-num truncate">
+              {mode === 'pvp'
+                ? settings.showPerf
+                  ? `ONLINE PvP · ${pingMs}ms`
+                  : 'ONLINE PvP'
+                : `SOLO · ${botDifficulty.toUpperCase()}`}
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
               <button
                 type="button"
                 tabIndex={-1}
-                aria-label="Pause match"
+                data-testid="emote-toggle-btn"
+                aria-label="Send emote"
                 onClick={(e) => {
                   e.currentTarget.blur();
-                  setPaused((p) => !p);
+                  soundFx.unlock();
+                  setEmoteOpen((v) => !v);
+                }}
+                className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 inline-flex items-center justify-center cursor-pointer"
+              >
+                <Smile className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                tabIndex={-1}
+                data-testid="touchpad-toggle-btn"
+                aria-label="Toggle touch buttons"
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  setShowTouchPad((v) => !v);
+                }}
+                className={`w-8 h-8 rounded-lg inline-flex items-center justify-center cursor-pointer ${
+                  showTouchPad ? 'bg-emerald-500/25 text-emerald-300' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                }`}
+              >
+                <Gamepad2 className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                tabIndex={-1}
+                data-testid="orientation-toggle-btn"
+                aria-label="Toggle portrait or landscape view"
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  setOrientationPref((prev) => (prev === 'landscape' ? 'portrait' : 'landscape'));
+                }}
+                className="w-8 h-8 rounded-lg bg-amber-500/20 hover:bg-slate-700 text-amber-300 inline-flex items-center justify-center cursor-pointer"
+              >
+                <RotateCw className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                tabIndex={-1}
+                data-testid="fullscreen-toggle-btn"
+                aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  void toggleFullscreen();
+                }}
+                className={`w-8 h-8 rounded-lg inline-flex items-center justify-center cursor-pointer ${
+                  isFullscreen ? 'bg-sky-500/25 text-sky-300' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+                }`}
+              >
+                {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              </button>
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-label="Toggle sound"
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  soundFx.unlock();
+                  setMuted((m) => !m);
+                }}
+                className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 inline-flex items-center justify-center cursor-pointer"
+              >
+                {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              </button>
+              {mode === 'solo' ? (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-label="Pause match"
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    setPaused((p) => !p);
+                  }}
+                  className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 inline-flex items-center justify-center cursor-pointer"
+                >
+                  {paused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-label="Exit match"
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  handleExit();
+                }}
+                className="w-8 h-8 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-white inline-flex items-center justify-center cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="h-11 sm:h-13 px-3 sm:px-5 bg-[#091529]/95 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0 z-20">
+          {/* P1 Plate */}
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="min-w-0">
+              <div className="text-xs font-extrabold text-emerald-400 truncate max-w-[120px]">
+                {activeSimSnapshot.p1.name}
+              </div>
+              <div className="w-20 sm:w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                <div
+                  ref={p1PowerBarRef}
+                  className="h-full bg-amber-400 origin-left"
+                  style={{ transform: 'scaleX(0)' }}
+                />
+              </div>
+            </div>
+            <div className="font-mono-num text-xl sm:text-2xl font-extrabold text-white">{hudScore.p1}</div>
+          </div>
+
+          {/* Center Rally + Ping */}
+          <div className="flex flex-col items-center text-center">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300 font-mono-num">
+              {hudScore.deuce ? 'DEUCE' : `RALLY ${hudScore.rally}`}
+            </div>
+            <div className="text-[10px] text-slate-400 font-mono-num">
+              {mode === 'pvp'
+                ? settings.showPerf
+                  ? `ONLINE PvP · ${pingMs}ms`
+                  : 'ONLINE PvP'
+                : `SOLO · ${botDifficulty.toUpperCase()}`}
+            </div>
+          </div>
+
+          {/* P2 Plate + Controls */}
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="font-mono-num text-xl sm:text-2xl font-extrabold text-white">{hudScore.p2}</div>
+            <div className="min-w-0 text-right hidden sm:block">
+              <div className="text-xs font-extrabold text-sky-400 truncate max-w-[120px]">
+                {activeSimSnapshot.p2.name}
+              </div>
+              <div className="w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1 ml-auto">
+                <div
+                  ref={p2PowerBarRef}
+                  className="h-full bg-amber-400 origin-left"
+                  style={{ transform: 'scaleX(0)' }}
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 ml-1">
+              <button
+                type="button"
+                tabIndex={-1}
+                data-testid="emote-toggle-btn"
+                aria-label="Send emote"
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  soundFx.unlock();
+                  setEmoteOpen((v) => !v);
+                }}
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 inline-flex items-center justify-center cursor-pointer"
+              >
+                <Smile className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                tabIndex={-1}
+                data-testid="touchpad-toggle-btn"
+                aria-label="Toggle touch buttons"
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  setShowTouchPad((v) => !v);
+                }}
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg inline-flex items-center justify-center cursor-pointer ${
+                  showTouchPad ? 'bg-emerald-500/25 text-emerald-300' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                }`}
+              >
+                <Gamepad2 className="w-4 h-4" />
+              </button>
+              {isPortraitViewport ? (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  data-testid="orientation-toggle-btn"
+                  aria-label="Toggle portrait or landscape view"
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    setOrientationPref((prev) => (prev === 'landscape' ? 'portrait' : 'landscape'));
+                  }}
+                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 inline-flex items-center justify-center cursor-pointer"
+                >
+                  <RotateCw className="w-4 h-4" />
+                </button>
+              ) : null}
+              <button
+                type="button"
+                tabIndex={-1}
+                data-testid="fullscreen-toggle-btn"
+                aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  void toggleFullscreen();
+                }}
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg inline-flex items-center justify-center cursor-pointer ${
+                  isFullscreen ? 'bg-sky-500/25 text-sky-300' : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+                }`}
+              >
+                {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              </button>
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-label="Toggle sound"
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  soundFx.unlock();
+                  setMuted((m) => !m);
                 }}
                 className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 inline-flex items-center justify-center cursor-pointer"
               >
-                {paused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+                {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
               </button>
-            ) : null}
-            <button
-              type="button"
-              tabIndex={-1}
-              aria-label="Exit match"
-              onClick={(e) => {
-                e.currentTarget.blur();
-                handleExit();
-              }}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-white inline-flex items-center justify-center cursor-pointer"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+              {mode === 'solo' ? (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-label="Pause match"
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    setPaused((p) => !p);
+                  }}
+                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 inline-flex items-center justify-center cursor-pointer"
+                >
+                  {paused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-label="Exit match"
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  handleExit();
+                }}
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-white inline-flex items-center justify-center cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Main Court Canvas Container */}
-      <div className="relative flex-1 flex items-center justify-center overflow-hidden bg-gradient-to-b from-[#071122] via-[#0d223c] to-[#073128]">
+      <div
+        className={`relative flex-1 flex justify-center overflow-hidden bg-[#071122] ${
+          isUprightPortrait ? 'items-start pt-4 pb-68' : 'items-center'
+        }`}
+      >
         <canvas
           ref={canvasRef}
           width={WORLD_W}
@@ -1266,8 +1470,16 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
               onPointerCancel={handleJoystickPointerEnd}
               onLostPointerCapture={handleJoystickPointerEnd}
               style={{
-                left: `${normalizedLayout.touchOffsets.joystick.x}%`,
-                top: `${normalizedLayout.touchOffsets.joystick.y}%`,
+                left: `${
+                  isUprightPortrait
+                    ? Math.max(18, Math.min(82, normalizedLayout.touchOffsets.joystick.x))
+                    : normalizedLayout.touchOffsets.joystick.x
+                }%`,
+                top: `${
+                  isUprightPortrait
+                    ? Math.max(68, Math.min(88, 60 + (normalizedLayout.touchOffsets.joystick.y - 50) * 0.65))
+                    : normalizedLayout.touchOffsets.joystick.y
+                }%`,
                 opacity: joystickActive ? Math.min(1, normalizedLayout.opacity + 0.12) : normalizedLayout.opacity,
                 transform: `translate(-50%, -50%) scale(${normalizedLayout.scale})`,
               }}
@@ -1304,6 +1516,10 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
               const meta = ACTION_BTN_STYLES[btnId];
               const isHeld = pressedActions[btnId];
               const isSmashPowered = btnId === 'hit_smash' && powerReady;
+              const adjLeft = isUprightPortrait ? Math.max(12, Math.min(89, pos.x)) : pos.x;
+              const adjTop = isUprightPortrait
+                ? Math.max(64, Math.min(91, 60 + (pos.y - 50) * 0.72))
+                : pos.y;
               return (
                 <button
                   key={btnId}
@@ -1316,8 +1532,8 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
                   onPointerCancel={handleTouchPointerEnd}
                   onLostPointerCapture={handleTouchPointerEnd}
                   style={{
-                    left: `${pos.x}%`,
-                    top: `${pos.y}%`,
+                    left: `${adjLeft}%`,
+                    top: `${adjTop}%`,
                     opacity: isHeld ? Math.min(1, normalizedLayout.opacity + 0.14) : normalizedLayout.opacity,
                     transform: `translate(-50%, -50%) scale(${normalizedLayout.scale * (isHeld ? 0.92 : 1)})`,
                   }}

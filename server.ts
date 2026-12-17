@@ -258,6 +258,100 @@ app.post('/api/auth/guest', (req, res) => {
   });
 });
 
+app.get('/api/auth/config', (_req, res) => {
+  const facebookAppId = (
+    process.env.FACEBOOK_APP_ID ||
+    process.env.VITE_FACEBOOK_APP_ID ||
+    ''
+  ).trim();
+  res.json({ facebookAppId });
+});
+
+app.post('/api/auth/facebook', async (req, res) => {
+  const { accessToken, language } = req.body as {
+    accessToken?: unknown;
+    language?: unknown;
+  };
+  if (typeof accessToken !== 'string' || accessToken.trim().length < 16 || accessToken.length > 2048) {
+    res.status(400).json({ error: 'Valid Facebook access token is required.' });
+    return;
+  }
+
+  const cleanToken = accessToken.trim();
+  const appId = (process.env.FACEBOOK_APP_ID || process.env.VITE_FACEBOOK_APP_ID || '').trim();
+  const appSecret = (process.env.FACEBOOK_APP_SECRET || '').trim();
+
+  try {
+    // Optional strict token inspection when App ID & App Secret are both configured on server
+    if (appId && appSecret) {
+      const appAccessToken = `${appId}|${appSecret}`;
+      const debugUrl = new URL('https://graph.facebook.com/v21.0/debug_token');
+      debugUrl.searchParams.set('input_token', cleanToken);
+      debugUrl.searchParams.set('access_token', appAccessToken);
+      const debugRes = await fetch(debugUrl.toString());
+      if (!debugRes.ok) {
+        res.status(401).json({ error: 'Facebook token verification failed.' });
+        return;
+      }
+      const debugData = (await debugRes.json()) as {
+        data?: { is_valid?: boolean; app_id?: string };
+      };
+      if (!debugData.data?.is_valid || debugData.data.app_id !== appId) {
+        res.status(401).json({ error: 'Facebook token does not match this app.' });
+        return;
+      }
+    }
+
+    const meUrl = new URL('https://graph.facebook.com/v21.0/me');
+    meUrl.searchParams.set('fields', 'id,name');
+    meUrl.searchParams.set('access_token', cleanToken);
+    if (appSecret) {
+      const proof = crypto.createHmac('sha256', appSecret).update(cleanToken).digest('hex');
+      meUrl.searchParams.set('appsecret_proof', proof);
+    }
+
+    const fbRes = await fetch(meUrl.toString());
+    if (!fbRes.ok) {
+      res.status(401).json({ error: 'Invalid or expired Facebook access token.' });
+      return;
+    }
+    const fbUser = (await fbRes.json()) as { id?: string; name?: string };
+    if (!fbUser.id || !/^[0-9]+$/.test(fbUser.id)) {
+      res.status(401).json({ error: 'Could not verify Facebook user profile.' });
+      return;
+    }
+
+    const playerId = `fb_${fbUser.id}`;
+    const lang = language === 'en' ? 'en' : 'bn';
+    const existing = dbState.users[playerId]?.profile;
+    const cleanName = sanitizeDisplayName(fbUser.name || existing?.displayName || 'FB Player');
+    const profile: PlayerProfile = existing
+      ? {
+          ...existing,
+          displayName: existing.displayName || cleanName,
+          authProvider: 'facebook',
+          buttonLayout: normalizeButtonLayout(existing.buttonLayout),
+        }
+      : createStarterProfile(playerId, cleanName, 'facebook', lang);
+
+    dbState.users[playerId] = {
+      username: playerId,
+      passwordSalt: '',
+      passwordHash: '',
+      profile,
+    };
+    upsertLeaderboard(profile);
+    persistDatabase();
+
+    res.json({
+      token: signSessionToken(playerId),
+      profile,
+    });
+  } catch {
+    res.status(502).json({ error: 'Unable to reach Facebook Graph API.' });
+  }
+});
+
 const FIREBASE_PROJECT_ID = 'mystical-yardage-7drm3';
 let cachedGoogleCerts: Record<string, string> = {};
 let certsExpiresAt = 0;

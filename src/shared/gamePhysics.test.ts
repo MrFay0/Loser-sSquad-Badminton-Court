@@ -16,8 +16,10 @@ import {
   LEFT_LINE_X,
   NET_TOP_Y,
   NET_X,
+  P2_HOME_X,
   RIGHT_LINE_X,
   checkSimulationWinner,
+  computeBotInput,
   createMatchSimulation,
   isSimulationDeuce,
   stepMatchSimulation,
@@ -291,4 +293,77 @@ test('normalizeButtonLayout migrates legacy drop/left/right/jump buttons to joys
   assert.equal('drop' in migrated.touchOffsets, false);
   assert.equal(migrated.keyBindings.hit_smash, 'Space');
   assert.equal(migrated.keyBindings.hit_drop, 'KeyS');
+});
+
+test('larger court prevents a stationary player from reaching both tight drops and deep clears', () => {
+  const simDrop = createMatchSimulation({
+    mode: 'pvp',
+    p1: { playerId: 'u1', name: 'Rafi' },
+    p2: { playerId: 'u2', name: 'Tariq' },
+  });
+  simDrop.phase = 'rally';
+  simDrop.p2.x = P2_HOME_X; // Standing idle in center of half-court
+  simDrop.shuttle.lastHitter = 'p1';
+  simDrop.shuttle.x = NET_X + 120; // Tight net drop
+  simDrop.shuttle.y = FLOOR_Y - 40;
+  simDrop.shuttle.vx = 0;
+  simDrop.shuttle.vy = 0;
+
+  const evDrop = stepMatchSimulation(simDrop, NO_INPUT, { ...NO_INPUT, hitJustPressed: true }, 1 / 60);
+  assert.equal(evDrop.some((e) => e.type === 'hit'), false);
+
+  const simClear = createMatchSimulation({
+    mode: 'pvp',
+    p1: { playerId: 'u1', name: 'Rafi' },
+    p2: { playerId: 'u2', name: 'Tariq' },
+  });
+  simClear.phase = 'rally';
+  simClear.p2.x = P2_HOME_X;
+  simClear.shuttle.lastHitter = 'p1';
+  simClear.shuttle.x = RIGHT_LINE_X - 55; // Deep back-court clear
+  simClear.shuttle.y = FLOOR_Y - 40;
+  simClear.shuttle.vx = 0;
+  simClear.shuttle.vy = 0;
+
+  const evClear = stepMatchSimulation(simClear, NO_INPUT, { ...NO_INPUT, hitJustPressed: true }, 1 / 60);
+  assert.equal(evClear.some((e) => e.type === 'hit'), false);
+});
+
+test('bot patrols actively across court and gets confused on sharp pace mixups', () => {
+  const sim = createMatchSimulation({
+    mode: 'solo',
+    botDifficulty: 'medium',
+    p1: { playerId: 'u1', name: 'Rafi' },
+    p2: { playerId: 'bot', name: 'Pro Bot' },
+  });
+  sim.phase = 'rally';
+  sim.shuttle.lastHitter = 'p2';
+  sim.shuttle.x = 560;
+  sim.shuttle.y = 180;
+  sim.shuttle.vx = -220;
+  sim.shuttle.vy = -260;
+
+  // Step 80 frames while waiting -> bot should patrol/reposition actively rather than stand frozen
+  const positions: number[] = [];
+  for (let i = 0; i < 80 && sim.phase === 'rally'; i++) {
+    stepMatchSimulation(sim, NO_INPUT, null, 1 / 60);
+    positions.push(Math.round(sim.p2.x));
+  }
+  const span = Math.max(...positions) - Math.min(...positions);
+  assert.ok(span >= 40, `expected active bot movement span >= 40px, got ${span}px`);
+
+  // Simulate sudden drop after clear with low deterministic rng roll so confusion triggers
+  sim.phase = 'rally';
+  sim.rallyCount = 3;
+  sim.botState.prevP1ShotType = 'clear';
+  sim.shuttle.lastHitter = 'p1';
+  sim.shuttle.shotType = 'drop';
+  sim.shuttle.x = NET_X + 60;
+  sim.shuttle.y = NET_TOP_Y - 15;
+  sim.shuttle.vx = 180;
+  sim.shuttle.vy = 40;
+
+  computeBotInput(sim, 1 / 60, () => 0.05);
+  assert.ok(sim.botState.confusedTimer > 0, 'bot should enter confused state on sharp mixup');
+  assert.ok(Math.abs(sim.botState.confusionOffsetX) >= 80);
 });

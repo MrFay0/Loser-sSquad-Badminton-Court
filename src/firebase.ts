@@ -8,6 +8,7 @@ import {
   getAuth,
   onAuthStateChanged,
   signInAnonymously,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -120,7 +121,15 @@ export async function signInWithGoogle(): Promise<User> {
 
 export async function signInWithFacebook(): Promise<User> {
   const provider = new FacebookAuthProvider();
+  provider.addScope('public_profile');
+  provider.addScope('email');
   const cred = await signInWithPopup(auth, provider);
+  return cred.user;
+}
+
+export async function signInWithFacebookAccessToken(accessToken: string): Promise<User> {
+  const credential = FacebookAuthProvider.credential(accessToken);
+  const cred = await signInWithCredential(auth, credential);
   return cred.user;
 }
 

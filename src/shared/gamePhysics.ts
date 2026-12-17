@@ -76,6 +76,18 @@ export interface MatchWorldEvent {
   winner?: Side;
 }
 
+export interface BotBrainState {
+  patrolTargetX: number;
+  patrolTimer: number;
+  reactionDelayTimer: number;
+  confusedTimer: number;
+  confusionOffsetX: number;
+  hesitateShotTimer: number;
+  wasTrackingP1Shot: boolean;
+  prevP1ShotType: ShotType;
+  confusedTriggeredForShot: boolean;
+}
+
 export interface MatchSimulation {
   phase: MatchPhase;
   mode: 'solo' | 'pvp';
@@ -101,22 +113,25 @@ export interface MatchSimulation {
   p2: FighterState;
   shuttle: ShuttleState;
   botServeWait: number;
+  botState: BotBrainState;
   tickCount: number;
 }
 
-export const WORLD_W = 1000;
-export const WORLD_H = 560;
-export const FLOOR_Y = 472;
-export const NET_X = 500;
-export const NET_TOP_Y = 374;
-export const LEFT_LINE_X = 80;
-export const RIGHT_LINE_X = 920;
+export const WORLD_W = 1280;
+export const WORLD_H = 600;
+export const FLOOR_Y = 508;
+export const NET_X = 640;
+export const NET_TOP_Y = 404;
+export const LEFT_LINE_X = 76;
+export const RIGHT_LINE_X = 1204;
+export const P1_HOME_X = 320;
+export const P2_HOME_X = 960;
 export const MATCH_TARGET = 15;
 export const MATCH_CAP = 21;
 export const DASH_COST = 22;
 
-export const SHUTTLE_DRAG = 0.85;
-export const SHUTTLE_GRAVITY = 780;
+export const SHUTTLE_DRAG = 0.78;
+export const SHUTTLE_GRAVITY = 760;
 
 export function checkSimulationWinner(p1: number, p2: number): Side | null {
   if (p1 >= MATCH_CAP && p1 > p2) return 'p1';
@@ -130,6 +145,20 @@ export function isSimulationDeuce(p1: number, p2: number): boolean {
   return p1 >= MATCH_TARGET - 1 && p2 >= MATCH_TARGET - 1 && Math.abs(p1 - p2) < 2;
 }
 
+export function createBotBrainState(): BotBrainState {
+  return {
+    patrolTargetX: P2_HOME_X,
+    patrolTimer: 0.08,
+    reactionDelayTimer: 0,
+    confusedTimer: 0,
+    confusionOffsetX: 0,
+    hesitateShotTimer: 0,
+    wasTrackingP1Shot: false,
+    prevP1ShotType: 'clear',
+    confusedTriggeredForShot: false,
+  };
+}
+
 export function createFighter(
   side: Side,
   playerId: string,
@@ -140,7 +169,7 @@ export function createFighter(
     side,
     playerId,
     name,
-    x: side === 'p1' ? 235 : 765,
+    x: side === 'p1' ? P1_HOME_X : P2_HOME_X,
     y: FLOOR_Y,
     vx: 0,
     vy: 0,
@@ -211,6 +240,7 @@ export function createMatchSimulation(params: {
       trail: [],
     },
     botServeWait: 0.75,
+    botState: createBotBrainState(),
     tickCount: 0,
   };
 }
@@ -220,7 +250,7 @@ export function resetPointPositions(sim: MatchSimulation, server: Side): void {
   sim.rallyCount = 0;
 
   for (const f of [sim.p1, sim.p2]) {
-    f.x = f.side === 'p1' ? 235 : 765;
+    f.x = f.side === 'p1' ? P1_HOME_X : P2_HOME_X;
     f.y = FLOOR_Y;
     f.vx = 0;
     f.vy = 0;
@@ -249,6 +279,7 @@ export function resetPointPositions(sim: MatchSimulation, server: Side): void {
   sim.shuttle.trail = [];
   sim.phase = 'serve';
   sim.botServeWait = 0.75;
+  sim.botState = createBotBrainState();
 }
 
 /**
@@ -336,30 +367,30 @@ function launchServe(
   fighter.swingActiveTimer = 0;
   fighter.hitBufferTimer = 0;
 
-  let targetX = side === 'p1' ? NET_X + 220 : NET_X - 220;
-  let flightTime = 1.02;
+  let targetX = side === 'p1' ? NET_X + 290 : NET_X - 290;
+  let flightTime = 1.12;
   let shotType: ShotType = 'clear';
   const intent = input.hitType ?? fighter.swingIntent ?? 'auto';
 
   if (intent === 'clear' || (intent === 'auto' && input.up)) {
     // High deep flick serve
-    targetX = side === 'p1' ? RIGHT_LINE_X - 55 : LEFT_LINE_X + 55;
-    flightTime = 1.32;
+    targetX = side === 'p1' ? RIGHT_LINE_X - 65 : LEFT_LINE_X + 65;
+    flightTime = 1.44;
     shotType = 'clear';
   } else if (intent === 'drop' || (intent === 'auto' && input.down)) {
     // Tight short serve
-    targetX = side === 'p1' ? NET_X + 105 : NET_X - 105;
-    flightTime = 0.82;
+    targetX = side === 'p1' ? NET_X + 115 : NET_X - 115;
+    flightTime = 0.86;
     shotType = 'drop';
   } else if (intent === 'drive' || (intent === 'auto' && ((dir === 1 && input.right) || (dir === -1 && input.left)))) {
     // Flat quick drive serve
-    targetX = side === 'p1' ? NET_X + 265 : NET_X - 265;
-    flightTime = 0.78;
+    targetX = side === 'p1' ? NET_X + 350 : NET_X - 350;
+    flightTime = 0.82;
     shotType = 'drive';
   } else if (intent === 'smash') {
     // Aggressive fast serve toward back-mid court
-    targetX = side === 'p1' ? RIGHT_LINE_X - 85 : LEFT_LINE_X + 85;
-    flightTime = 0.86;
+    targetX = side === 'p1' ? RIGHT_LINE_X - 105 : LEFT_LINE_X + 105;
+    flightTime = 0.92;
     shotType = 'drive';
   }
 
@@ -429,25 +460,26 @@ function executeShuttleHit(
   dist: number,
   events: MatchWorldEvent[]
 ): void {
-  const perfect = dist <= 44;
+  const perfect = dist <= 36;
   const shot = computeShotType(fighter, sim.shuttle.x, sim.shuttle.y, input);
   fighter.swingKind = shot;
   fighter.swingActiveTimer = 0;
 
   const isP1 = fighter.side === 'p1';
-  const courtSpread = Math.max(-1, Math.min(1, (fighter.x - (isP1 ? 235 : 765)) / 180));
-  const oppFront = isP1 ? NET_X + 95 : NET_X - 95;
-  const oppMid = isP1 ? NET_X + 225 : NET_X - 225;
-  const oppDeep = isP1 ? RIGHT_LINE_X - 60 : LEFT_LINE_X + 60;
+  const homeX = isP1 ? P1_HOME_X : P2_HOME_X;
+  const courtSpread = Math.max(-1, Math.min(1, (fighter.x - homeX) / 240));
+  const oppFront = isP1 ? NET_X + 110 : NET_X - 110;
+  const oppMid = isP1 ? NET_X + 305 : NET_X - 305;
+  const oppDeep = isP1 ? RIGHT_LINE_X - 65 : LEFT_LINE_X + 65;
 
   let targetX = oppDeep;
-  let flightTime = 1.24;
-  let minClearance = 36;
+  let flightTime = 1.36;
+  let minClearance = 44;
 
   if (shot === 'power_smash') {
-    targetX = oppMid + (isP1 ? 45 : -45) - courtSpread * (isP1 ? 45 : -45);
-    flightTime = 0.27;
-    minClearance = 6;
+    targetX = oppMid + (isP1 ? 65 : -65) - courtSpread * (isP1 ? 60 : -60);
+    flightTime = 0.30;
+    minClearance = 7;
     fighter.power = 0;
     fighter.smashes += 1;
     sim.hitstop = 0.055;
@@ -456,33 +488,33 @@ function executeShuttleHit(
     sim.bannerColor = '#f59e0b';
     sim.bannerTimer = 0.78;
   } else if (shot === 'smash') {
-    targetX = oppMid + (isP1 ? 35 : -35) - courtSpread * (isP1 ? 35 : -35);
-    flightTime = !fighter.grounded || sim.shuttle.y < NET_TOP_Y + 12 ? 0.39 : 0.48;
+    targetX = oppMid + (isP1 ? 50 : -50) - courtSpread * (isP1 ? 55 : -55);
+    flightTime = !fighter.grounded || sim.shuttle.y < NET_TOP_Y + 14 ? 0.43 : 0.52;
     minClearance = 10;
     fighter.smashes += 1;
     sim.hitstop = 0.032;
     sim.shake = 0.34;
   } else if (shot === 'drop') {
-    targetX = oppFront + (isP1 ? 22 : -22) + Math.abs(courtSpread) * (isP1 ? 18 : -18);
-    flightTime = 0.78;
-    minClearance = 10;
+    targetX = oppFront + (isP1 ? 26 : -26) + Math.abs(courtSpread) * (isP1 ? 24 : -24);
+    flightTime = 0.84;
+    minClearance = 11;
   } else if (shot === 'drive') {
-    targetX = oppMid + (isP1 ? 65 : -65);
-    flightTime = 0.50;
-    minClearance = 12;
+    targetX = oppMid + (isP1 ? 85 : -85) - courtSpread * (isP1 ? 35 : -35);
+    flightTime = 0.54;
+    minClearance = 14;
   } else {
     // High defensive clear deep into opponent court
-    targetX = oppDeep - Math.abs(courtSpread) * (isP1 ? 35 : -35);
-    flightTime = 1.30;
-    minClearance = 64;
+    targetX = oppDeep - Math.abs(courtSpread) * (isP1 ? 45 : -45);
+    flightTime = 1.42;
+    minClearance = 72;
   }
 
   // Easy/Medium bot fires gentler clears/drops so rallies stay super enjoyable
   if (sim.mode === 'solo' && fighter.side === 'p2') {
     if (sim.botDifficulty === 'easy') {
-      flightTime *= 1.18;
+      flightTime *= 1.15;
     } else if (sim.botDifficulty === 'medium') {
-      flightTime *= 1.07;
+      flightTime *= 1.06;
     }
   }
 
@@ -543,7 +575,7 @@ function checkActiveSwingCollision(
   if (fighter.side === 'p2' && sim.shuttle.x < NET_X - 6) return;
 
   const perks = getEquipmentPerks(fighter.equipped);
-  const reach = (fighter.dashTimer > 0 ? 108 : 96) + perks.reachBonus;
+  const reach = (fighter.dashTimer > 0 ? 94 : 78) + perks.reachBonus;
   const hitOriginX = fighter.x + fighter.facing * 20;
   const hitOriginY = fighter.y - 48;
   const dx = sim.shuttle.x - hitOriginX;
@@ -564,7 +596,7 @@ function stepFighter(
   events: MatchWorldEvent[]
 ): void {
   const perks = getEquipmentPerks(fighter.equipped);
-  const moveSpeed = 385 * perks.speedMul * speedScale;
+  const moveSpeed = 445 * perks.speedMul * speedScale;
 
   if (fighter.dashCooldown > 0) fighter.dashCooldown = Math.max(0, fighter.dashCooldown - dt);
   if (fighter.hitFlash > 0) fighter.hitFlash = Math.max(0, fighter.hitFlash - dt);
@@ -599,8 +631,8 @@ function stepFighter(
     if (input.dashJustPressed && fighter.dashCooldown <= 0 && fighter.stamina >= DASH_COST) {
       fighter.stamina -= DASH_COST;
       const dashDir = Math.abs(dirX) > 0.1 ? Math.sign(dirX) : fighter.facing;
-      fighter.vx = dashDir * 720 * perks.speedMul * speedScale;
-      fighter.dashTimer = 0.14;
+      fighter.vx = dashDir * 810 * perks.speedMul * speedScale;
+      fighter.dashTimer = 0.15;
       fighter.dashCooldown = 0.34;
       fighter.squashX = 1.24;
       fighter.squashY = 0.8;
@@ -615,7 +647,7 @@ function stepFighter(
   }
 
   if ((input.up || fighter.jumpBufferTimer > 0) && fighter.grounded && sim.phase !== 'serve') {
-    fighter.vy = -615;
+    fighter.vy = -645;
     fighter.grounded = false;
     fighter.jumpBufferTimer = 0;
     fighter.squashX = 0.84;
@@ -662,7 +694,11 @@ function stepFighter(
   }
 }
 
-export function computeBotInput(sim: MatchSimulation, dt: number): PlayerInputState {
+export function computeBotInput(
+  sim: MatchSimulation,
+  dt: number,
+  rng: () => number = Math.random
+): PlayerInputState {
   const input: PlayerInputState = {
     left: false,
     right: false,
@@ -672,60 +708,167 @@ export function computeBotInput(sim: MatchSimulation, dt: number): PlayerInputSt
     dashJustPressed: false,
   };
   const cfg = {
-    easy: { hitWindow: 78, errorBias: 42, smashChance: 0.14, dropChance: 0.15 },
-    medium: { hitWindow: 88, errorBias: 16, smashChance: 0.4, dropChance: 0.28 },
-    hard: { hitWindow: 96, errorBias: 0, smashChance: 0.72, dropChance: 0.35 },
+    easy: {
+      hitWindow: 66,
+      errorBias: 48,
+      smashChance: 0.16,
+      dropChance: 0.22,
+      reactionSec: 0.24,
+      confuseProb: 0.34,
+      confuseDur: 0.56,
+      confuseOffset: 180,
+      hesitateSec: 0.16,
+    },
+    medium: {
+      hitWindow: 72,
+      errorBias: 24,
+      smashChance: 0.42,
+      dropChance: 0.32,
+      reactionSec: 0.14,
+      confuseProb: 0.22,
+      confuseDur: 0.40,
+      confuseOffset: 150,
+      hesitateSec: 0.10,
+    },
+    hard: {
+      hitWindow: 78,
+      errorBias: 8,
+      smashChance: 0.72,
+      dropChance: 0.38,
+      reactionSec: 0.06,
+      confuseProb: 0.10,
+      confuseDur: 0.24,
+      confuseOffset: 115,
+      hesitateSec: 0.04,
+    },
   }[sim.botDifficulty];
 
+  if (!sim.botState) {
+    sim.botState = createBotBrainState();
+  }
+  const brain = sim.botState;
   const bot = sim.p2;
+
   if (sim.phase === 'serve' && sim.serving === 'p2') {
     sim.botServeWait -= dt;
     if (sim.botServeWait <= 0) {
       input.hitJustPressed = true;
-      input.up = Math.random() < 0.3;
+      const roll = rng();
+      input.hitType = roll < 0.28 ? 'drop' : roll < 0.62 ? 'drive' : 'clear';
     }
     return input;
   }
 
-  let targetX = 760;
-  if (sim.shuttle.lastHitter === 'p1' && (sim.shuttle.vx > 0 || sim.shuttle.x > NET_X - 40)) {
-    const predictedX = predictShuttleLandingX(sim.shuttle);
-    targetX = Math.max(NET_X + 44, Math.min(RIGHT_LINE_X - 18, predictedX));
-    if (cfg.errorBias > 0) {
-      targetX += Math.sin(sim.tickCount * 0.09) * cfg.errorBias;
+  // Tick down active AI reaction / confusion / patrol timers
+  if (brain.reactionDelayTimer > 0) brain.reactionDelayTimer = Math.max(0, brain.reactionDelayTimer - dt);
+  if (brain.confusedTimer > 0) brain.confusedTimer = Math.max(0, brain.confusedTimer - dt);
+  if (brain.hesitateShotTimer > 0) brain.hesitateShotTimer = Math.max(0, brain.hesitateShotTimer - dt);
+  brain.patrolTimer -= dt;
+
+  // Dynamic footwork patrol so the bot visibly moves around the court instead of standing still
+  if (brain.patrolTimer <= 0) {
+    brain.patrolTimer = 0.45 + rng() * 0.48;
+    const minPatrol = NET_X + 165;
+    const maxPatrol = RIGHT_LINE_X - 105;
+    const anchor = P2_HOME_X + (sim.p1.x < NET_X - 240 ? -65 : 40);
+    brain.patrolTargetX = Math.max(minPatrol, Math.min(maxPatrol, anchor + (rng() - 0.5) * 280));
+  }
+
+  const incomingFromP1 =
+    sim.phase === 'rally' &&
+    sim.shuttle.lastHitter === 'p1' &&
+    (sim.shuttle.vx > 0 || sim.shuttle.x > NET_X - 50);
+
+  if (incomingFromP1) {
+    if (!brain.wasTrackingP1Shot) {
+      brain.wasTrackingP1Shot = true;
+      brain.confusedTriggeredForShot = false;
+      const fastShot = sim.shuttle.shotType === 'smash' || sim.shuttle.shotType === 'power_smash' || sim.shuttle.shotType === 'drive';
+      brain.reactionDelayTimer = cfg.reactionSec * (fastShot ? 1.15 : 0.9);
+
+      // Detect pace change mixups (e.g. drop right after clear, or clear right after drop)
+      const mixupSwap =
+        (brain.prevP1ShotType === 'clear' && sim.shuttle.shotType === 'drop') ||
+        (brain.prevP1ShotType === 'drop' && sim.shuttle.shotType === 'clear') ||
+        (brain.prevP1ShotType === 'drop' && (sim.shuttle.shotType === 'smash' || sim.shuttle.shotType === 'drive'));
+      brain.prevP1ShotType = sim.shuttle.shotType;
+
+      const triggerChance = cfg.confuseProb + (mixupSwap ? 0.24 : 0) + (sim.shuttle.isPower ? 0.14 : 0);
+      if (sim.rallyCount >= 2 && rng() < triggerChance) {
+        brain.confusedTriggeredForShot = true;
+        brain.confusedTimer = cfg.confuseDur * (0.85 + rng() * 0.45);
+        brain.hesitateShotTimer = cfg.hesitateSec;
+        const pred = predictShuttleLandingX(sim.shuttle);
+        // Step the wrong way relative to where the shuttle is actually going
+        const wrongSign = pred < bot.x ? 1 : -1;
+        brain.confusionOffsetX = wrongSign * cfg.confuseOffset * (0.8 + rng() * 0.4);
+      }
+    }
+  } else {
+    brain.wasTrackingP1Shot = false;
+  }
+
+  let targetX = brain.patrolTargetX + Math.sin(sim.tickCount * 0.08) * 22;
+  if (incomingFromP1) {
+    if (brain.reactionDelayTimer <= 0) {
+      const predictedX = predictShuttleLandingX(sim.shuttle);
+      targetX = Math.max(NET_X + 46, Math.min(RIGHT_LINE_X - 18, predictedX));
+      if (brain.confusedTimer > 0) {
+        targetX = Math.max(NET_X + 52, Math.min(RIGHT_LINE_X - 24, targetX + brain.confusionOffsetX));
+      } else if (cfg.errorBias > 0) {
+        targetX += Math.sin(sim.tickCount * 0.085) * cfg.errorBias;
+      }
     }
   }
 
   const diff = targetX - bot.x;
-  if (diff < -14) input.left = true;
-  else if (diff > 14) input.right = true;
+  if (diff < -12) input.left = true;
+  else if (diff > 12) input.right = true;
 
+  // Use dash to cover wide court gaps when not currently confused
   if (
-    Math.abs(diff) > 155 &&
+    incomingFromP1 &&
+    brain.confusedTimer <= 0 &&
+    Math.abs(diff) > 195 &&
     sim.shuttle.x > NET_X + 40 &&
-    bot.stamina > 60 &&
-    sim.botDifficulty === 'hard'
+    bot.stamina > 52 &&
+    sim.botDifficulty !== 'easy'
   ) {
     input.dashJustPressed = true;
   }
 
   const distToShuttle = Math.hypot(sim.shuttle.x - (bot.x - 18), sim.shuttle.y - (bot.y - 48));
   if (
-    sim.shuttle.lastHitter === 'p1' &&
-    sim.shuttle.x > NET_X + 20 &&
-    sim.shuttle.y < 325 &&
-    sim.shuttle.y > 160 &&
+    incomingFromP1 &&
+    brain.confusedTimer <= 0 &&
+    sim.shuttle.x > NET_X + 24 &&
+    sim.shuttle.y < 360 &&
+    sim.shuttle.y > 150 &&
     Math.abs(bot.x - sim.shuttle.x) < 95 &&
     bot.grounded &&
-    Math.random() < cfg.smashChance * dt * 10
+    rng() < cfg.smashChance * dt * 10
   ) {
     input.up = true;
   }
 
-  if (sim.shuttle.lastHitter === 'p1' && distToShuttle <= cfg.hitWindow && bot.swingCooldown <= 0) {
+  if (
+    incomingFromP1 &&
+    distToShuttle <= cfg.hitWindow &&
+    bot.swingCooldown <= 0 &&
+    brain.hesitateShotTimer <= 0
+  ) {
     input.hitJustPressed = true;
-    if (bot.x < NET_X + 195 && Math.random() < cfg.dropChance) {
+    const highShuttle = sim.shuttle.y < NET_TOP_Y - 12 || !bot.grounded;
+    const r = rng();
+    if (highShuttle && r < cfg.smashChance) {
+      input.hitType = 'smash';
+    } else if (bot.x < NET_X + 250 && r < cfg.dropChance + 0.12) {
+      input.hitType = 'drop';
       input.down = true;
+    } else if (r < 0.52) {
+      input.hitType = 'drive';
+    } else {
+      input.hitType = 'clear';
     }
   }
 
