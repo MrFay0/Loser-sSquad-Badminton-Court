@@ -322,8 +322,18 @@ export const CourtRulesView: React.FC<CourtRulesViewProps> = ({
             <div className="text-sm font-bold text-slate-900">{copy.committeeTitle}</div>
             <div className="text-xs text-slate-500 mt-0.5">{copy.committeeSub}</div>
           </div>
-          <div className="text-xs text-slate-500">
-            {lang === 'bn' ? 'ব্যাডমিন্টন খেলার মাঠ' : 'Local Badminton Court'}
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-4 text-xs text-slate-500">
+            <a href={`${import.meta.env.BASE_URL}privacy.html`} className="hover:text-slate-900 underline-offset-2 hover:underline">
+              {lang === 'bn' ? 'প্রাইভেসি পলিসি' : 'Privacy Policy'}
+            </a>
+            <a href={`${import.meta.env.BASE_URL}terms.html`} className="hover:text-slate-900 underline-offset-2 hover:underline">
+              {lang === 'bn' ? 'শর্তাবলী' : 'Terms'}
+            </a>
+            <a href={`${import.meta.env.BASE_URL}data-deletion.html`} className="hover:text-slate-900 underline-offset-2 hover:underline">
+              {lang === 'bn' ? 'ডেটা ডিলিট' : 'Data Deletion'}
+            </a>
+            <span className="text-slate-400">·</span>
+            <span>{lang === 'bn' ? 'ব্যাডমিন্টন খেলার মাঠ' : 'Local Badminton Court'}</span>
           </div>
         </div>
       </footer>
