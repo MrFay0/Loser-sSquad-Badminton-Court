@@ -98,9 +98,12 @@ export const CourtRulesView: React.FC<CourtRulesViewProps> = ({
             href="#rules-top"
             className="text-base font-bold text-slate-900 whitespace-nowrap shrink-0 flex items-center gap-2.5"
           >
-            <span className="w-8 h-8 rounded-lg bg-[#0d7a5f] text-white inline-flex items-center justify-center font-display text-sm">
-              B
-            </span>
+            <img
+              src={`${import.meta.env.BASE_URL}app-icon-1024.jpg`}
+              alt="PlayBadminton"
+              referrerPolicy="no-referrer"
+              className="w-8 h-8 rounded-lg object-cover shadow-xs"
+            />
             <span>{copy.brand}</span>
           </a>
 
