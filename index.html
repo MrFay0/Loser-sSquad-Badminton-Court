@@ -689,8 +689,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px 16px;
-        padding: 8px 14px;
+        gap: 8px 12px;
+        padding: 7px 12px;
         background-color: #0e1d38;
         border-bottom: 1px solid rgba(255, 255, 255, 0.09);
         flex-shrink: 0;
@@ -699,20 +699,27 @@
       .game-scoreboard {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
         font-variant-numeric: tabular-nums;
+        min-width: 0;
       }
 
       .score-side {
         display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .score-text-col {
+        display: flex;
         align-items: baseline;
-        gap: 6px;
+        gap: 5px;
       }
 
       .score-kicker {
         font-size: 12px;
-        font-weight: 600;
-        color: #94a3b8;
+        font-weight: 700;
+        color: #cbd5e1;
       }
 
       .score-num {
@@ -730,23 +737,96 @@
         color: #fbbf24;
       }
 
+      .hud-meters {
+        display: none;
+        flex-direction: column;
+        gap: 3px;
+        width: 68px;
+      }
+
+      @media (min-width: 620px) {
+        .hud-meters {
+          display: flex;
+        }
+      }
+
+      .hud-bar-track {
+        width: 100%;
+        height: 5px;
+        border-radius: 999px;
+        background-color: rgba(255, 255, 255, 0.12);
+        overflow: hidden;
+      }
+
+      .hud-bar-fill {
+        height: 100%;
+        width: 100%;
+        border-radius: 999px;
+      }
+
+      .hud-bar-fill.stamina {
+        background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      }
+
+      .hud-bar-fill.power {
+        background: linear-gradient(90deg, #f59e0b, #ef4444);
+      }
+
+      .hud-bar-fill.power.is-ready {
+        background: linear-gradient(90deg, #fde047, #f97316);
+        box-shadow: 0 0 8px rgba(250, 204, 21, 0.85);
+      }
+
       .score-divider {
         font-size: 13px;
-        font-weight: 600;
+        font-weight: 700;
         color: #64748b;
       }
 
+      .hud-center-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
       .rally-chip {
-        font-size: 13px;
-        font-weight: 600;
+        font-size: 12px;
+        font-weight: 700;
         color: #cbd5e1;
         font-variant-numeric: tabular-nums;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background-color: rgba(255, 255, 255, 0.06);
+        white-space: nowrap;
+      }
+
+      .rally-chip.is-hot {
+        background-color: rgba(245, 158, 11, 0.2);
+        color: #fde68a;
+        border: 1px solid rgba(251, 191, 36, 0.35);
+      }
+
+      .mode-chip {
+        display: none;
+        font-size: 11px;
+        font-weight: 700;
+        color: #93c5fd;
+        padding: 3px 7px;
+        border-radius: 6px;
+        background-color: rgba(59, 130, 246, 0.14);
+        white-space: nowrap;
+      }
+
+      @media (min-width: 720px) {
+        .mode-chip {
+          display: inline-block;
+        }
       }
 
       .game-utility-btns {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
       }
 
       .game-icon-btn {
@@ -850,10 +930,10 @@
 
       .game-modal {
         width: 100%;
-        max-width: 460px;
-        max-height: 92%;
+        max-width: 520px;
+        max-height: 94%;
         overflow-y: auto;
-        padding: 20px 22px;
+        padding: 18px 22px;
         border-radius: 14px;
         background-color: #0f1f3d;
         border: 1px solid rgba(255, 255, 255, 0.14);
@@ -862,51 +942,68 @@
         color: #f8fafc;
       }
 
+      @media (max-height: 450px) {
+        .game-modal {
+          padding: 12px 16px;
+        }
+        .game-emblem {
+          display: none;
+        }
+      }
+
       .game-emblem {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 42px;
-        height: 42px;
+        width: 40px;
+        height: 40px;
         border-radius: 11px;
         background-color: rgba(13, 122, 95, 0.25);
         border: 1px solid rgba(52, 211, 153, 0.35);
         color: #34d399;
-        margin-bottom: 8px;
+        margin-bottom: 6px;
       }
 
       .game-modal-title {
         margin: 0;
-        font-size: clamp(1.1rem, 2.4vw, 1.4rem);
+        font-size: clamp(1.05rem, 2.3vw, 1.38rem);
         font-weight: 700;
-        line-height: 1.3;
+        line-height: 1.25;
         color: #ffffff;
       }
 
       .game-modal-sub {
-        margin: 6px 0 0;
-        font-size: 13.5px;
+        margin: 5px 0 0;
+        font-size: 13px;
         color: #cbd5e1;
+      }
+
+      .modal-switchers {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
       }
 
       .difficulty-row {
         display: inline-flex;
         gap: 4px;
         padding: 4px;
-        margin-top: 12px;
         border-radius: 10px;
         background-color: #091326;
         border: 1px solid rgba(255, 255, 255, 0.12);
       }
 
       .diff-btn {
-        min-height: 34px;
-        padding: 0 14px;
+        min-height: 32px;
+        padding: 0 12px;
         border: 0;
         border-radius: 7px;
         background: transparent;
         color: #94a3b8;
-        font-size: 13px;
+        font-size: 12.5px;
         font-weight: 600;
         cursor: pointer;
         white-space: nowrap;
@@ -918,17 +1015,23 @@
         color: #ffffff;
       }
 
+      .diff-btn[data-mode][aria-pressed="true"] {
+        background-color: #2563eb;
+        color: #ffffff;
+      }
+
       .game-modal-actions {
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
         gap: 10px;
-        margin-top: 14px;
+        margin-top: 12px;
       }
 
       .game-controls-hint {
-        margin: 12px 0 0;
-        font-size: 12px;
+        margin: 10px 0 0;
+        font-size: 11.5px;
+        line-height: 1.45;
         color: #94a3b8;
       }
 
@@ -936,18 +1039,18 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
-        margin-top: 12px;
+        margin-top: 10px;
       }
 
       .game-stat-box {
-        padding: 9px 8px;
+        padding: 8px 6px;
         border-radius: 8px;
         background-color: #091326;
         border: 1px solid rgba(255, 255, 255, 0.1);
       }
 
       .game-stat-val {
-        font-size: 18px;
+        font-size: 17px;
         font-weight: 800;
         color: #34d399;
         font-variant-numeric: tabular-nums;
@@ -963,28 +1066,39 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        padding: 8px 14px;
+        gap: 8px;
+        padding: 7px 12px;
         background-color: #0e1d38;
         border-top: 1px solid rgba(255, 255, 255, 0.08);
         flex-shrink: 0;
       }
 
+      .touch-controls[hidden] {
+        display: none;
+      }
+
       .touch-group {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
+      }
+
+      .touch-pvp-divider {
+        width: 1px;
+        height: 28px;
+        background-color: rgba(255, 255, 255, 0.14);
+        flex-shrink: 0;
       }
 
       .touch-btn {
-        min-width: 56px;
-        min-height: 44px;
-        padding: 0 16px;
-        border-radius: 10px;
+        min-width: 48px;
+        min-height: 40px;
+        padding: 0 12px;
+        border-radius: 9px;
         border: 1px solid rgba(255, 255, 255, 0.18);
         background-color: rgba(255, 255, 255, 0.09);
         color: #ffffff;
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 700;
         cursor: pointer;
         user-select: none;
@@ -992,7 +1106,8 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
+        gap: 4px;
+        white-space: nowrap;
       }
 
       .touch-btn:active,
@@ -1004,7 +1119,30 @@
       .touch-btn-hit {
         background-color: var(--teal-primary);
         border-color: rgba(52, 211, 153, 0.5);
-        min-width: 108px;
+        min-width: 90px;
+      }
+
+      .touch-btn-p2 {
+        background-color: rgba(245, 158, 11, 0.16);
+        border-color: rgba(251, 191, 36, 0.35);
+      }
+
+      .touch-btn-p2-hit {
+        background-color: #d97706;
+        border-color: rgba(253, 224, 71, 0.5);
+      }
+
+      .touch-btn-p2:active,
+      .touch-btn-p2[data-active="true"] {
+        background-color: #d97706;
+        border-color: #fde047;
+      }
+
+      .touch-btn.is-compact {
+        min-width: 36px;
+        min-height: 36px;
+        padding: 0 8px;
+        font-size: 12px;
       }
 
       .topbar-game-btn {
@@ -1225,15 +1363,33 @@
         <div class="game-hud-bar">
           <div class="game-scoreboard" aria-live="polite">
             <div class="score-side" data-side="player">
-              <span class="score-kicker" id="hudPlayerLabel">আপনি</span>
-              <span class="score-num" id="hudPlayerScore">০</span>
+              <div class="score-text-col">
+                <span class="score-kicker" id="hudPlayerLabel">আপনি</span>
+                <span class="score-num" id="hudPlayerScore">০</span>
+              </div>
+              <div class="hud-meters" aria-hidden="true">
+                <div class="hud-bar-track"><div class="hud-bar-fill stamina" id="hudP1StaminaBar"></div></div>
+                <div class="hud-bar-track"><div class="hud-bar-fill power" id="hudP1PowerBar"></div></div>
+              </div>
             </div>
+
             <span class="score-divider" aria-hidden="true">:</span>
+
             <div class="score-side" data-side="bot">
-              <span class="score-num" id="hudBotScore">০</span>
-              <span class="score-kicker" id="hudBotLabel">বট</span>
+              <div class="hud-meters" aria-hidden="true">
+                <div class="hud-bar-track"><div class="hud-bar-fill stamina" id="hudP2StaminaBar"></div></div>
+                <div class="hud-bar-track"><div class="hud-bar-fill power" id="hudP2PowerBar"></div></div>
+              </div>
+              <div class="score-text-col">
+                <span class="score-num" id="hudBotScore">০</span>
+                <span class="score-kicker" id="hudBotLabel">বট</span>
+              </div>
             </div>
-            <span class="rally-chip" id="hudRallyText">র‍্যালি: ০</span>
+
+            <div class="hud-center-meta">
+              <span class="rally-chip" id="hudRallyText">র‍্যালি: ০</span>
+              <span class="mode-chip" id="hudModeChip">বনাম বট</span>
+            </div>
           </div>
 
           <div class="game-utility-btns">
@@ -1273,14 +1429,34 @@
           </div>
         </div>
 
-        <div class="touch-controls" aria-label="Game controls">
+        <!-- Solo Controls -->
+        <div class="touch-controls" id="soloTouchControls" aria-label="Solo game controls">
           <div class="touch-group">
             <button type="button" class="touch-btn" id="touchLeftBtn" aria-label="Move left">◀</button>
             <button type="button" class="touch-btn" id="touchRightBtn" aria-label="Move right">▶</button>
+            <button type="button" class="touch-btn" id="touchDashBtn" aria-label="Dash">ড্যাশ</button>
           </div>
           <div class="touch-group">
+            <button type="button" class="touch-btn" id="touchDropBtn" aria-label="Drop shot">ড্রপ</button>
             <button type="button" class="touch-btn" id="touchJumpBtn" aria-label="Jump">লাফ</button>
             <button type="button" class="touch-btn touch-btn-hit" id="touchHitBtn" aria-label="Hit shuttle">শট / স্ম্যাশ</button>
+          </div>
+        </div>
+
+        <!-- Split 2P PvP Touch Controls -->
+        <div class="touch-controls" id="pvpTouchControls" aria-label="2-Player touch controls" hidden>
+          <div class="touch-group" data-pvp-side="p1">
+            <button type="button" class="touch-btn is-compact" id="p1LeftBtn" aria-label="Player 1 left">◀</button>
+            <button type="button" class="touch-btn is-compact" id="p1RightBtn" aria-label="Player 1 right">▶</button>
+            <button type="button" class="touch-btn is-compact" id="p1JumpBtn" aria-label="Player 1 jump">▲</button>
+            <button type="button" class="touch-btn is-compact touch-btn-hit" id="p1HitBtn" aria-label="Player 1 hit">P1 শট</button>
+          </div>
+          <div class="touch-pvp-divider" aria-hidden="true"></div>
+          <div class="touch-group" data-pvp-side="p2">
+            <button type="button" class="touch-btn is-compact touch-btn-p2 touch-btn-p2-hit" id="p2HitBtn" aria-label="Player 2 hit">P2 শট</button>
+            <button type="button" class="touch-btn is-compact touch-btn-p2" id="p2JumpBtn" aria-label="Player 2 jump">▲</button>
+            <button type="button" class="touch-btn is-compact touch-btn-p2" id="p2LeftBtn" aria-label="Player 2 left">◀</button>
+            <button type="button" class="touch-btn is-compact touch-btn-p2" id="p2RightBtn" aria-label="Player 2 right">▶</button>
           </div>
         </div>
       </div>
@@ -1759,7 +1935,7 @@
         });
 
         // ------------------------------------------------------------------
-        // Embedded 15-Point Badminton Mini-Game (Self-Contained Canvas2D)
+        // Embedded Advanced Badminton Duel (Solo vs Bot + Local 2P PvP)
         // ------------------------------------------------------------------
         var GAME_W = 900;
         var GAME_H = 480;
@@ -1769,96 +1945,142 @@
         var RIGHT_LINE_X = 836;
         var NET_TOP_Y = 328;
         var TARGET_POINTS = 15;
-        var STATS_STORAGE_KEY = "badminton_court_game_stats_v1";
+        var DEUCE_CAP = 21;
+        var MAX_STAMINA = 100;
+        var MAX_POWER = 100;
+        var DASH_COST = 28;
+        var STATS_STORAGE_KEY = "badminton_court_game_stats_v2";
 
         var DIFFICULTIES = {
-          easy: { speed: 235, reaction: 0.24, smashChance: 0.12, errorSpread: 38 },
-          medium: { speed: 315, reaction: 0.12, smashChance: 0.38, errorSpread: 18 },
-          hard: { speed: 395, reaction: 0.05, smashChance: 0.65, errorSpread: 6 },
+          easy: { speed: 245, reaction: 0.22, smashChance: 0.16, dropChance: 0.18, dashChance: 0.0, errorSpread: 34 },
+          medium: { speed: 325, reaction: 0.11, smashChance: 0.42, dropChance: 0.30, dashChance: 0.35, errorSpread: 16 },
+          hard: { speed: 405, reaction: 0.045, smashChance: 0.68, dropChance: 0.42, dashChance: 0.78, errorSpread: 5 },
         };
 
         var GAME_I18N = {
           bn: {
             navGame: "মিনি গেম",
-            player: "আপনি",
+            you: "আপনি",
             bot: "বট",
+            p1: "খেলোয়াড় ১",
+            p2: "খেলোয়াড় ২",
+            modeBot: "বনাম বট",
+            modePvp: "২ জন PvP",
             rally: function (n) { return "র‍্যালি: " + toLocaleNum(n, "bn"); },
+            deuceTag: "ডিউস!",
             mute: "শব্দ",
             muted: "নীরব",
             pause: "বিরতি",
             resume: "চালু",
             restart: "রিসেট",
             exitBtn: "✕ বের হন",
+            dashBtn: "ড্যাশ",
+            dropBtn: "ড্রপ",
             jumpBtn: "লাফ",
             hitBtn: "শট / স্ম্যাশ",
-            titleHeading: "কোর্ট চ্যালেঞ্জ · ১৫ পয়েন্ট ম্যাচ",
-            titleSub: "সিরিয়াল আসার আগে বটের সাথে ১৫ পয়েন্টের দ্রুত ম্যাচ খেলুন!",
+            p1HitBtn: "P1 শট",
+            p2HitBtn: "P2 শট",
+            titleHeading: "কোর্ট চ্যালেঞ্জ · ১৫ পয়েন্ট ডুয়েল",
+            titleSub: "বটের সাথে লড়ুন অথবা একই ডিভাইসে বন্ধুর সাথে ২ জন PvP খেলুন!",
             diffEasy: "সহজ",
             diffMedium: "মাঝারি",
             diffHard: "কঠিন",
-            startBtn: "খেলা শুরু করুন",
-            hint: "← → / A D নড়ুন · ↑ / W লাফ · Space / ক্লিক শট · ↓ ড্রপ · P বিরতি",
+            startBtn: "ম্যাচ শুরু করুন",
+            hintBot: "নড়ুন: A/D বা ←/→ · লাফ: W/↑ · শট: Space · ড্রপ: S/↓ · ড্যাশ: Shift/Q · বিরতি: P",
+            hintPvp: "P1: A/D নড়ুন, W লাফ, S ড্রপ, Space শট, Q/L-Shift ড্যাশ  |  P2: ←/→ নড়ুন, ↑ লাফ, ↓ ড্রপ, Enter/K শট, L/R-Shift ড্যাশ",
             pausedHeading: "খেলা বিরতিতে আছে",
-            pausedSub: "চালিয়ে যেতে চালান বা নতুন করে খেলতে রিসেট চাপুন।",
+            pausedSub: "চালিয়ে যেতে চালান বা নতুন ম্যাচ শুরু করুন।",
             resumeBtn: "খেলা চালান",
             restartBtn: "নতুন ম্যাচ",
-            titleBtn: "শুরুতে ফিরুন",
+            titleBtn: "মোড পরিবর্তন",
             exitGameBtn: "নিয়মাবলীতে ফিরুন",
-            winHeading: "অভিনন্দন! আপনি ম্যাচ জিতেছেন",
-            loseHeading: "বট ম্যাচটি জিতেছে!",
-            winSub: "দুর্দান্ত খেলা! এবার বাস্তব কোর্টে সিরিয়াল অনুযায়ী খেলার পালা।",
-            loseSub: "আবার চেষ্টা করুন এবং স্ম্যাশ ও ড্রপ দিয়ে বটকে হারান।",
+            winHeadingBot: "অভিনন্দন! আপনি ম্যাচ জিতেছেন",
+            loseHeadingBot: "বট ম্যাচটি জিতেছে!",
+            winHeadingP1: "খেলোয়াড় ১ জয়ী হয়েছেন!",
+            winHeadingP2: "খেলোয়াড় ২ জয়ী হয়েছেন!",
+            winSubBot: "দুর্দান্ত ফুটওয়ার্ক ও স্ম্যাশ! এবার বাস্তব কোর্টে খেলার পালা।",
+            loseSubBot: "ড্রপ শট ও ড্যাশ-স্ম্যাশ ব্যবহার করে পরের ম্যাচে ঘুরে দাঁড়ান।",
+            winSubPvp: "চমৎকার লড়াই! আবার খেলে প্রতিশোধ নিন।",
             statScore: "চূড়ান্ত স্কোর",
             statBestRally: "সর্বোচ্চ র‍্যালি",
-            statWins: "মোট জয়",
+            statWins: "মোট জয় (বট)",
             playAgainBtn: "আবার খেলুন",
-            servePrompt: "সার্ভ করতে Space বা 'শট / স্ম্যাশ' চাপুন",
+            servePromptP1: "P1 সার্ভ: Space (অথবা ↑ দূর / ↓ ছোট সার্ভ)",
+            servePromptSolo: "সার্ভ করতে Space বা 'শট / স্ম্যাশ' চাপুন",
+            servePromptP2: "P2 সার্ভ: Enter/K অথবা 'P2 শট' চাপুন",
             botServePrompt: "বট সার্ভ করছে...",
             pointIn: "পয়েন্ট! (IN)",
             pointOut: "আউট! (OUT)",
             pointNet: "নেট ফল্ট!",
-            smashBanner: "সুপার স্ম্যাশ!",
+            smashBanner: "জাম্প স্ম্যাশ!",
+            powerSmashBanner: "সুপার পাওয়ার স্ম্যাশ!",
+            perfectBanner: "নিখুঁত শট!",
+            dropBanner: "নেট ড্রপ!",
+            driveBanner: "ফ্ল্যাট ড্রাইভ!",
+            deuceBanner: "ডিউস! ২ পয়েন্ট ব্যবধানে জয়!",
+            matchPointBanner: "ম্যাচ পয়েন্ট!",
           },
           en: {
             navGame: "Mini Game",
-            player: "You",
+            you: "You",
             bot: "Bot",
+            p1: "Player 1",
+            p2: "Player 2",
+            modeBot: "vs Bot",
+            modePvp: "2P PvP",
             rally: function (n) { return "Rally: " + n; },
+            deuceTag: "DEUCE!",
             mute: "Sound",
             muted: "Muted",
             pause: "Pause",
             resume: "Resume",
             restart: "Reset",
             exitBtn: "✕ Exit",
+            dashBtn: "Dash",
+            dropBtn: "Drop",
             jumpBtn: "Jump",
             hitBtn: "Hit / Smash",
-            titleHeading: "Court Challenge · 15-Point Match",
-            titleSub: "Pass the time before your turn with a fast 15-point match against the court bot!",
+            p1HitBtn: "P1 Hit",
+            p2HitBtn: "P2 Hit",
+            titleHeading: "Court Challenge · 15-Point Duel",
+            titleSub: "Play solo against the tactical bot or challenge a friend in local 2P PvP!",
             diffEasy: "Easy",
             diffMedium: "Medium",
             diffHard: "Hard",
             startBtn: "Start Match",
-            hint: "← → / A D Move · ↑ / W Jump · Space / Click Hit · ↓ Drop · P Pause",
+            hintBot: "Move: A/D or ←/→ · Jump: W/↑ · Hit: Space · Drop: S/↓ · Dash: Shift/Q · Pause: P",
+            hintPvp: "P1: A/D Move, W Jump, S Drop, Space Hit, Q/L-Shift Dash  |  P2: ←/→ Move, ↑ Jump, ↓ Drop, Enter/K Hit, L/R-Shift Dash",
             pausedHeading: "Match Paused",
-            pausedSub: "Resume your match or start fresh from 0–0.",
+            pausedSub: "Resume your match or restart from 0–0.",
             resumeBtn: "Resume Match",
             restartBtn: "Restart",
-            titleBtn: "Back to Title",
+            titleBtn: "Change Mode",
             exitGameBtn: "Back to Rules",
-            winHeading: "Victory! You Won the Match",
-            loseHeading: "Bot Won This Match",
-            winSub: "Great footwork! Ready to step onto the real court when your turn comes.",
-            loseSub: "Try a jump smash or soft drop shot to beat the bot next round.",
+            winHeadingBot: "Victory! You Won the Match",
+            loseHeadingBot: "Bot Won This Match",
+            winHeadingP1: "Player 1 Wins the Match!",
+            winHeadingP2: "Player 2 Wins the Match!",
+            winSubBot: "Sharp smashes and court coverage! Ready for the real court.",
+            loseSubBot: "Mix net drops, dashes, and power smashes to beat the bot next round.",
+            winSubPvp: "Intense court duel! Hit Play Again for a rematch.",
             statScore: "Final Score",
             statBestRally: "Best Rally",
-            statWins: "Total Wins",
+            statWins: "Bot Wins",
             playAgainBtn: "Play Again",
-            servePrompt: "Press Space or Hit to Serve",
+            servePromptP1: "P1 Serve: Press Space (hold ↑ High / ↓ Short)",
+            servePromptSolo: "Press Space or Hit to Serve",
+            servePromptP2: "P2 Serve: Press Enter/K or P2 Hit",
             botServePrompt: "Bot is serving...",
             pointIn: "Point! (IN)",
             pointOut: "Out of Bounds! (OUT)",
             pointNet: "Net Fault!",
             smashBanner: "Jump Smash!",
+            powerSmashBanner: "SUPER POWER SMASH!",
+            perfectBanner: "PERFECT HIT!",
+            dropBanner: "Hairpin Drop!",
+            driveBanner: "Flat Drive!",
+            deuceBanner: "DEUCE! Win by 2!",
+            matchPointBanner: "MATCH POINT!",
           },
         };
 
@@ -1869,7 +2091,12 @@
           hudPlayerScore: document.getElementById("hudPlayerScore"),
           hudBotLabel: document.getElementById("hudBotLabel"),
           hudBotScore: document.getElementById("hudBotScore"),
+          hudP1StaminaBar: document.getElementById("hudP1StaminaBar"),
+          hudP1PowerBar: document.getElementById("hudP1PowerBar"),
+          hudP2StaminaBar: document.getElementById("hudP2StaminaBar"),
+          hudP2PowerBar: document.getElementById("hudP2PowerBar"),
           hudRallyText: document.getElementById("hudRallyText"),
+          hudModeChip: document.getElementById("hudModeChip"),
           muteBtn: document.getElementById("gameMuteBtn"),
           muteText: document.getElementById("gameMuteText"),
           pauseBtn: document.getElementById("gamePauseBtn"),
@@ -1882,10 +2109,22 @@
           callout: document.getElementById("gameCallout"),
           overlay: document.getElementById("gameOverlay"),
           modal: document.getElementById("gameModal"),
+          soloTouchControls: document.getElementById("soloTouchControls"),
+          pvpTouchControls: document.getElementById("pvpTouchControls"),
           touchLeftBtn: document.getElementById("touchLeftBtn"),
           touchRightBtn: document.getElementById("touchRightBtn"),
+          touchDashBtn: document.getElementById("touchDashBtn"),
+          touchDropBtn: document.getElementById("touchDropBtn"),
           touchJumpBtn: document.getElementById("touchJumpBtn"),
           touchHitBtn: document.getElementById("touchHitBtn"),
+          p1LeftBtn: document.getElementById("p1LeftBtn"),
+          p1RightBtn: document.getElementById("p1RightBtn"),
+          p1JumpBtn: document.getElementById("p1JumpBtn"),
+          p1HitBtn: document.getElementById("p1HitBtn"),
+          p2LeftBtn: document.getElementById("p2LeftBtn"),
+          p2RightBtn: document.getElementById("p2RightBtn"),
+          p2JumpBtn: document.getElementById("p2JumpBtn"),
+          p2HitBtn: document.getElementById("p2HitBtn"),
         };
 
         var ctx = gameEls.canvas.getContext("2d");
@@ -1950,32 +2189,39 @@
           osc.stop(now + duration);
         }
 
-        function playHitFx(isSmash) {
-          var jitter = 0.92 + Math.random() * 0.16;
-          if (isSmash) {
-            playTone(340 * jitter, 0.14, "sawtooth", 0.18, 110);
+        function playShotFx(shotType) {
+          var jitter = 0.94 + Math.random() * 0.12;
+          if (shotType === "power_smash") {
+            playTone(210 * jitter, 0.2, "sawtooth", 0.22, 68);
+            playTone(640, 0.12, "square", 0.08, 180);
+          } else if (shotType === "smash") {
+            playTone(340 * jitter, 0.14, "sawtooth", 0.17, 105);
+          } else if (shotType === "drop") {
+            playTone(660 * jitter, 0.06, "sine", 0.09, 440);
+          } else if (shotType === "drive") {
+            playTone(460 * jitter, 0.09, "triangle", 0.14, 290);
           } else {
             playTone(520 * jitter, 0.08, "triangle", 0.12, 260);
           }
         }
 
-        function playScoreFx(playerScored) {
-          if (playerScored) {
-            playTone(523.25, 0.11, "sine", 0.14, 659.25);
+        function playScoreFx(leftScored) {
+          if (leftScored) {
+            playTone(523.25, 0.12, "sine", 0.14, 659.25);
           } else {
-            playTone(260, 0.18, "triangle", 0.12, 180);
+            playTone(392.0, 0.14, "triangle", 0.13, 493.88);
           }
         }
 
         function playWinFx(won) {
           if (won) {
-            playTone(523.25, 0.16, "triangle", 0.15, 783.99);
+            playTone(523.25, 0.18, "triangle", 0.15, 783.99);
           } else {
             playTone(246.94, 0.28, "sine", 0.14, 164.81);
           }
         }
 
-        var PARTICLE_POOL_SIZE = 48;
+        var PARTICLE_POOL_SIZE = 72;
         var particles = [];
         for (var pIdx = 0; pIdx < PARTICLE_POOL_SIZE; pIdx++) {
           particles.push({
@@ -1997,32 +2243,76 @@
             var p = particles[particleCursor];
             particleCursor = (particleCursor + 1) % PARTICLE_POOL_SIZE;
             var angle = Math.random() * Math.PI * 2;
-            var spd = speed * (0.4 + Math.random() * 0.8);
+            var spd = speed * (0.4 + Math.random() * 0.85);
             p.active = true;
             p.x = x;
             p.y = y;
             p.vx = Math.cos(angle) * spd;
-            p.vy = Math.sin(angle) * spd - 40;
-            p.maxLife = 0.25 + Math.random() * 0.25;
+            p.vy = Math.sin(angle) * spd - 45;
+            p.maxLife = 0.24 + Math.random() * 0.26;
             p.life = p.maxLife;
-            p.size = 2.5 + Math.random() * 3;
+            p.size = 2.5 + Math.random() * 3.2;
             p.color = color;
           }
         }
 
-        var keysHeld = {
-          left: false,
-          right: false,
-          up: false,
-          down: false,
-        };
-        var touchHeld = {
-          left: false,
-          right: false,
-        };
+        var shockwaves = [];
+        function spawnShockwave(x, y, color, maxRadius) {
+          shockwaves.push({
+            x: x,
+            y: y,
+            radius: 10,
+            maxRadius: maxRadius || 56,
+            life: 0.26,
+            maxLife: 0.26,
+            color: color || "#fde047",
+          });
+        }
+
+        function createActorState(x) {
+          return {
+            x: x,
+            y: GROUND_Y,
+            vx: 0,
+            vy: 0,
+            grounded: true,
+            scaleX: 1,
+            scaleY: 1,
+            stride: 0,
+            swingTimer: 0,
+            hitUsed: false,
+            flashTimer: 0,
+            stamina: MAX_STAMINA,
+            power: 0,
+            dashTimer: 0,
+            dashCooldown: 0,
+            dashDir: 1,
+            coyoteTimer: 0,
+            jumpBuffer: 0,
+            hitBuffer: 0,
+            dropRequested: false,
+            ghosts: [],
+          };
+        }
+
+        function createInputBucket() {
+          return {
+            keyLeft: false,
+            keyRight: false,
+            keyUp: false,
+            keyDown: false,
+            touchLeft: false,
+            touchRight: false,
+          };
+        }
+
+        var p1Input = createInputBucket();
+        var p2Input = createInputBucket();
 
         var gameState = {
+          isOpen: false,
           mode: "title",
+          matchMode: "vsBot",
           difficulty: "medium",
           muted: false,
           playerScore: 0,
@@ -2037,39 +2327,16 @@
           calloutTimer: 0,
           hitstop: 0,
           shakeTrauma: 0,
-          jumpBuffer: 0,
-          hitBuffer: 0,
-          coyoteTimer: 0,
+          netSway: 0,
+          netSwayVel: 0,
           lastHitter: "player",
           botReactTimer: 0,
           botTargetX: 660,
+          botShotPlan: "clear",
           idleTime: 0,
-          player: {
-            x: 220,
-            y: GROUND_Y,
-            vx: 0,
-            vy: 0,
-            grounded: true,
-            scaleX: 1,
-            scaleY: 1,
-            stride: 0,
-            swingTimer: 0,
-            hitUsed: false,
-            flashTimer: 0,
-          },
-          bot: {
-            x: 680,
-            y: GROUND_Y,
-            vx: 0,
-            vy: 0,
-            grounded: true,
-            scaleX: 1,
-            scaleY: 1,
-            stride: 0,
-            swingTimer: 0,
-            hitUsed: false,
-            flashTimer: 0,
-          },
+          landingMarker: null,
+          player: createActorState(220),
+          bot: createActorState(680),
           shuttle: {
             x: 252,
             y: GROUND_Y - 52,
@@ -2078,12 +2345,26 @@
             angle: -0.35,
             trail: [],
             smashGlow: false,
+            powerGlow: false,
           },
         };
+
+        function checkWinnerLocal(s1, s2) {
+          if (s1 >= DEUCE_CAP && s1 > s2) return "player";
+          if (s2 >= DEUCE_CAP && s2 > s1) return "bot";
+          if (s1 >= TARGET_POINTS && s1 - s2 >= 2) return "player";
+          if (s2 >= TARGET_POINTS && s2 - s1 >= 2) return "bot";
+          return null;
+        }
+
+        function isDeuceLocal(s1, s2) {
+          return s1 >= TARGET_POINTS - 1 && s2 >= TARGET_POINTS - 1 && Math.abs(s1 - s2) < 2;
+        }
 
         function syncBodyState() {
           document.body.dataset.gameState = gameState.mode;
           document.body.dataset.state = gameState.mode;
+          document.body.dataset.matchMode = gameState.matchMode;
         }
 
         function setCallout(msg, duration) {
@@ -2092,39 +2373,58 @@
           gameEls.callout.textContent = gameState.calloutText;
         }
 
+        function resetActorForServe(actor, x) {
+          actor.x = x;
+          actor.y = GROUND_Y;
+          actor.vx = 0;
+          actor.vy = 0;
+          actor.grounded = true;
+          actor.swingTimer = 0;
+          actor.dashTimer = 0;
+          actor.dashCooldown = 0;
+          actor.ghosts = [];
+          actor.hitUsed = false;
+          actor.dropRequested = false;
+          actor.stamina = MAX_STAMINA;
+        }
+
         function resetPositionsForServe(server) {
           gameState.server = server;
           gameState.phase = "serve";
-          gameState.phaseTimer = server === "bot" ? 0.65 : 0;
+          gameState.phaseTimer = (gameState.matchMode === "vsBot" && server === "bot") ? 0.65 : 0;
           gameState.rally = 0;
           gameState.lastHitter = server;
-          gameState.player.x = 220;
-          gameState.player.y = GROUND_Y;
-          gameState.player.vx = 0;
-          gameState.player.vy = 0;
-          gameState.player.grounded = true;
-          gameState.player.swingTimer = 0;
-          gameState.bot.x = 680;
-          gameState.bot.y = GROUND_Y;
-          gameState.bot.vx = 0;
-          gameState.bot.vy = 0;
-          gameState.bot.grounded = true;
-          gameState.bot.swingTimer = 0;
+          resetActorForServe(gameState.player, 220);
+          resetActorForServe(gameState.bot, 680);
           gameState.shuttle.vx = 0;
           gameState.shuttle.vy = 0;
           gameState.shuttle.trail = [];
           gameState.shuttle.smashGlow = false;
+          gameState.shuttle.powerGlow = false;
+
+          var g = GAME_I18N[state.lang];
+          var promptMsg = "";
           if (server === "player") {
             gameState.shuttle.x = gameState.player.x + 34;
             gameState.shuttle.y = GROUND_Y - 52;
             gameState.shuttle.angle = -0.35;
-            setCallout(GAME_I18N[state.lang].servePrompt, 0);
+            promptMsg = gameState.matchMode === "pvp" ? g.servePromptP1 : g.servePromptSolo;
           } else {
             gameState.shuttle.x = gameState.bot.x - 34;
             gameState.shuttle.y = GROUND_Y - 52;
             gameState.shuttle.angle = Math.PI + 0.35;
-            setCallout(GAME_I18N[state.lang].botServePrompt, 0);
+            promptMsg = gameState.matchMode === "pvp" ? g.servePromptP2 : g.botServePrompt;
           }
+
+          if (isDeuceLocal(gameState.playerScore, gameState.botScore)) {
+            promptMsg = g.deuceBanner + " · " + promptMsg;
+          } else if (
+            (gameState.playerScore >= TARGET_POINTS - 1 || gameState.botScore >= TARGET_POINTS - 1) &&
+            Math.abs(gameState.playerScore - gameState.botScore) >= 1
+          ) {
+            promptMsg = g.matchPointBanner + " · " + promptMsg;
+          }
+          setCallout(promptMsg, 0);
           updateGameHud();
         }
 
@@ -2137,14 +2437,11 @@
           gameState.winner = null;
           gameState.hitstop = 0;
           gameState.shakeTrauma = 0;
-          gameState.jumpBuffer = 0;
-          gameState.hitBuffer = 0;
-          keysHeld.left = false;
-          keysHeld.right = false;
-          keysHeld.up = false;
-          keysHeld.down = false;
-          touchHeld.left = false;
-          touchHeld.right = false;
+          gameState.landingMarker = null;
+          gameState.player.power = 0;
+          gameState.bot.power = 0;
+          shockwaves = [];
+          clearAllInputs();
           if (document.activeElement && typeof document.activeElement.blur === "function") {
             document.activeElement.blur();
           }
@@ -2157,10 +2454,7 @@
         function pauseMatch() {
           if (gameState.mode !== "playing") return;
           gameState.mode = "paused";
-          keysHeld.left = false;
-          keysHeld.right = false;
-          keysHeld.up = false;
-          keysHeld.down = false;
+          clearAllInputs();
           syncBodyState();
           renderGameOverlay();
           updateGameHud();
@@ -2182,6 +2476,9 @@
           gameState.playerScore = 0;
           gameState.botScore = 0;
           gameState.rally = 0;
+          gameState.player.power = 0;
+          gameState.bot.power = 0;
+          gameState.landingMarker = null;
           resetPositionsForServe("player");
           setCallout("", 0);
           syncBodyState();
@@ -2194,7 +2491,6 @@
           document.body.classList.add("game-open");
           gameState.isOpen = true;
 
-          // Request browser fullscreen + landscape lock when supported (no-op safely in iframes/unsupported browsers)
           try {
             var fsEl = gameEls.fullscreenShell;
             if (document.fullscreenElement !== fsEl && typeof fsEl.requestFullscreen === "function") {
@@ -2238,24 +2534,40 @@
 
         function updateGameHud() {
           var g = GAME_I18N[state.lang];
+          var isPvp = gameState.matchMode === "pvp";
           gameEls.navGameLink.textContent = g.navGame;
-          gameEls.hudPlayerLabel.textContent = g.player;
-          gameEls.hudBotLabel.textContent = g.bot;
+          gameEls.hudPlayerLabel.textContent = isPvp ? g.p1 : g.you;
+          gameEls.hudBotLabel.textContent = isPvp ? g.p2 : g.bot;
           gameEls.hudPlayerScore.textContent = toLocaleNum(gameState.playerScore, state.lang);
           gameEls.hudBotScore.textContent = toLocaleNum(gameState.botScore, state.lang);
-          gameEls.hudRallyText.textContent = g.rally(gameState.rally);
+
+          var deuceActive = isDeuceLocal(gameState.playerScore, gameState.botScore);
+          gameEls.hudRallyText.textContent = deuceActive ? g.deuceTag + " · " + g.rally(gameState.rally) : g.rally(gameState.rally);
+          gameEls.hudRallyText.classList.toggle("is-hot", gameState.rally >= 5 || deuceActive);
+          gameEls.hudModeChip.textContent = isPvp ? g.modePvp : g.modeBot;
+
+          gameEls.hudP1StaminaBar.style.width = Math.round(gameState.player.stamina) + "%";
+          gameEls.hudP1PowerBar.style.width = Math.round(gameState.player.power) + "%";
+          gameEls.hudP1PowerBar.classList.toggle("is-ready", gameState.player.power >= MAX_POWER);
+
+          gameEls.hudP2StaminaBar.style.width = Math.round(gameState.bot.stamina) + "%";
+          gameEls.hudP2PowerBar.style.width = Math.round(gameState.bot.power) + "%";
+          gameEls.hudP2PowerBar.classList.toggle("is-ready", gameState.bot.power >= MAX_POWER);
+
+          gameEls.soloTouchControls.hidden = isPvp;
+          gameEls.pvpTouchControls.hidden = !isPvp;
+
           gameEls.muteText.textContent = gameState.muted ? g.muted : g.mute;
           gameEls.muteBtn.setAttribute("aria-pressed", gameState.muted ? "true" : "false");
           gameEls.pauseText.textContent = gameState.mode === "paused" ? g.resume : g.pause;
           gameEls.restartText.textContent = g.restart;
           gameEls.exitText.textContent = g.exitBtn;
+          gameEls.touchDashBtn.textContent = g.dashBtn;
+          gameEls.touchDropBtn.textContent = g.dropBtn;
           gameEls.touchJumpBtn.textContent = g.jumpBtn;
           gameEls.touchHitBtn.textContent = g.hitBtn;
-
-          if (gameState.mode === "playing" && gameState.phase === "serve") {
-            gameEls.callout.textContent =
-              gameState.server === "player" ? g.servePrompt : g.botServePrompt;
-          }
+          gameEls.p1HitBtn.textContent = g.p1HitBtn;
+          gameEls.p2HitBtn.textContent = g.p2HitBtn;
         }
 
         function renderGameOverlay() {
@@ -2266,26 +2578,38 @@
           }
           gameEls.overlay.hidden = false;
 
+          var isPvp = gameState.matchMode === "pvp";
+
           if (gameState.mode === "title") {
+            var diffRowHtml = isPvp
+              ? ""
+              : '<div class="difficulty-row" role="group" aria-label="Difficulty">' +
+                '<button type="button" class="diff-btn" data-diff="easy" aria-pressed="' + (gameState.difficulty === "easy" ? "true" : "false") + '">' + escapeHtml(g.diffEasy) + "</button>" +
+                '<button type="button" class="diff-btn" data-diff="medium" aria-pressed="' + (gameState.difficulty === "medium" ? "true" : "false") + '">' + escapeHtml(g.diffMedium) + "</button>" +
+                '<button type="button" class="diff-btn" data-diff="hard" aria-pressed="' + (gameState.difficulty === "hard" ? "true" : "false") + '">' + escapeHtml(g.diffHard) + "</button>" +
+                "</div>";
+
             gameEls.modal.innerHTML =
               '<div class="game-emblem" aria-hidden="true">' +
-              '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
               '<path d="M12 20c2.2 0 4-1.8 4-4 0-1.1-.45-2.1-1.17-2.83L12 10.34l-2.83 2.83A4 4 0 0 0 12 20Z" />' +
               '<path d="M9.5 12.5 5 4l4.5 1.5L12 3l2.5 2.5L19 4l-4.5 8.5" />' +
               "</svg>" +
               "</div>" +
               '<h3 class="game-modal-title">' + escapeHtml(g.titleHeading) + "</h3>" +
               '<p class="game-modal-sub">' + escapeHtml(g.titleSub) + "</p>" +
-              '<div class="difficulty-row" role="group" aria-label="Difficulty">' +
-              '<button type="button" class="diff-btn" data-diff="easy" aria-pressed="' + (gameState.difficulty === "easy" ? "true" : "false") + '">' + escapeHtml(g.diffEasy) + "</button>" +
-              '<button type="button" class="diff-btn" data-diff="medium" aria-pressed="' + (gameState.difficulty === "medium" ? "true" : "false") + '">' + escapeHtml(g.diffMedium) + "</button>" +
-              '<button type="button" class="diff-btn" data-diff="hard" aria-pressed="' + (gameState.difficulty === "hard" ? "true" : "false") + '">' + escapeHtml(g.diffHard) + "</button>" +
+              '<div class="modal-switchers">' +
+              '<div class="difficulty-row" role="group" aria-label="Match mode">' +
+              '<button type="button" class="diff-btn" data-mode="vsBot" aria-pressed="' + (!isPvp ? "true" : "false") + '">' + escapeHtml(g.modeBot) + "</button>" +
+              '<button type="button" class="diff-btn" data-mode="pvp" aria-pressed="' + (isPvp ? "true" : "false") + '">' + escapeHtml(g.modePvp) + "</button>" +
+              "</div>" +
+              diffRowHtml +
               "</div>" +
               '<div class="game-modal-actions">' +
               '<button type="button" class="btn btn-primary" data-start="true" id="startMatchBtn">' + escapeHtml(g.startBtn) + "</button>" +
               '<button type="button" class="btn btn-navy-secondary" id="modalExitBtn">' + escapeHtml(g.exitGameBtn) + "</button>" +
               "</div>" +
-              '<p class="game-controls-hint">' + escapeHtml(g.hint) + "</p>";
+              '<p class="game-controls-hint">' + escapeHtml(isPvp ? g.hintPvp : g.hintBot) + "</p>";
             return;
           }
 
@@ -2302,14 +2626,19 @@
           }
 
           if (gameState.mode === "gameover") {
-            var playerWon = gameState.winner === "player";
+            var p1Won = gameState.winner === "player";
+            var heading = isPvp
+              ? (p1Won ? g.winHeadingP1 : g.winHeadingP2)
+              : (p1Won ? g.winHeadingBot : g.loseHeadingBot);
+            var sub = isPvp ? g.winSubPvp : (p1Won ? g.winSubBot : g.loseSubBot);
             var scoreText =
               toLocaleNum(gameState.playerScore, state.lang) +
               " – " +
               toLocaleNum(gameState.botScore, state.lang);
+
             gameEls.modal.innerHTML =
-              '<h3 class="game-modal-title">' + escapeHtml(playerWon ? g.winHeading : g.loseHeading) + "</h3>" +
-              '<p class="game-modal-sub">' + escapeHtml(playerWon ? g.winSub : g.loseSub) + "</p>" +
+              '<h3 class="game-modal-title">' + escapeHtml(heading) + "</h3>" +
+              '<p class="game-modal-sub">' + escapeHtml(sub) + "</p>" +
               '<div class="game-stats-row">' +
               '<div class="game-stat-box"><div class="game-stat-val">' + escapeHtml(scoreText) + '</div><div class="game-stat-lbl">' + escapeHtml(g.statScore) + "</div></div>" +
               '<div class="game-stat-box"><div class="game-stat-val">' + escapeHtml(toLocaleNum(gameState.matchBestRally, state.lang)) + '</div><div class="game-stat-lbl">' + escapeHtml(g.statBestRally) + "</div></div>" +
@@ -2322,62 +2651,103 @@
           }
         }
 
-        function triggerJump() {
+        function triggerJumpFor(side) {
           if (gameState.mode !== "playing") return;
-          gameState.jumpBuffer = 0.12;
+          var actor = side === "player" ? gameState.player : gameState.bot;
+          actor.jumpBuffer = 0.12;
         }
 
-        function triggerHit() {
+        function triggerDashFor(side, preferredDir) {
           if (gameState.mode !== "playing") return;
-          if (gameState.phase === "serve" && gameState.server === "player") {
-            serveShuttle("player");
+          var actor = side === "player" ? gameState.player : gameState.bot;
+          var inp = side === "player" ? p1Input : p2Input;
+          if (actor.dashCooldown > 0 || actor.stamina < DASH_COST) return;
+          actor.stamina = Math.max(0, actor.stamina - DASH_COST);
+          actor.dashTimer = 0.17;
+          actor.dashCooldown = 0.36;
+          var dir = preferredDir || 0;
+          if (!dir) {
+            if (inp.keyLeft || inp.touchLeft) dir -= 1;
+            if (inp.keyRight || inp.touchRight) dir += 1;
+          }
+          if (!dir) {
+            dir = side === "player" ? 1 : -1;
+          }
+          actor.dashDir = dir;
+          actor.scaleX = 1.22;
+          actor.scaleY = 0.86;
+          spawnParticles(actor.x, actor.y - 24, 7, side === "player" ? "#38bdf8" : "#fbbf24", 150);
+          playTone(290, 0.08, "triangle", 0.08, 440);
+          updateGameHud();
+        }
+
+        function triggerHitFor(side, forceDrop) {
+          if (gameState.mode !== "playing") return;
+          var actor = side === "player" ? gameState.player : gameState.bot;
+          if (gameState.phase === "serve" && gameState.server === side) {
+            serveShuttle(side, forceDrop);
             return;
           }
-          gameState.hitBuffer = 0.14;
+          actor.dropRequested = !!forceDrop;
+          actor.hitBuffer = 0.14;
         }
 
-        function serveShuttle(who) {
+        function serveShuttle(who, forceShort) {
           gameState.phase = "rally";
           gameState.lastHitter = who;
           gameState.rally = 1;
           if (gameState.rally > gameState.matchBestRally) {
             gameState.matchBestRally = gameState.rally;
           }
-          if (who === "player") {
-            gameState.player.swingTimer = 0.24;
-            gameState.player.hitUsed = true;
-            gameState.shuttle.x = gameState.player.x + 36;
-            gameState.shuttle.y = gameState.player.y - 54;
-            gameState.shuttle.vx = 520;
-            gameState.shuttle.vy = -520;
-            gameState.shuttle.smashGlow = false;
-            spawnParticles(gameState.shuttle.x, gameState.shuttle.y, 7, "#34d399", 160);
+          var actor = who === "player" ? gameState.player : gameState.bot;
+          var inp = who === "player" ? p1Input : p2Input;
+          var dir = who === "player" ? 1 : -1;
+          var isHighFlick = inp.keyUp;
+          var isLowShort = forceShort || inp.keyDown;
+
+          actor.swingTimer = 0.24;
+          actor.hitUsed = true;
+          gameState.shuttle.x = actor.x + dir * 36;
+          gameState.shuttle.y = actor.y - 54;
+          gameState.shuttle.smashGlow = false;
+          gameState.shuttle.powerGlow = false;
+
+          if (isHighFlick) {
+            gameState.shuttle.vx = dir * 560;
+            gameState.shuttle.vy = -595;
+          } else if (isLowShort) {
+            gameState.shuttle.vx = dir * 395;
+            gameState.shuttle.vy = -370;
           } else {
-            gameState.bot.swingTimer = 0.24;
-            gameState.bot.hitUsed = true;
-            gameState.shuttle.x = gameState.bot.x - 36;
-            gameState.shuttle.y = gameState.bot.y - 54;
-            gameState.shuttle.vx = -520;
-            gameState.shuttle.vy = -515;
-            gameState.shuttle.smashGlow = false;
-            spawnParticles(gameState.shuttle.x, gameState.shuttle.y, 7, "#fbbf24", 160);
+            gameState.shuttle.vx = dir * 505;
+            gameState.shuttle.vy = -510;
           }
-          playHitFx(false);
+
+          spawnParticles(gameState.shuttle.x, gameState.shuttle.y, 7, who === "player" ? "#34d399" : "#fbbf24", 160);
+          playShotFx("clear");
           setCallout("", 0);
           updateGameHud();
         }
 
-        function awardPoint(scorer, reasonText) {
+        function awardPoint(scorer, reasonText, landX) {
           if (gameState.phase === "point_over") return;
           gameState.phase = "point_over";
-          gameState.phaseTimer = 0.85;
+          gameState.phaseTimer = 0.9;
           if (scorer === "player") {
             gameState.playerScore += 1;
           } else {
             gameState.botScore += 1;
           }
+          if (typeof landX === "number") {
+            var isIn = (landX >= LEFT_LINE_X && landX < NET_X) || (landX > NET_X && landX <= RIGHT_LINE_X);
+            gameState.landingMarker = {
+              x: Math.max(24, Math.min(GAME_W - 24, landX)),
+              inBounds: isIn,
+              timer: 0.9,
+            };
+          }
           playScoreFx(scorer === "player");
-          setCallout(reasonText, 0.85);
+          setCallout(reasonText, 0.9);
 
           if (gameState.matchBestRally > persistedStats.bestRally) {
             persistedStats.bestRally = gameState.matchBestRally;
@@ -2386,29 +2756,73 @@
 
           updateGameHud();
 
-          if (gameState.playerScore >= TARGET_POINTS || gameState.botScore >= TARGET_POINTS) {
-            gameState.winner = gameState.playerScore >= TARGET_POINTS ? "player" : "bot";
-            if (gameState.winner === "player") {
+          var winner = checkWinnerLocal(gameState.playerScore, gameState.botScore);
+          if (winner) {
+            gameState.winner = winner;
+            if (gameState.matchMode === "vsBot" && winner === "player") {
               persistedStats.wins += 1;
               saveStats(persistedStats);
             }
             setTimeout(function () {
               if (gameState.mode === "playing" && gameState.winner) {
                 gameState.mode = "gameover";
-                playWinFx(gameState.winner === "player");
+                playWinFx(gameState.matchMode === "pvp" || gameState.winner === "player");
                 syncBodyState();
                 renderGameOverlay();
                 updateGameHud();
               }
-            }, 650);
+            }, 680);
           } else {
             gameState.server = scorer;
           }
         }
 
-        function stepActor(actor, dt, moveDir, minX, maxX) {
-          var moveSpeed = actor === gameState.player ? 360 : DIFFICULTIES[gameState.difficulty].speed;
-          actor.vx = moveDir * moveSpeed;
+        function stepActor(actor, dt, moveDir, holdUp, baseSpeed, minX, maxX) {
+          if (actor.dashCooldown > 0) actor.dashCooldown = Math.max(0, actor.dashCooldown - dt);
+
+          if (actor.grounded) {
+            actor.coyoteTimer = 0.09;
+            actor.stamina = Math.min(MAX_STAMINA, actor.stamina + dt * 20);
+          } else {
+            actor.coyoteTimer = Math.max(0, actor.coyoteTimer - dt);
+            actor.stamina = Math.min(MAX_STAMINA, actor.stamina + dt * 6);
+          }
+
+          if (actor.jumpBuffer > 0) {
+            actor.jumpBuffer = Math.max(0, actor.jumpBuffer - dt);
+            if (actor.coyoteTimer > 0) {
+              actor.vy = -575;
+              actor.grounded = false;
+              actor.scaleX = 0.85;
+              actor.scaleY = 1.18;
+              actor.jumpBuffer = 0;
+              actor.coyoteTimer = 0;
+              playTone(220, 0.09, "sine", 0.07, 360);
+            }
+          }
+
+          if (!holdUp && actor.vy < -185) {
+            actor.vy *= 0.86;
+          }
+
+          if (actor.dashTimer > 0) {
+            actor.dashTimer = Math.max(0, actor.dashTimer - dt);
+            actor.vx = actor.dashDir * (baseSpeed * 2.1);
+            if (Math.random() < 0.7) {
+              actor.ghosts.push({ x: actor.x, y: actor.y, alpha: 0.48 });
+              if (actor.ghosts.length > 5) actor.ghosts.shift();
+            }
+          } else {
+            actor.vx = moveDir * baseSpeed;
+          }
+
+          for (var gIdx = actor.ghosts.length - 1; gIdx >= 0; gIdx--) {
+            actor.ghosts[gIdx].alpha -= dt * 2.2;
+            if (actor.ghosts[gIdx].alpha <= 0) {
+              actor.ghosts.splice(gIdx, 1);
+            }
+          }
+
           actor.x += actor.vx * dt;
           if (actor.x < minX) actor.x = minX;
           if (actor.x > maxX) actor.x = maxX;
@@ -2443,60 +2857,104 @@
           }
         }
 
-        function tryRacketHit(actor, side) {
+        function tryRacketHit(actor, side, inp, isBotActor) {
           var racketX = side === "player" ? actor.x + 26 : actor.x - 26;
           var racketY = actor.y - 46;
           var dx = gameState.shuttle.x - racketX;
           var dy = gameState.shuttle.y - racketY;
           var dist = Math.hypot(dx, dy);
-          if (dist > 78) return false;
+          var maxReach = actor.dashTimer > 0 ? 88 : 78;
+          if (dist > maxReach) return false;
 
-          var isAirSmash = !actor.grounded && gameState.shuttle.y < NET_TOP_Y + 18;
-          var isDrop = side === "player" && keysHeld.down && actor.grounded;
-          var diffCfg = DIFFICULTIES[gameState.difficulty];
+          var isPerfect = dist <= 36;
           var dir = side === "player" ? 1 : -1;
+          var movingForward = (side === "player" && actor.vx > 80) || (side === "bot" && actor.vx < -80);
+          var holdingDown = isBotActor ? (gameState.botShotPlan === "drop") : (inp.keyDown || actor.dropRequested);
+          var aboveNet = !actor.grounded && gameState.shuttle.y < NET_TOP_Y + 26;
+          var diffCfg = DIFFICULTIES[gameState.difficulty];
+          var g = GAME_I18N[state.lang];
 
-          if (side === "bot") {
-            isAirSmash = !actor.grounded && gameState.shuttle.y < NET_TOP_Y + 12 && Math.random() < diffCfg.smashChance;
+          var shotType = "clear";
+          if (actor.power >= MAX_POWER && (!actor.grounded || aboveNet)) {
+            shotType = "power_smash";
+          } else if (aboveNet && (!isBotActor || gameState.botShotPlan === "smash" || Math.random() < diffCfg.smashChance)) {
+            shotType = "smash";
+          } else if (holdingDown) {
+            shotType = "drop";
+          } else if (movingForward && gameState.shuttle.y > NET_TOP_Y - 35) {
+            shotType = "drive";
           }
 
-          if (isAirSmash) {
-            gameState.shuttle.vx = dir * (740 + Math.random() * 70);
-            gameState.shuttle.vy = 185 + Math.random() * 85;
+          var rallyBoost = Math.min(85, gameState.rally * 3.5);
+
+          if (shotType === "power_smash") {
+            actor.power = 0;
+            gameState.shuttle.vx = dir * (845 + rallyBoost * 0.5);
+            gameState.shuttle.vy = 215 + Math.random() * 55;
             gameState.shuttle.smashGlow = true;
-            gameState.hitstop = 0.045;
+            gameState.shuttle.powerGlow = true;
+            gameState.hitstop = 0.068;
+            gameState.shakeTrauma = 0.72;
+            actor.flashTimer = 0.1;
+            spawnShockwave(gameState.shuttle.x, gameState.shuttle.y, "#f97316", 68);
+            spawnParticles(gameState.shuttle.x, gameState.shuttle.y, 24, "#fde047", 310);
+            setCallout(g.powerSmashBanner, 0.85);
+          } else if (shotType === "smash") {
+            gameState.shuttle.vx = dir * (730 + rallyBoost * 0.45 + (isPerfect ? 40 : 0));
+            gameState.shuttle.vy = 180 + Math.random() * 75;
+            gameState.shuttle.smashGlow = true;
+            gameState.shuttle.powerGlow = false;
+            gameState.hitstop = 0.042;
             gameState.shakeTrauma = 0.45;
             actor.flashTimer = 0.06;
-            spawnParticles(gameState.shuttle.x, gameState.shuttle.y, 16, "#fcd34d", 260);
-            playHitFx(true);
-            if (side === "player") {
-              setCallout(GAME_I18N[state.lang].smashBanner, 0.7);
-            }
-          } else if (isDrop) {
-            gameState.shuttle.vx = dir * (325 + Math.random() * 40);
-            gameState.shuttle.vy = -345;
+            spawnShockwave(gameState.shuttle.x, gameState.shuttle.y, "#fde047", 44);
+            spawnParticles(gameState.shuttle.x, gameState.shuttle.y, 14, "#fcd34d", 250);
+            setCallout(g.smashBanner, 0.65);
+          } else if (shotType === "drop") {
+            var distToNetD = Math.abs(NET_X - actor.x);
+            gameState.shuttle.vx = dir * (255 + distToNetD * 0.34);
+            gameState.shuttle.vy = -345 - Math.min(40, distToNetD * 0.08);
             gameState.shuttle.smashGlow = false;
-            spawnParticles(gameState.shuttle.x, gameState.shuttle.y, 5, "#34d399", 120);
-            playHitFx(false);
+            gameState.shuttle.powerGlow = false;
+            spawnParticles(gameState.shuttle.x, gameState.shuttle.y, 6, "#38bdf8", 110);
+            if (!isBotActor) setCallout(g.dropBanner, 0.5);
+          } else if (shotType === "drive") {
+            gameState.shuttle.vx = dir * (635 + rallyBoost * 0.35);
+            gameState.shuttle.vy = -245 - Math.random() * 35;
+            gameState.shuttle.smashGlow = true;
+            gameState.shuttle.powerGlow = false;
+            gameState.shakeTrauma = Math.max(gameState.shakeTrauma, 0.18);
+            spawnParticles(gameState.shuttle.x, gameState.shuttle.y, 9, "#a7f3d0", 170);
+            if (!isBotActor) setCallout(g.driveBanner, 0.45);
           } else {
-            var spread = side === "bot" ? (Math.random() - 0.5) * diffCfg.errorSpread : 0;
-            var distToNet = Math.abs(NET_X - actor.x);
-            var baseVx = 490 + distToNet * 0.46 + spread;
-            var baseVy = -515 - Math.random() * 55;
+            var spread = isBotActor ? (Math.random() - 0.5) * diffCfg.errorSpread : 0;
+            var distToNetC = Math.abs(NET_X - actor.x);
+            var baseVx = 485 + distToNetC * 0.46 + spread + (isPerfect ? 24 : 0);
+            var baseVy = -518 - Math.random() * 52;
             gameState.shuttle.vx = dir * baseVx;
             gameState.shuttle.vy = baseVy;
             gameState.shuttle.smashGlow = false;
+            gameState.shuttle.powerGlow = false;
             spawnParticles(
               gameState.shuttle.x,
               gameState.shuttle.y,
-              6,
+              isPerfect ? 11 : 6,
               side === "player" ? "#34d399" : "#fbbf24",
-              150
+              155
             );
-            playHitFx(false);
           }
 
+          if (shotType !== "power_smash") {
+            var powerGain = (isPerfect ? 24 : 14) * (gameState.rally >= 6 ? 1.4 : 1);
+            actor.power = Math.min(MAX_POWER, actor.power + powerGain);
+            if (isPerfect && shotType === "clear" && !isBotActor) {
+              setCallout(g.perfectBanner, 0.45);
+            }
+          }
+
+          playShotFx(shotType);
           actor.hitUsed = true;
+          actor.dropRequested = false;
           gameState.lastHitter = side;
           gameState.rally += 1;
           if (gameState.rally > gameState.matchBestRally) {
@@ -2509,6 +2967,30 @@
         function updateGame(rawDt) {
           var dt = Math.min(rawDt, 0.05);
           gameState.idleTime += dt;
+
+          // Spring net sway
+          if (Math.abs(gameState.netSway) > 0.01 || Math.abs(gameState.netSwayVel) > 0.01) {
+            var springForce = -110 * gameState.netSway - 8 * gameState.netSwayVel;
+            gameState.netSwayVel += springForce * dt;
+            gameState.netSway += gameState.netSwayVel * dt;
+          }
+
+          for (var sIdx = shockwaves.length - 1; sIdx >= 0; sIdx--) {
+            var sw = shockwaves[sIdx];
+            sw.life -= dt;
+            if (sw.life <= 0) {
+              shockwaves.splice(sIdx, 1);
+            } else {
+              sw.radius = 10 + (1 - sw.life / sw.maxLife) * sw.maxRadius;
+            }
+          }
+
+          if (gameState.landingMarker) {
+            gameState.landingMarker.timer -= dt;
+            if (gameState.landingMarker.timer <= 0) {
+              gameState.landingMarker = null;
+            }
+          }
 
           for (var i = 0; i < PARTICLE_POOL_SIZE; i++) {
             var p = particles[i];
@@ -2549,42 +3031,89 @@
             return;
           }
 
-          var pDir = 0;
-          if (keysHeld.left || touchHeld.left) pDir -= 1;
-          if (keysHeld.right || touchHeld.right) pDir += 1;
+          var p1Dir = 0;
+          if (p1Input.keyLeft || p1Input.touchLeft) p1Dir -= 1;
+          if (p1Input.keyRight || p1Input.touchRight) p1Dir += 1;
+          stepActor(gameState.player, dt, p1Dir, p1Input.keyUp, 370, 44, NET_X - 28);
 
-          if (gameState.player.grounded) {
-            gameState.coyoteTimer = 0.09;
-          } else {
-            gameState.coyoteTimer = Math.max(0, gameState.coyoteTimer - dt);
-          }
-
-          if (gameState.jumpBuffer > 0) {
-            gameState.jumpBuffer = Math.max(0, gameState.jumpBuffer - dt);
-            if (gameState.coyoteTimer > 0) {
-              gameState.player.vy = -565;
-              gameState.player.grounded = false;
-              gameState.player.scaleX = 0.85;
-              gameState.player.scaleY = 1.18;
-              gameState.jumpBuffer = 0;
-              gameState.coyoteTimer = 0;
-              playTone(220, 0.09, "sine", 0.07, 360);
-            }
-          }
-
-          if (!keysHeld.up && gameState.player.vy < -180) {
-            gameState.player.vy *= 0.86;
-          }
-
-          stepActor(gameState.player, dt, pDir, 44, NET_X - 28);
-
-          if (gameState.hitBuffer > 0) {
-            gameState.hitBuffer = Math.max(0, gameState.hitBuffer - dt);
+          if (gameState.player.hitBuffer > 0) {
+            gameState.player.hitBuffer = Math.max(0, gameState.player.hitBuffer - dt);
             if (gameState.player.swingTimer <= 0.04) {
               gameState.player.swingTimer = 0.24;
               gameState.player.hitUsed = false;
-              gameState.hitBuffer = 0;
+              gameState.player.hitBuffer = 0;
             }
+          }
+
+          if (gameState.matchMode === "pvp") {
+            var p2Dir = 0;
+            if (p2Input.keyLeft || p2Input.touchLeft) p2Dir -= 1;
+            if (p2Input.keyRight || p2Input.touchRight) p2Dir += 1;
+            stepActor(gameState.bot, dt, p2Dir, p2Input.keyUp, 370, NET_X + 28, GAME_W - 44);
+
+            if (gameState.bot.hitBuffer > 0) {
+              gameState.bot.hitBuffer = Math.max(0, gameState.bot.hitBuffer - dt);
+              if (gameState.bot.swingTimer <= 0.04) {
+                gameState.bot.swingTimer = 0.24;
+                gameState.bot.hitUsed = false;
+                gameState.bot.hitBuffer = 0;
+              }
+            }
+          } else {
+            // Tactical Bot AI
+            var diff = DIFFICULTIES[gameState.difficulty];
+            gameState.botReactTimer -= dt;
+            if (gameState.botReactTimer <= 0) {
+              gameState.botReactTimer = diff.reaction;
+              if (gameState.shuttle.vx > 0 || gameState.shuttle.x > NET_X - 35) {
+                var timeEst = Math.max(0.1, (GROUND_Y - 50 - gameState.shuttle.y) / Math.max(155, Math.abs(gameState.shuttle.vy) + 215));
+                var predX = gameState.shuttle.x + gameState.shuttle.vx * Math.min(0.46, timeEst);
+                gameState.botTargetX = Math.max(NET_X + 34, Math.min(RIGHT_LINE_X - 18, predX + 18));
+
+                // Pick tactical shot plan
+                if (gameState.player.x < 185 && Math.random() < diff.dropChance) {
+                  gameState.botShotPlan = "drop";
+                } else if (gameState.shuttle.y < NET_TOP_Y - 12 && Math.random() < diff.smashChance) {
+                  gameState.botShotPlan = "smash";
+                } else {
+                  gameState.botShotPlan = "clear";
+                }
+              } else {
+                gameState.botTargetX = 665;
+                gameState.botShotPlan = "clear";
+              }
+            }
+
+            var botDir = 0;
+            var botGap = gameState.botTargetX - gameState.bot.x;
+            if (botGap > 10) botDir = 1;
+            else if (botGap < -10) botDir = -1;
+
+            if (
+              Math.abs(botGap) > 135 &&
+              gameState.shuttle.x > NET_X + 20 &&
+              gameState.bot.stamina >= DASH_COST &&
+              gameState.bot.dashCooldown <= 0 &&
+              Math.random() < diff.dashChance * 0.25
+            ) {
+              triggerDashFor("bot", botDir);
+            }
+
+            if (
+              gameState.bot.grounded &&
+              gameState.shuttle.x > NET_X + 20 &&
+              gameState.shuttle.y < NET_TOP_Y - 10 &&
+              gameState.shuttle.y > 160 &&
+              Math.abs(gameState.shuttle.x - gameState.bot.x) < 78 &&
+              (gameState.bot.power >= MAX_POWER || Math.random() < diff.smashChance)
+            ) {
+              gameState.bot.vy = -555;
+              gameState.bot.grounded = false;
+              gameState.bot.scaleX = 0.85;
+              gameState.bot.scaleY = 1.18;
+            }
+
+            stepActor(gameState.bot, dt, botDir, true, diff.speed, NET_X + 28, GAME_W - 44);
           }
 
           if (gameState.phase === "serve") {
@@ -2594,63 +3123,37 @@
             } else {
               gameState.shuttle.x = gameState.bot.x - 34;
               gameState.shuttle.y = gameState.bot.y - 52;
-              gameState.phaseTimer -= dt;
-              if (gameState.phaseTimer <= 0) {
-                serveShuttle("bot");
+              if (gameState.matchMode === "vsBot") {
+                gameState.phaseTimer -= dt;
+                if (gameState.phaseTimer <= 0) {
+                  serveShuttle("bot", Math.random() < 0.28);
+                }
               }
             }
             return;
           }
 
-          if (gameState.player.swingTimer > 0.07 && !gameState.player.hitUsed) {
-            tryRacketHit(gameState.player, "player");
+          if (gameState.player.swingTimer > 0.06 && !gameState.player.hitUsed) {
+            tryRacketHit(gameState.player, "player", p1Input, false);
           }
 
-          var diff = DIFFICULTIES[gameState.difficulty];
-          gameState.botReactTimer -= dt;
-          if (gameState.botReactTimer <= 0) {
-            gameState.botReactTimer = diff.reaction;
-            if (gameState.shuttle.vx > 0 || gameState.shuttle.x > NET_X - 40) {
-              var timeEst = Math.max(0.1, (GROUND_Y - 50 - gameState.shuttle.y) / Math.max(160, Math.abs(gameState.shuttle.vy) + 220));
-              var predX = gameState.shuttle.x + gameState.shuttle.vx * Math.min(0.45, timeEst);
-              gameState.botTargetX = Math.max(NET_X + 34, Math.min(RIGHT_LINE_X - 18, predX + 18));
-            } else {
-              gameState.botTargetX = 670;
+          if (gameState.matchMode === "vsBot") {
+            if (
+              gameState.lastHitter === "player" &&
+              gameState.bot.swingTimer <= 0 &&
+              gameState.shuttle.x > NET_X + 4 &&
+              Math.hypot(gameState.shuttle.x - (gameState.bot.x - 24), gameState.shuttle.y - (gameState.bot.y - 46)) < 78
+            ) {
+              gameState.bot.swingTimer = 0.24;
+              gameState.bot.hitUsed = false;
             }
-          }
-
-          var botDir = 0;
-          if (gameState.bot.x < gameState.botTargetX - 10) botDir = 1;
-          else if (gameState.bot.x > gameState.botTargetX + 10) botDir = -1;
-
-          if (
-            gameState.bot.grounded &&
-            gameState.shuttle.x > NET_X + 20 &&
-            gameState.shuttle.y < NET_TOP_Y - 10 &&
-            gameState.shuttle.y > 165 &&
-            Math.abs(gameState.shuttle.x - gameState.bot.x) < 75 &&
-            Math.random() < diff.smashChance
-          ) {
-            gameState.bot.vy = -540;
-            gameState.bot.grounded = false;
-            gameState.bot.scaleX = 0.85;
-            gameState.bot.scaleY = 1.18;
-          }
-
-          stepActor(gameState.bot, dt, botDir, NET_X + 28, GAME_W - 44);
-
-          if (
-            gameState.lastHitter === "player" &&
-            gameState.bot.swingTimer <= 0 &&
-            gameState.shuttle.x > NET_X + 6 &&
-            Math.hypot(gameState.shuttle.x - (gameState.bot.x - 24), gameState.shuttle.y - (gameState.bot.y - 46)) < 76
-          ) {
-            gameState.bot.swingTimer = 0.24;
-            gameState.bot.hitUsed = false;
-          }
-
-          if (gameState.bot.swingTimer > 0.07 && !gameState.bot.hitUsed) {
-            tryRacketHit(gameState.bot, "bot");
+            if (gameState.bot.swingTimer > 0.06 && !gameState.bot.hitUsed) {
+              tryRacketHit(gameState.bot, "bot", p2Input, true);
+            }
+          } else {
+            if (gameState.bot.swingTimer > 0.06 && !gameState.bot.hitUsed) {
+              tryRacketHit(gameState.bot, "bot", p2Input, false);
+            }
           }
 
           var damping = Math.exp(-1.42 * dt);
@@ -2670,7 +3173,7 @@
           }
 
           gameState.shuttle.trail.push({ x: gameState.shuttle.x, y: gameState.shuttle.y });
-          if (gameState.shuttle.trail.length > 9) {
+          if (gameState.shuttle.trail.length > (gameState.shuttle.powerGlow ? 14 : 10)) {
             gameState.shuttle.trail.shift();
           }
 
@@ -2679,11 +3182,13 @@
             (prevX >= NET_X && gameState.shuttle.x <= NET_X) ||
             Math.abs(gameState.shuttle.x - NET_X) < 7;
           if (crossedNet && gameState.shuttle.y >= NET_TOP_Y) {
-            if (gameState.shuttle.y <= NET_TOP_Y + 12 && gameState.shuttle.vy < 40) {
-              gameState.shuttle.vy = -120;
+            gameState.netSwayVel += (gameState.shuttle.vx > 0 ? 90 : -90);
+            if (gameState.shuttle.y <= NET_TOP_Y + 13 && gameState.shuttle.vy < 45) {
+              gameState.shuttle.vy = -125;
               gameState.shuttle.vx *= 0.65;
+              playTone(390, 0.05, "sine", 0.06, 280);
             } else {
-              gameState.shuttle.vx = gameState.lastHitter === "player" ? -85 : 85;
+              gameState.shuttle.vx = gameState.lastHitter === "player" ? -88 : 88;
               gameState.shuttle.vy = 140;
               gameState.shuttle.x = NET_X + (gameState.lastHitter === "player" ? -10 : 10);
               playTone(150, 0.08, "sine", 0.1, 90);
@@ -2693,7 +3198,7 @@
           if (gameState.shuttle.x < 14 || gameState.shuttle.x > GAME_W - 14) {
             var g = GAME_I18N[state.lang];
             var scorer = gameState.lastHitter === "player" ? "bot" : "player";
-            awardPoint(scorer, g.pointOut);
+            awardPoint(scorer, g.pointOut, gameState.shuttle.x);
             return;
           }
 
@@ -2705,16 +3210,27 @@
             var inRight = gx > NET_X && gx <= RIGHT_LINE_X;
 
             if (inLeft) {
-              spawnParticles(gx, GROUND_Y - 6, 10, "#fbbf24", 140);
-              awardPoint("bot", gameState.lastHitter === "bot" ? gText.pointIn : gText.pointNet);
+              spawnParticles(gx, GROUND_Y - 6, 10, "#fbbf24", 145);
+              awardPoint("bot", gameState.lastHitter === "bot" ? gText.pointIn : gText.pointNet, gx);
             } else if (inRight) {
               spawnParticles(gx, GROUND_Y - 6, 12, "#34d399", 160);
-              awardPoint("player", gameState.lastHitter === "player" ? gText.pointIn : gText.pointNet);
+              awardPoint("player", gameState.lastHitter === "player" ? gText.pointIn : gText.pointNet, gx);
             } else {
               spawnParticles(gx, GROUND_Y - 6, 10, "#f87171", 140);
               var outScorer = gameState.lastHitter === "player" ? "bot" : "player";
-              awardPoint(outScorer, gText.pointOut);
+              awardPoint(outScorer, gText.pointOut, gx);
             }
+          }
+
+          var p1StamPct = Math.round(gameState.player.stamina);
+          if (gameState._lastP1Stam !== p1StamPct) {
+            gameState._lastP1Stam = p1StamPct;
+            gameEls.hudP1StaminaBar.style.width = p1StamPct + "%";
+          }
+          var p2StamPct = Math.round(gameState.bot.stamina);
+          if (gameState._lastP2Stam !== p2StamPct) {
+            gameState._lastP2Stam = p2StamPct;
+            gameEls.hudP2StaminaBar.style.width = p2StamPct + "%";
           }
         }
 
@@ -2725,8 +3241,30 @@
           var accent = isPlayer ? "#ecfdf5" : "#fef3c7";
           var darkTrim = "#0f172a";
 
+          // Dash ghosts
+          for (var gi = 0; gi < actor.ghosts.length; gi++) {
+            var gh = actor.ghosts[gi];
+            ctx.save();
+            ctx.globalAlpha = gh.alpha * 0.45;
+            ctx.fillStyle = isPlayer ? "#34d399" : "#fbbf24";
+            ctx.beginPath();
+            ctx.roundRect(gh.x - 13, gh.y - 54, 26, 32, 7);
+            ctx.fill();
+            ctx.restore();
+          }
+
           ctx.save();
           ctx.translate(actor.x, actor.y);
+
+          // Power-ready golden aura ring
+          if (actor.power >= MAX_POWER) {
+            var pulse = 1 + Math.sin(gameState.idleTime * 8) * 0.1;
+            ctx.strokeStyle = "rgba(250, 204, 21, 0.72)";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.ellipse(0, GROUND_Y - actor.y + 3, 28 * pulse, 8 * pulse, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
 
           var heightRatio = Math.max(0.35, 1 - (GROUND_Y - actor.y) / 180);
           ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
@@ -2734,6 +3272,17 @@
           ctx.ellipse(0, GROUND_Y - actor.y + 2, 22 * heightRatio, 6 * heightRatio, 0, 0, Math.PI * 2);
           ctx.fill();
 
+          // Subtle diegetic stamina arc when depleted
+          if (actor.stamina < 95) {
+            ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
+            ctx.fillRect(-16, 7, 32, 4);
+            ctx.fillStyle = actor.stamina < DASH_COST ? "#f87171" : "#38bdf8";
+            ctx.fillRect(-16, 7, 32 * (actor.stamina / MAX_STAMINA), 4);
+          }
+
+          // Subtle lean toward velocity
+          var lean = Math.max(-0.14, Math.min(0.14, actor.vx * 0.00028));
+          ctx.rotate(lean);
           ctx.scale(actor.scaleX, actor.scaleY);
 
           var legOffset = Math.sin(actor.stride) * 7;
@@ -2778,7 +3327,7 @@
           var idleBob = Math.sin(gameState.idleTime * 4 + (isPlayer ? 0 : 2)) * 0.08;
           var racketAngle =
             actor.swingTimer > 0
-              ? dir * (-1.3 + swingProgress * 2.5)
+              ? dir * (-1.35 + swingProgress * 2.6)
               : dir * (0.4 + idleBob);
 
           ctx.save();
@@ -2799,9 +3348,9 @@
           ctx.lineTo(dir * 26, -24);
           ctx.stroke();
 
-          ctx.strokeStyle = primary;
+          ctx.strokeStyle = actor.power >= MAX_POWER ? "#fde047" : primary;
           ctx.lineWidth = 2.5;
-          ctx.fillStyle = "rgba(255,255,255,0.16)";
+          ctx.fillStyle = "rgba(255,255,255,0.18)";
           ctx.beginPath();
           ctx.ellipse(dir * 32, -30, 8, 11, dir * 0.7, 0, Math.PI * 2);
           ctx.fill();
@@ -2816,12 +3365,15 @@
 
           for (var i = 0; i < s.trail.length; i++) {
             var pt = s.trail[i];
-            var alpha = ((i + 1) / s.trail.length) * (s.smashGlow ? 0.45 : 0.22);
-            ctx.fillStyle = s.smashGlow
-              ? "rgba(251, 191, 36, " + alpha + ")"
-              : "rgba(52, 211, 153, " + alpha + ")";
+            var ratio = (i + 1) / s.trail.length;
+            var alpha = ratio * (s.powerGlow ? 0.7 : (s.smashGlow ? 0.45 : 0.22));
+            ctx.fillStyle = s.powerGlow
+              ? "rgba(249, 115, 22, " + alpha + ")"
+              : (s.smashGlow
+                ? "rgba(251, 191, 36, " + alpha + ")"
+                : (gameState.rally >= 5 ? "rgba(56, 189, 248, " + alpha + ")" : "rgba(52, 211, 153, " + alpha + ")"));
             ctx.beginPath();
-            ctx.arc(pt.x, pt.y, 2 + (i / s.trail.length) * 3, 0, Math.PI * 2);
+            ctx.arc(pt.x, pt.y, 2 + ratio * (s.powerGlow ? 5 : 3), 0, Math.PI * 2);
             ctx.fill();
           }
 
@@ -2829,7 +3381,7 @@
           ctx.translate(s.x, s.y);
           ctx.rotate(s.angle);
 
-          ctx.fillStyle = s.smashGlow ? "#fef08a" : "#ffffff";
+          ctx.fillStyle = s.powerGlow ? "#fed7aa" : (s.smashGlow ? "#fef08a" : "#ffffff");
           ctx.strokeStyle = "#0f172a";
           ctx.lineWidth = 1.2;
           ctx.beginPath();
@@ -2842,7 +3394,7 @@
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = "#10b981";
+          ctx.fillStyle = s.powerGlow ? "#ef4444" : "#10b981";
           ctx.beginPath();
           ctx.arc(3, 0, 4.5, 0, Math.PI * 2);
           ctx.fill();
@@ -2855,7 +3407,7 @@
           ctx.save();
 
           if (gameState.shakeTrauma > 0) {
-            var mag = gameState.shakeTrauma * gameState.shakeTrauma * 9;
+            var mag = gameState.shakeTrauma * gameState.shakeTrauma * 11;
             ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
           }
 
@@ -2865,7 +3417,7 @@
           ctx.fillStyle = bgGrad;
           ctx.fillRect(0, 0, GAME_W, GROUND_Y);
 
-          ctx.fillStyle = "rgba(52, 211, 153, 0.04)";
+          ctx.fillStyle = "rgba(52, 211, 153, 0.045)";
           ctx.beginPath();
           ctx.moveTo(160, 0);
           ctx.lineTo(40, GROUND_Y);
@@ -2893,6 +3445,10 @@
           ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
           ctx.fillRect(240, GROUND_Y + 2, 3, 18);
           ctx.fillRect(660, GROUND_Y + 2, 3, 18);
+          // Front service lines
+          ctx.fillStyle = "rgba(255, 255, 255, 0.4)";
+          ctx.fillRect(355, GROUND_Y + 2, 2, 18);
+          ctx.fillRect(545, GROUND_Y + 2, 2, 18);
 
           ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
           ctx.font = "600 11px sans-serif";
@@ -2902,24 +3458,63 @@
           ctx.fillText("IN", 645, GROUND_Y + 42);
           ctx.fillText("OUT", 868, GROUND_Y + 42);
 
-          ctx.fillStyle = "#94a3b8";
-          ctx.fillRect(NET_X - 3, NET_TOP_Y - 2, 6, GROUND_Y - NET_TOP_Y + 2);
+          // Floor landing indicator
+          if (gameState.landingMarker) {
+            var lm = gameState.landingMarker;
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, lm.timer * 1.4);
+            ctx.strokeStyle = lm.inBounds ? "#34d399" : "#f87171";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(lm.x, GROUND_Y + 10, 18, 5, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = lm.inBounds ? "#34d399" : "#f87171";
+            ctx.font = "800 11px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(lm.inBounds ? "IN" : "OUT", lm.x, GROUND_Y - 12);
+            ctx.restore();
+          }
 
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+          // Swaying Net
+          var sway = gameState.netSway;
+          ctx.fillStyle = "#94a3b8";
+          ctx.beginPath();
+          ctx.moveTo(NET_X - 3 + sway, NET_TOP_Y - 2);
+          ctx.lineTo(NET_X + 3 + sway, NET_TOP_Y - 2);
+          ctx.lineTo(NET_X + 3, GROUND_Y);
+          ctx.lineTo(NET_X - 3, GROUND_Y);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
           ctx.lineWidth = 1;
           for (var ny = NET_TOP_Y + 8; ny < GROUND_Y; ny += 10) {
+            var tRatio = 1 - (ny - NET_TOP_Y) / (GROUND_Y - NET_TOP_Y);
+            var nxOffset = sway * tRatio;
             ctx.beginPath();
-            ctx.moveTo(NET_X - 2, ny);
-            ctx.lineTo(NET_X + 2, ny);
+            ctx.moveTo(NET_X - 2 + nxOffset, ny);
+            ctx.lineTo(NET_X + 2 + nxOffset, ny);
             ctx.stroke();
           }
 
           ctx.fillStyle = "#f8fafc";
-          ctx.fillRect(NET_X - 4, NET_TOP_Y - 2, 8, 10);
+          ctx.fillRect(NET_X - 4 + sway, NET_TOP_Y - 2, 8, 10);
 
           drawPlayerFigure(gameState.player, "player");
           drawPlayerFigure(gameState.bot, "bot");
           drawShuttlecock();
+
+          for (var swi = 0; swi < shockwaves.length; swi++) {
+            var sw = shockwaves[swi];
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife) * 0.75;
+            ctx.strokeStyle = sw.color;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
 
           for (var pi = 0; pi < PARTICLE_POOL_SIZE; pi++) {
             var pt = particles[pi];
@@ -2949,6 +3544,14 @@
         });
 
         gameEls.modal.addEventListener("click", function (event) {
+          var modeBtn = event.target.closest("button[data-mode]");
+          if (modeBtn) {
+            gameState.matchMode = modeBtn.getAttribute("data-mode") || "vsBot";
+            syncBodyState();
+            updateGameHud();
+            renderGameOverlay();
+            return;
+          }
           var diffBtn = event.target.closest("button[data-diff]");
           if (diffBtn) {
             gameState.difficulty = diffBtn.getAttribute("data-diff") || "medium";
@@ -2990,19 +3593,19 @@
         });
 
         gameEls.canvas.addEventListener("pointerdown", function () {
-          if (gameState.mode === "playing") {
-            triggerHit();
+          if (gameState.mode === "playing" && gameState.matchMode === "vsBot") {
+            triggerHitFor("player", false);
           }
         });
 
-        function bindHoldTouch(btn, keyName) {
+        function bindHoldTouch(btn, bucket, propName) {
           btn.addEventListener("pointerdown", function (e) {
             e.preventDefault();
-            touchHeld[keyName] = true;
+            bucket[propName] = true;
             btn.setAttribute("data-active", "true");
           });
           var release = function () {
-            touchHeld[keyName] = false;
+            bucket[propName] = false;
             btn.removeAttribute("data-active");
           };
           btn.addEventListener("pointerup", release);
@@ -3010,32 +3613,38 @@
           btn.addEventListener("pointerleave", release);
         }
 
-        bindHoldTouch(gameEls.touchLeftBtn, "left");
-        bindHoldTouch(gameEls.touchRightBtn, "right");
+        function bindTapTouch(btn, handler) {
+          btn.addEventListener("pointerdown", function (e) {
+            e.preventDefault();
+            btn.setAttribute("data-active", "true");
+            handler();
+          });
+          var release = function () {
+            btn.removeAttribute("data-active");
+          };
+          btn.addEventListener("pointerup", release);
+          btn.addEventListener("pointercancel", release);
+          btn.addEventListener("pointerleave", release);
+        }
 
-        gameEls.touchJumpBtn.addEventListener("pointerdown", function (e) {
-          e.preventDefault();
-          gameEls.touchJumpBtn.setAttribute("data-active", "true");
-          triggerJump();
-        });
-        gameEls.touchJumpBtn.addEventListener("pointerup", function () {
-          gameEls.touchJumpBtn.removeAttribute("data-active");
-        });
-        gameEls.touchJumpBtn.addEventListener("pointercancel", function () {
-          gameEls.touchJumpBtn.removeAttribute("data-active");
-        });
+        // Solo touch controls
+        bindHoldTouch(gameEls.touchLeftBtn, p1Input, "touchLeft");
+        bindHoldTouch(gameEls.touchRightBtn, p1Input, "touchRight");
+        bindTapTouch(gameEls.touchDashBtn, function () { triggerDashFor("player", 0); });
+        bindTapTouch(gameEls.touchDropBtn, function () { triggerHitFor("player", true); });
+        bindTapTouch(gameEls.touchJumpBtn, function () { triggerJumpFor("player"); });
+        bindTapTouch(gameEls.touchHitBtn, function () { triggerHitFor("player", false); });
 
-        gameEls.touchHitBtn.addEventListener("pointerdown", function (e) {
-          e.preventDefault();
-          gameEls.touchHitBtn.setAttribute("data-active", "true");
-          triggerHit();
-        });
-        gameEls.touchHitBtn.addEventListener("pointerup", function () {
-          gameEls.touchHitBtn.removeAttribute("data-active");
-        });
-        gameEls.touchHitBtn.addEventListener("pointercancel", function () {
-          gameEls.touchHitBtn.removeAttribute("data-active");
-        });
+        // 2P PvP split touch controls
+        bindHoldTouch(gameEls.p1LeftBtn, p1Input, "touchLeft");
+        bindHoldTouch(gameEls.p1RightBtn, p1Input, "touchRight");
+        bindTapTouch(gameEls.p1JumpBtn, function () { triggerJumpFor("player"); });
+        bindTapTouch(gameEls.p1HitBtn, function () { triggerHitFor("player", false); });
+
+        bindHoldTouch(gameEls.p2LeftBtn, p2Input, "touchLeft");
+        bindHoldTouch(gameEls.p2RightBtn, p2Input, "touchRight");
+        bindTapTouch(gameEls.p2JumpBtn, function () { triggerJumpFor("bot"); });
+        bindTapTouch(gameEls.p2HitBtn, function () { triggerHitFor("bot", false); });
 
         window.addEventListener("keydown", function (e) {
           if (!gameState.isOpen) return;
@@ -3077,39 +3686,102 @@
 
           if (gameState.mode !== "playing") return;
 
-          if (e.code === "ArrowLeft" || e.code === "KeyA") {
-            e.preventDefault();
-            keysHeld.left = true;
-          } else if (e.code === "ArrowRight" || e.code === "KeyD") {
-            e.preventDefault();
-            keysHeld.right = true;
-          } else if (e.code === "ArrowUp" || e.code === "KeyW") {
-            e.preventDefault();
-            if (!keysHeld.up) triggerJump();
-            keysHeld.up = true;
-          } else if (e.code === "ArrowDown" || e.code === "KeyS") {
-            e.preventDefault();
-            keysHeld.down = true;
-          } else if (e.code === "Space" || e.code === "KeyJ") {
-            e.preventDefault();
-            if (!e.repeat) triggerHit();
+          if (gameState.matchMode === "vsBot") {
+            if (e.code === "ArrowLeft" || e.code === "KeyA") {
+              e.preventDefault();
+              p1Input.keyLeft = true;
+            } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+              e.preventDefault();
+              p1Input.keyRight = true;
+            } else if (e.code === "ArrowUp" || e.code === "KeyW") {
+              e.preventDefault();
+              if (!p1Input.keyUp) triggerJumpFor("player");
+              p1Input.keyUp = true;
+            } else if (e.code === "ArrowDown" || e.code === "KeyS") {
+              e.preventDefault();
+              p1Input.keyDown = true;
+            } else if (e.code === "Space" || e.code === "KeyJ") {
+              e.preventDefault();
+              if (!e.repeat) triggerHitFor("player", false);
+            } else if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyQ" || e.code === "KeyE") {
+              e.preventDefault();
+              if (!e.repeat) triggerDashFor("player", 0);
+            }
+          } else {
+            // 2P PvP Controls
+            if (e.code === "KeyA") {
+              e.preventDefault();
+              p1Input.keyLeft = true;
+            } else if (e.code === "KeyD") {
+              e.preventDefault();
+              p1Input.keyRight = true;
+            } else if (e.code === "KeyW") {
+              e.preventDefault();
+              if (!p1Input.keyUp) triggerJumpFor("player");
+              p1Input.keyUp = true;
+            } else if (e.code === "KeyS") {
+              e.preventDefault();
+              p1Input.keyDown = true;
+            } else if (e.code === "Space" || e.code === "KeyF") {
+              e.preventDefault();
+              if (!e.repeat) triggerHitFor("player", false);
+            } else if (e.code === "ShiftLeft" || e.code === "KeyQ") {
+              e.preventDefault();
+              if (!e.repeat) triggerDashFor("player", 0);
+            } else if (e.code === "ArrowLeft") {
+              e.preventDefault();
+              p2Input.keyLeft = true;
+            } else if (e.code === "ArrowRight") {
+              e.preventDefault();
+              p2Input.keyRight = true;
+            } else if (e.code === "ArrowUp") {
+              e.preventDefault();
+              if (!p2Input.keyUp) triggerJumpFor("bot");
+              p2Input.keyUp = true;
+            } else if (e.code === "ArrowDown") {
+              e.preventDefault();
+              p2Input.keyDown = true;
+            } else if (e.code === "Enter" || e.code === "KeyK" || e.code === "Numpad0") {
+              e.preventDefault();
+              if (!e.repeat) triggerHitFor("bot", false);
+            } else if (e.code === "ShiftRight" || e.code === "KeyL") {
+              e.preventDefault();
+              if (!e.repeat) triggerDashFor("bot", 0);
+            }
           }
         });
 
         window.addEventListener("keyup", function (e) {
-          if (e.code === "ArrowLeft" || e.code === "KeyA") keysHeld.left = false;
-          if (e.code === "ArrowRight" || e.code === "KeyD") keysHeld.right = false;
-          if (e.code === "ArrowUp" || e.code === "KeyW") keysHeld.up = false;
-          if (e.code === "ArrowDown" || e.code === "KeyS") keysHeld.down = false;
+          if (e.code === "KeyA") p1Input.keyLeft = false;
+          if (e.code === "KeyD") p1Input.keyRight = false;
+          if (e.code === "KeyW") p1Input.keyUp = false;
+          if (e.code === "KeyS") p1Input.keyDown = false;
+
+          if (gameState.matchMode === "vsBot") {
+            if (e.code === "ArrowLeft") p1Input.keyLeft = false;
+            if (e.code === "ArrowRight") p1Input.keyRight = false;
+            if (e.code === "ArrowUp") p1Input.keyUp = false;
+            if (e.code === "ArrowDown") p1Input.keyDown = false;
+          } else {
+            if (e.code === "ArrowLeft") p2Input.keyLeft = false;
+            if (e.code === "ArrowRight") p2Input.keyRight = false;
+            if (e.code === "ArrowUp") p2Input.keyUp = false;
+            if (e.code === "ArrowDown") p2Input.keyDown = false;
+          }
         });
 
+        function clearBucket(bucket) {
+          bucket.keyLeft = false;
+          bucket.keyRight = false;
+          bucket.keyUp = false;
+          bucket.keyDown = false;
+          bucket.touchLeft = false;
+          bucket.touchRight = false;
+        }
+
         function clearAllInputs() {
-          keysHeld.left = false;
-          keysHeld.right = false;
-          keysHeld.up = false;
-          keysHeld.down = false;
-          touchHeld.left = false;
-          touchHeld.right = false;
+          clearBucket(p1Input);
+          clearBucket(p2Input);
         }
 
         window.addEventListener("blur", clearAllInputs);
