@@ -1,0 +1,6 @@
+{
+  "name": "ব্যাডমিন্টন খেলার মাঠের নিয়মাবলী",
+  "description": "স্থানীয় ব্যাডমিন্টন খেলার মাঠের অফিসিয়াল নিয়মাবলী ও পরিচালনা নির্দেশিকা (বাংলা ও ইংরেজি)।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

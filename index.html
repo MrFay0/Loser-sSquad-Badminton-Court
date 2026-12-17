@@ -1,0 +1,3147 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ব্যাডমিন্টন খেলার মাঠের নিয়মাবলী</title>
+    <meta
+      name="description"
+      content="স্থানীয় ব্যাডমিন্টন খেলার মাঠের অফিসিয়াল নিয়মাবলী: ফি, ম্যাচ পয়েন্ট, আচরণবিধি, সময়সীমা ও পরিচ্ছন্নতা নির্দেশিকা।"
+    />
+    <meta property="og:title" content="ব্যাডমিন্টন খেলার মাঠের নিয়মাবলী" />
+    <meta
+      property="og:description"
+      content="সবাই মিলে নিয়ম মানি, সুন্দর পরিবেশে খেলা খেলি — স্থানীয় ব্যাডমিন্টন খেলার মাঠের অফিসিয়াল নিয়মাবলী।"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0B162C" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-canvas: #f3f6f5;
+        --bg-card: #ffffff;
+        --bg-subtle: #e9efed;
+        --bg-navy: #0b162c;
+        --bg-navy-panel: #10203e;
+        --border-subtle: #dde5e2;
+        --border-strong: #c5d1cd;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --teal-primary: #0d7a5f;
+        --teal-hover: #095c48;
+        --teal-soft: #e6f4ef;
+        --teal-bright: #34d399;
+        --amber-accent: #b45309;
+        --amber-soft: #fef3c7;
+        --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+        --shadow-card-hover: 0 10px 24px -10px rgba(15, 23, 42, 0.1);
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 18px;
+        --font-sans: "Hind Siliguri", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --transition-fast: 160ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        line-height: 1.65;
+        font-size: 16px;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      button {
+        font-family: inherit;
+      }
+
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--teal-primary);
+        outline-offset: 2px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1140px;
+        margin-inline: auto;
+        padding-inline: 16px;
+      }
+
+      @media (min-width: 640px) {
+        .container {
+          padding-inline: 24px;
+        }
+      }
+
+      /* Clean Light Sticky Top Bar (<= 56px, 3-zone contract) */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background-color: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        height: 54px;
+      }
+
+      .brand-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text-primary);
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 16px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background-color: var(--teal-primary);
+        color: #ffffff;
+        flex-shrink: 0;
+      }
+
+      .topbar-nav {
+        display: none;
+        align-items: center;
+        gap: 22px;
+      }
+
+      @media (min-width: 960px) {
+        .topbar-nav {
+          display: flex;
+        }
+      }
+
+      .topbar-nav a {
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: color var(--transition-fast);
+      }
+
+      .topbar-nav a:hover {
+        color: var(--teal-primary);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .lang-switch {
+        display: inline-flex;
+        align-items: center;
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-subtle);
+        border-radius: 9px;
+        padding: 3px;
+        flex-shrink: 0;
+      }
+
+      .lang-btn {
+        min-height: 34px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+      }
+
+      .lang-btn[aria-pressed="true"] {
+        background-color: var(--bg-navy);
+        color: #ffffff;
+      }
+
+      .lang-btn:hover:not([aria-pressed="true"]) {
+        color: var(--text-primary);
+      }
+
+      /* Asymmetric 2-Column Editorial Hero */
+      .hero-wrap {
+        padding-block: 24px 12px;
+      }
+
+      @media (min-width: 900px) {
+        .hero-wrap {
+          padding-block: 36px 20px;
+        }
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        align-items: stretch;
+      }
+
+      @media (min-width: 960px) {
+        .hero-grid {
+          grid-template-columns: 1.05fr 1.15fr;
+          gap: 28px;
+        }
+      }
+
+      .hero-intro {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 28px 24px;
+        border-radius: var(--radius-lg);
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        box-shadow: var(--shadow-card);
+      }
+
+      @media (min-width: 768px) {
+        .hero-intro {
+          padding: 36px 34px;
+        }
+      }
+
+      .hero-eyebrow {
+        margin: 0 0 10px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--teal-primary);
+        letter-spacing: 0.01em;
+      }
+
+      .hero-title {
+        margin: 0;
+        font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+        font-weight: 700;
+        line-height: 1.22;
+        text-wrap: balance;
+        max-width: 19ch;
+        color: var(--text-primary);
+      }
+
+      .hero-tagline {
+        margin: 14px 0 0;
+        font-size: clamp(1rem, 1.8vw, 1.125rem);
+        font-weight: 500;
+        color: var(--text-secondary);
+        max-width: 44ch;
+      }
+
+      .hero-cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 24px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 18px;
+        border-radius: var(--radius-sm);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn-primary {
+        background-color: var(--teal-primary);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover {
+        background-color: var(--teal-hover);
+      }
+
+      .btn-ghost {
+        background-color: var(--bg-canvas);
+        border-color: var(--border-strong);
+        color: var(--text-primary);
+      }
+
+      .btn-ghost:hover {
+        background-color: var(--bg-subtle);
+      }
+
+      .btn-navy-secondary {
+        background-color: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+      }
+
+      .btn-navy-secondary:hover {
+        background-color: rgba(255, 255, 255, 0.18);
+      }
+
+      /* Right Hero Panel: Architectural Court Key-Facts Scoreboard */
+      .court-placard {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 24px;
+        border-radius: var(--radius-lg);
+        background: linear-gradient(155deg, #0b162c 0%, #112444 65%, #0c353d 100%);
+        color: #f8fafc;
+        overflow: hidden;
+        border: 1px solid #16294b;
+      }
+
+      @media (min-width: 768px) {
+        .court-placard {
+          padding: 28px;
+        }
+      }
+
+      .placard-lines {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.08;
+      }
+
+      .placard-header {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 14px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .placard-title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--teal-bright);
+        letter-spacing: 0.02em;
+      }
+
+      .placard-meta {
+        font-size: 13px;
+        font-weight: 600;
+        color: #cbd5e1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .summary-grid {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        flex: 1;
+      }
+
+      @media (min-width: 560px) {
+        .summary-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .summary-cell {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 15px 16px;
+        border-radius: var(--radius-md);
+        background-color: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .summary-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background-color: rgba(52, 211, 153, 0.16);
+        color: var(--teal-bright);
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .summary-cell[data-tone="alert"] .summary-icon {
+        background-color: rgba(251, 191, 36, 0.18);
+        color: #fcd34d;
+      }
+
+      .summary-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #cbd5e1;
+        line-height: 1.3;
+      }
+
+      .summary-value {
+        margin-top: 4px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.38;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Filter Toolbar (No Search Bar) */
+      .main-content {
+        padding-block: 16px 56px;
+      }
+
+      .filter-toolbar {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 28px;
+        padding: 14px 16px;
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+      }
+
+      @media (min-width: 900px) {
+        .filter-toolbar {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          padding: 12px 16px;
+        }
+      }
+
+      .filter-pills {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 8px;
+        scrollbar-width: none;
+      }
+
+      .filter-pills::-webkit-scrollbar {
+        display: none;
+      }
+
+      @media (min-width: 768px) {
+        .filter-pills {
+          flex-wrap: wrap;
+          overflow-x: visible;
+        }
+      }
+
+      .filter-pill {
+        min-height: 44px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border-subtle);
+        background-color: var(--bg-canvas);
+        color: var(--text-secondary);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+      }
+
+      .filter-pill:hover:not([aria-pressed="true"]) {
+        border-color: var(--teal-primary);
+        color: var(--text-primary);
+      }
+
+      .filter-pill[aria-pressed="true"] {
+        background-color: var(--bg-navy);
+        border-color: var(--bg-navy);
+        color: #ffffff;
+      }
+
+      .filter-count {
+        font-size: 12px;
+        opacity: 0.78;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .results-meta {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-muted);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Rules Sections & Cards */
+      .sections-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 36px;
+      }
+
+      .rule-section {
+        scroll-margin-top: 72px;
+      }
+
+      .section-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px 16px;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid var(--border-strong);
+      }
+
+      .section-title-group {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
+
+      .section-index {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--teal-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .section-title {
+        margin: 0;
+        font-size: clamp(1.15rem, 2.2vw, 1.375rem);
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1.35;
+      }
+
+      .section-meta {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .rules-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      @media (min-width: 768px) {
+        .rules-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 16px;
+        }
+      }
+
+      .rule-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 18px 20px;
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-card);
+        transition: box-shadow var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+      }
+
+      .rule-card:hover {
+        border-color: var(--border-strong);
+        box-shadow: var(--shadow-card-hover);
+        transform: translateY(-1px);
+      }
+
+      .rule-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 36px;
+        padding-inline: 6px;
+        border-radius: 9px;
+        background-color: var(--teal-soft);
+        color: var(--teal-primary);
+        font-size: 15px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .rule-card[data-section="age-curfew"] .rule-number {
+        background-color: var(--amber-soft);
+        color: var(--amber-accent);
+      }
+
+      .rule-body {
+        min-width: 0;
+      }
+
+      .rule-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1.4;
+      }
+
+      .rule-desc {
+        margin: 6px 0 0;
+        font-size: 15px;
+        color: var(--text-secondary);
+        line-height: 1.65;
+      }
+
+      /* Full-Screen Landscape Badminton Mini-Game Overlay */
+      body.game-open {
+        overflow: hidden;
+      }
+
+      .game-fullscreen-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background-color: #071021;
+        color: #f8fafc;
+        overflow: hidden;
+      }
+
+      .game-fullscreen-overlay[hidden] {
+        display: none;
+      }
+
+      .game-landscape-frame {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background-color: #0b162c;
+      }
+
+      @media (orientation: portrait) {
+        .game-landscape-frame {
+          top: 50%;
+          left: 50%;
+          right: auto;
+          bottom: auto;
+          width: 100dvh;
+          height: 100dvw;
+          transform: translate(-50%, -50%) rotate(90deg);
+          transform-origin: center center;
+        }
+      }
+
+      .game-hud-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px 16px;
+        padding: 8px 14px;
+        background-color: #0e1d38;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+        flex-shrink: 0;
+      }
+
+      .game-scoreboard {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .score-side {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+      }
+
+      .score-kicker {
+        font-size: 12px;
+        font-weight: 600;
+        color: #94a3b8;
+      }
+
+      .score-num {
+        font-size: 20px;
+        font-weight: 800;
+        line-height: 1;
+        color: #ffffff;
+      }
+
+      .score-side[data-side="player"] .score-num {
+        color: #34d399;
+      }
+
+      .score-side[data-side="bot"] .score-num {
+        color: #fbbf24;
+      }
+
+      .score-divider {
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748b;
+      }
+
+      .rally-chip {
+        font-size: 13px;
+        font-weight: 600;
+        color: #cbd5e1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .game-utility-btns {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .game-icon-btn {
+        min-width: 38px;
+        min-height: 36px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background-color: rgba(255, 255, 255, 0.07);
+        color: #e2e8f0;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+      }
+
+      .game-icon-btn:hover {
+        background-color: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+      }
+
+      .game-icon-btn[aria-pressed="true"] {
+        background-color: rgba(251, 191, 36, 0.18);
+        border-color: rgba(251, 191, 36, 0.45);
+        color: #fde68a;
+      }
+
+      .game-exit-btn {
+        background-color: rgba(239, 68, 68, 0.16);
+        border-color: rgba(248, 113, 113, 0.35);
+        color: #fecaca;
+      }
+
+      .game-exit-btn:hover {
+        background-color: rgba(239, 68, 68, 0.3);
+        color: #ffffff;
+      }
+
+      .game-stage {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #081225;
+        user-select: none;
+        overflow: hidden;
+      }
+
+      #badmintonCanvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        touch-action: none;
+        cursor: pointer;
+      }
+
+      .game-callout {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 6px 14px;
+        border-radius: 8px;
+        background-color: rgba(11, 22, 44, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #f8fafc;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        pointer-events: none;
+        z-index: 4;
+      }
+
+      .game-callout:empty {
+        display: none;
+      }
+
+      .game-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background-color: rgba(8, 16, 33, 0.78);
+      }
+
+      .game-overlay[hidden] {
+        display: none;
+      }
+
+      .game-modal {
+        width: 100%;
+        max-width: 460px;
+        max-height: 92%;
+        overflow-y: auto;
+        padding: 20px 22px;
+        border-radius: 14px;
+        background-color: #0f1f3d;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+        text-align: center;
+        color: #f8fafc;
+      }
+
+      .game-emblem {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        background-color: rgba(13, 122, 95, 0.25);
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        color: #34d399;
+        margin-bottom: 8px;
+      }
+
+      .game-modal-title {
+        margin: 0;
+        font-size: clamp(1.1rem, 2.4vw, 1.4rem);
+        font-weight: 700;
+        line-height: 1.3;
+        color: #ffffff;
+      }
+
+      .game-modal-sub {
+        margin: 6px 0 0;
+        font-size: 13.5px;
+        color: #cbd5e1;
+      }
+
+      .difficulty-row {
+        display: inline-flex;
+        gap: 4px;
+        padding: 4px;
+        margin-top: 12px;
+        border-radius: 10px;
+        background-color: #091326;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .diff-btn {
+        min-height: 34px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: #94a3b8;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+      }
+
+      .diff-btn[aria-pressed="true"] {
+        background-color: var(--teal-primary);
+        color: #ffffff;
+      }
+
+      .game-modal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .game-controls-hint {
+        margin: 12px 0 0;
+        font-size: 12px;
+        color: #94a3b8;
+      }
+
+      .game-stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .game-stat-box {
+        padding: 9px 8px;
+        border-radius: 8px;
+        background-color: #091326;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .game-stat-val {
+        font-size: 18px;
+        font-weight: 800;
+        color: #34d399;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .game-stat-lbl {
+        margin-top: 2px;
+        font-size: 11px;
+        color: #94a3b8;
+      }
+
+      .touch-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 14px;
+        background-color: #0e1d38;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        flex-shrink: 0;
+      }
+
+      .touch-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .touch-btn {
+        min-width: 56px;
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background-color: rgba(255, 255, 255, 0.09);
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        user-select: none;
+        touch-action: manipulation;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .touch-btn:active,
+      .touch-btn[data-active="true"] {
+        background-color: var(--teal-primary);
+        border-color: #34d399;
+      }
+
+      .touch-btn-hit {
+        background-color: var(--teal-primary);
+        border-color: rgba(52, 211, 153, 0.5);
+        min-width: 108px;
+      }
+
+      .topbar-game-btn {
+        border: 0;
+        background: transparent;
+        color: var(--teal-primary);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 4px 2px;
+        white-space: nowrap;
+      }
+
+      .topbar-game-btn:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      /* Clean Minimal Footer */
+      .site-footer {
+        background-color: var(--bg-card);
+        border-top: 1px solid var(--border-subtle);
+        padding-block: 28px 34px;
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      @media (min-width: 768px) {
+        .footer-inner {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .committee-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .committee-sub {
+        margin: 4px 0 0;
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+
+      .footer-back-top {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--teal-primary);
+        text-decoration: none;
+        white-space: nowrap;
+        align-self: flex-start;
+      }
+
+      @media (min-width: 768px) {
+        .footer-back-top {
+          align-self: center;
+        }
+      }
+
+      .footer-back-top:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Clean Sticky Top Bar -->
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="#top" class="brand-link" id="brandLink">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20c2.2 0 4-1.8 4-4 0-1.1-.45-2.1-1.17-2.83L12 10.34l-2.83 2.83A4 4 0 0 0 12 20Z" />
+              <path d="M9.5 12.5 5 4l4.5 1.5L12 3l2.5 2.5L19 4l-4.5 8.5" />
+            </svg>
+          </span>
+          <span id="brandTitle">ব্যাডমিন্টন খেলার মাঠ</span>
+        </a>
+
+        <nav class="topbar-nav" aria-label="Section navigation" id="topbarNav">
+          <a href="#section-fees" data-nav="fees">ফি ও শর্তাবলী</a>
+          <a href="#section-conduct" data-nav="conduct">আচরণ ও শৃঙ্খলা</a>
+          <a href="#section-age-curfew" data-nav="age-curfew">বয়স ও সময়</a>
+          <a href="#section-care-belongings" data-nav="care-belongings">পরিচ্ছন্নতা ও সামগ্রী</a>
+          <button type="button" class="topbar-game-btn" id="navGameLink">মিনি গেম</button>
+        </nav>
+
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn" id="langBnBtn" data-lang="bn" aria-pressed="true">
+            বাংলা
+          </button>
+          <button type="button" class="lang-btn" id="langEnBtn" data-lang="en" aria-pressed="false">
+            English
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Asymmetric 2-Column Editorial Hero -->
+    <section class="hero-wrap" id="top">
+      <div class="container hero-grid">
+        <div class="hero-intro">
+          <p class="hero-eyebrow" id="heroEyebrow">ব্যাডমিন্টন খেলার মাঠ · অফিসিয়াল নোটিশ</p>
+          <h1 class="hero-title" id="heroTitle">ব্যাডমিন্টন খেলার মাঠের নিয়মাবলী</h1>
+          <p class="hero-tagline" id="heroTagline">সবাই মিলে নিয়ম মানি, সুন্দর পরিবেশে খেলা খেলি</p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-primary" id="heroPlayCta">অপেক্ষায়? মিনি গেম খেলুন</button>
+            <a href="#rulesAnchor" class="btn btn-ghost" id="heroRulesCta">সব নিয়ম দেখুন (১৪)</a>
+          </div>
+        </div>
+
+        <aside class="court-placard" aria-label="Quick court summary">
+          <svg class="placard-lines" viewBox="0 0 640 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <line x1="320" y1="0" x2="320" y2="340" stroke="#34D399" stroke-width="2" stroke-dasharray="7 7" />
+            <line x1="0" y1="36" x2="640" y2="36" stroke="#FFFFFF" stroke-width="1.5" />
+            <line x1="0" y1="304" x2="640" y2="304" stroke="#FFFFFF" stroke-width="1.5" />
+            <line x1="220" y1="0" x2="220" y2="340" stroke="#FFFFFF" stroke-width="1.5" />
+            <line x1="420" y1="0" x2="420" y2="340" stroke="#FFFFFF" stroke-width="1.5" />
+          </svg>
+
+          <div class="placard-header">
+            <h2 class="placard-title" id="placardTitle">এক নজরে মূল নির্দেশনা</h2>
+            <span class="placard-meta" id="placardMeta">১৪টি নিয়ম · ৪টি বিভাগ</span>
+          </div>
+
+          <div class="summary-grid">
+            <div class="summary-cell" data-summary="fee">
+              <span class="summary-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="6" width="20" height="12" rx="2" />
+                  <circle cx="12" cy="12" r="2" />
+                  <path d="M6 12h.01M18 12h.01" />
+                </svg>
+              </span>
+              <div>
+                <div class="summary-label" data-summary-label="fee">প্রবেশ ও রক্ষণাবেক্ষণ</div>
+                <div class="summary-value" data-summary-value="fee">মাঠের ফি: ৫০০ টাকা</div>
+              </div>
+            </div>
+
+            <div class="summary-cell" data-summary="points">
+              <span class="summary-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                  <path d="M4 22h16" />
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                </svg>
+              </span>
+              <div>
+                <div class="summary-label" data-summary-label="points">খেলার ধরন</div>
+                <div class="summary-value" data-summary-value="points">ম্যাচ: ১৫ পয়েন্ট</div>
+              </div>
+            </div>
+
+            <div class="summary-cell" data-summary="curfew" data-tone="alert">
+              <span class="summary-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </span>
+              <div>
+                <div class="summary-label" data-summary-label="curfew">রাত ১০:০০টার পর</div>
+                <div class="summary-value" data-summary-value="curfew">১৬ বছরের কম বয়সীরা নিষেধ</div>
+              </div>
+            </div>
+
+            <div class="summary-cell" data-summary="substance" data-tone="alert">
+              <span class="summary-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                </svg>
+              </span>
+              <div>
+                <div class="summary-label" data-summary-label="substance">২৫ বছরের কম বয়সীদের</div>
+                <div class="summary-value" data-summary-value="substance">ধূমপান ও সব ধরনের মাদক নিষিদ্ধ</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Main Rules & Mini-Game -->
+    <main class="container main-content" id="rulesAnchor">
+      <div class="filter-toolbar" aria-label="Filter rules by section">
+        <div class="filter-pills" id="filterPills" role="group" aria-label="Filter by rule section"></div>
+        <div class="results-meta" id="resultsMeta" aria-live="polite">মোট ১৪টি নিয়ম দেখানো হচ্ছে</div>
+      </div>
+
+      <div id="rulesContainer" class="sections-stack"></div>
+    </main>
+
+    <!-- Full-Screen Landscape Badminton Mini-Game -->
+    <div class="game-fullscreen-overlay" id="gameFullscreenShell" role="dialog" aria-modal="true" aria-label="Badminton Mini-Game" hidden>
+      <div class="game-landscape-frame" id="gameLandscapeFrame">
+        <div class="game-hud-bar">
+          <div class="game-scoreboard" aria-live="polite">
+            <div class="score-side" data-side="player">
+              <span class="score-kicker" id="hudPlayerLabel">আপনি</span>
+              <span class="score-num" id="hudPlayerScore">০</span>
+            </div>
+            <span class="score-divider" aria-hidden="true">:</span>
+            <div class="score-side" data-side="bot">
+              <span class="score-num" id="hudBotScore">০</span>
+              <span class="score-kicker" id="hudBotLabel">বট</span>
+            </div>
+            <span class="rally-chip" id="hudRallyText">র‍্যালি: ০</span>
+          </div>
+
+          <div class="game-utility-btns">
+            <button type="button" class="game-icon-btn" id="gameMuteBtn" aria-label="Toggle sound" aria-pressed="false" tabindex="-1">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              </svg>
+              <span id="gameMuteText">শব্দ</span>
+            </button>
+            <button type="button" class="game-icon-btn" id="gamePauseBtn" aria-label="Pause game" tabindex="-1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="6" y="4" width="4" height="16" />
+                <rect x="14" y="4" width="4" height="16" />
+              </svg>
+              <span id="gamePauseText">বিরতি</span>
+            </button>
+            <button type="button" class="game-icon-btn" id="gameRestartBtn" aria-label="Restart match" tabindex="-1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span id="gameRestartText">রিসেট</span>
+            </button>
+            <button type="button" class="game-icon-btn game-exit-btn" id="gameExitBtn" aria-label="Exit game" tabindex="-1">
+              <span id="gameExitText">✕ বের হন</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="game-stage">
+          <canvas id="badmintonCanvas" width="900" height="480" data-testid="badminton-canvas"></canvas>
+          <div class="game-callout" id="gameCallout" aria-live="polite"></div>
+
+          <div class="game-overlay" id="gameOverlay">
+            <div class="game-modal" id="gameModal"></div>
+          </div>
+        </div>
+
+        <div class="touch-controls" aria-label="Game controls">
+          <div class="touch-group">
+            <button type="button" class="touch-btn" id="touchLeftBtn" aria-label="Move left">◀</button>
+            <button type="button" class="touch-btn" id="touchRightBtn" aria-label="Move right">▶</button>
+          </div>
+          <div class="touch-group">
+            <button type="button" class="touch-btn" id="touchJumpBtn" aria-label="Jump">লাফ</button>
+            <button type="button" class="touch-btn touch-btn-hit" id="touchHitBtn" aria-label="Hit shuttle">শট / স্ম্যাশ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clean Minimal Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <h2 class="committee-title" id="committeeTitle">পরিচালনা কমিটি · Loser's Squad</h2>
+          <p class="committee-sub" id="committeeSub">
+            কোর্টের শৃঙ্খলা ও সুন্দর খেলার পরিবেশ বজায় রাখতে সবার সহযোগিতা একান্ত কাম্য।
+          </p>
+        </div>
+        <a href="#top" class="footer-back-top" id="backToTopLink">উপরে ফিরুন ↑</a>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+
+        function toLocaleNum(num, lang, minDigits) {
+          const pad = minDigits || 1;
+          const str = String(num).padStart(pad, "0");
+          if (lang === "en") return str;
+          return str.replace(/\d/g, function (d) {
+            return BN_DIGITS[Number(d)] || d;
+          });
+        }
+
+        const SECTIONS = [
+          {
+            id: "fees",
+            order: 1,
+            title: { bn: "ফি ও খেলার শর্তাবলী", en: "Fees & Match Conditions" },
+            shortTitle: { bn: "ফি ও শর্তাবলী", en: "Fees & Match" },
+          },
+          {
+            id: "conduct",
+            order: 2,
+            title: { bn: "আচরণ ও শৃঙ্খলা", en: "Conduct & Discipline" },
+            shortTitle: { bn: "আচরণ ও শৃঙ্খলা", en: "Conduct" },
+          },
+          {
+            id: "age-curfew",
+            order: 3,
+            title: { bn: "বয়স, সময় ও নিষেধাজ্ঞা", en: "Age, Curfew & Restrictions" },
+            shortTitle: { bn: "বয়স ও সময়", en: "Age & Curfew" },
+          },
+          {
+            id: "care-belongings",
+            order: 4,
+            title: { bn: "পরিচ্ছন্নতা, সামগ্রী ও ব্যক্তিগত জিনিসপত্র", en: "Cleanliness, Care & Belongings" },
+            shortTitle: { bn: "পরিচ্ছন্নতা ও সামগ্রী", en: "Care & Cleanliness" },
+          },
+        ];
+
+        const RULES = [
+          {
+            id: 1,
+            sectionId: "fees",
+            title: { bn: "কোর্ট নির্মাণ ও রক্ষণাবেক্ষণ ফি", en: "Court Construction & Maintenance Fee" },
+            description: {
+              bn: "খেলতে হলে কোর্ট তৈরি ও রক্ষণাবেক্ষণের জন্য ৫০০ টাকা ফি প্রদান করতে হবে।",
+              en: "Players must pay a 500 BDT fee to contribute toward court setup and ongoing maintenance.",
+            },
+          },
+          {
+            id: 2,
+            sectionId: "fees",
+            title: { bn: "নিজস্ব শাটল/ফেদার", en: "Bring Your Own Shuttlecock" },
+            description: {
+              bn: "প্রত্যেকে খেলার জন্য নিজস্ব ফেদার (শাটলকক) সাথে আনবেন।",
+              en: "Every player must bring their own shuttlecocks (feathers) to play.",
+            },
+          },
+          {
+            id: 3,
+            sectionId: "fees",
+            title: { bn: "পর্যায়ক্রমে খেলার সুযোগ", en: "Play in Turn Order" },
+            description: {
+              bn: "সিরিয়াল অনুযায়ী পর্যায়ক্রমে সবাই খেলার সুযোগ পাবেন।",
+              en: "Everyone will get their turn to play in rotation according to the serial queue.",
+            },
+          },
+          {
+            id: 4,
+            sectionId: "fees",
+            title: { bn: "ম্যাচের পয়েন্ট", en: "Match Scoring Format" },
+            description: {
+              bn: "প্রতিটি ম্যাচ ১৫ পয়েন্টে অনুষ্ঠিত হবে।",
+              en: "Every match will be played to 15 points.",
+            },
+          },
+          {
+            id: 5,
+            sectionId: "fees",
+            title: { bn: "নির্দিষ্ট সময়ের মধ্যে খেলা", en: "Finish Within Scheduled Time" },
+            description: {
+              bn: "নির্ধারিত সময়ের মধ্যে খেলা শেষ করতে হবে।",
+              en: "All matches must finish within the scheduled time slot.",
+            },
+          },
+          {
+            id: 6,
+            sectionId: "conduct",
+            title: { bn: "শৃঙ্খলা ও চিল্লাচিল্লি নিষেধ", en: "No Disorder or Shouting" },
+            description: {
+              bn: "খেলার সময় কোনো প্রকার বিশৃঙ্খলা, তর্ক বা চিল্লাচিল্লি করা সম্পূর্ণ নিষিদ্ধ।",
+              en: "Any form of disorder, arguing, or shouting during play is strictly prohibited.",
+            },
+          },
+          {
+            id: 7,
+            sectionId: "conduct",
+            title: { bn: "সৌজন্যমূলক আচরণ", en: "Courteous Sportsmanship" },
+            description: {
+              bn: "সকলের সাথে শালীন, সহনশীল ও সৌজন্যমূলক আচরণ বজায় রাখুন।",
+              en: "Maintain polite, respectful, and patient behavior with everyone.",
+            },
+          },
+          {
+            id: 8,
+            sectionId: "conduct",
+            title: { bn: "কোর্টের বাইরে অবস্থান", en: "Stay Outside the Playing Court" },
+            description: {
+              bn: "দর্শক এবং অপেক্ষারত খেলোয়াড়রা অবশ্যই কোর্টের বাইরে অবস্থান করবেন।",
+              en: "Spectators and waiting players must remain outside the court boundary lines.",
+            },
+          },
+          {
+            id: 9,
+            sectionId: "conduct",
+            title: { bn: "লাইন কল ও তর্ক এড়ানো", en: "Line Calls & Replay (Let)" },
+            description: {
+              bn: "ফেদার \"ইন\" না \"আউট\" তা নিয়ে মতভেদ হলে তর্ক না করে পয়েন্টটি পুনরায় খেলতে হবে (লেট)।",
+              en: "If there is any disagreement over whether a shuttle was \"in\" or \"out\", replay the point (let) without arguing.",
+            },
+          },
+          {
+            id: 10,
+            sectionId: "age-curfew",
+            title: { bn: "ধূমপান নিষেধাজ্ঞা (২৫ বছরের কম বয়সীদের জন্য)", en: "Smoking & Intoxicants Ban (Under 25)" },
+            description: {
+              bn: "২৫ বছরের কম বয়সীদের মাঠে ধূমপান করা সম্পূর্ণ নিষিদ্ধ এবং মাঠের ভেতর মাদকদ্রব্য সেবন নিষিদ্ধ।",
+              en: "Smoking by anyone under 25 years old is strictly prohibited on the grounds, and all intoxicants or drugs are banned inside the premises.",
+            },
+          },
+          {
+            id: 11,
+            sectionId: "age-curfew",
+            title: { bn: "সময় ও বয়সসীমা", en: "Curfew & Age Limit" },
+            description: {
+              bn: "রাত ১০:০০ টার পর ১৬ বছরের কম বয়সীদের মাঠে অবস্থান করা নিষেধ।",
+              en: "Players under 16 years old are not permitted to stay on the court grounds after 10:00 PM.",
+            },
+          },
+          {
+            id: 12,
+            sectionId: "care-belongings",
+            title: { bn: "কোর্ট ও সামগ্রীর যত্ন", en: "Care for Court & Equipment" },
+            description: {
+              bn: "কোর্ট, নেট, পোল এবং খেলার অন্যান্য সামগ্রী যত্নসহকারে ব্যবহার করতে হবে।",
+              en: "The court, net, poles, and all playing equipment must be used with proper care.",
+            },
+          },
+          {
+            id: 13,
+            sectionId: "care-belongings",
+            title: { bn: "পরিচ্ছন্নতা ও বর্জ্য ব্যবস্থাপনা", en: "Cleanliness & Waste Disposal" },
+            description: {
+              bn: "কোর্ট ও আশেপাশের পরিবেশ পরিষ্কার রাখুন এবং ময়লা নির্ধারিত স্থানে ফেলুন।",
+              en: "Keep the court and surrounding area clean, and dispose of all trash in designated bins.",
+            },
+          },
+          {
+            id: 14,
+            sectionId: "care-belongings",
+            title: { bn: "ব্যক্তিগত জিনিসপত্র", en: "Personal Belongings" },
+            description: {
+              bn: "ব্যাগ, ফোন ও মানিব্যাগ কোর্টের বাইরে নিরাপদ স্থানে রাখুন—কোনো কিছু হারালে বা চুরি হলে আয়োজক বা কোর্ট কর্তৃপক্ষ দায়ী থাকবে না।",
+              en: "Keep bags, phones, and wallets in a safe spot outside the court—the organizers or court management are not responsible for any lost or stolen items.",
+            },
+          },
+        ];
+
+        const UI_TEXT = {
+          bn: {
+            pageTitle: "ব্যাডমিন্টন খেলার মাঠের নিয়মাবলী",
+            brandTitle: "ব্যাডমিন্টন খেলার মাঠ",
+            heroEyebrow: "ব্যাডমিন্টন খেলার মাঠ · অফিসিয়াল নোটিশ",
+            heroTitle: "ব্যাডমিন্টন খেলার মাঠের নিয়মাবলী",
+            heroTagline: "সবাই মিলে নিয়ম মানি, সুন্দর পরিবেশে খেলা খেলি",
+            heroPlayCta: "অপেক্ষায়? মিনি গেম খেলুন",
+            heroRulesCta: "সব নিয়ম দেখুন (১৪)",
+            placardTitle: "এক নজরে মূল নির্দেশনা",
+            placardMeta: "১৪টি নিয়ম · ৪টি বিভাগ",
+            summary: {
+              feeLabel: "প্রবেশ ও রক্ষণাবেক্ষণ",
+              feeValue: "মাঠের ফি: ৫০০ টাকা",
+              pointsLabel: "খেলার ধরন",
+              pointsValue: "ম্যাচ: ১৫ পয়েন্ট",
+              curfewLabel: "রাত ১০:০০টার পর",
+              curfewValue: "১৬ বছরের কম বয়সীরা নিষেধ",
+              substanceLabel: "২৫ বছরের কম বয়সীদের",
+              substanceValue: "ধূমপান ও সব ধরনের মাদক নিষিদ্ধ",
+            },
+            allFilter: "সব নিয়ম",
+            showingCount: function (count) {
+              return "মোট " + toLocaleNum(count, "bn") + "টি নিয়ম দেখানো হচ্ছে";
+            },
+            sectionRuleCount: function (count) {
+              return toLocaleNum(count, "bn") + "টি নিয়ম";
+            },
+            committeeTitle: "পরিচালনা কমিটি · Loser's Squad",
+            committeeSub: "কোর্টের শৃঙ্খলা ও সুন্দর খেলার পরিবেশ বজায় রাখতে সবার সহযোগিতা একান্ত কাম্য।",
+            backToTop: "উপরে ফিরুন ↑",
+          },
+          en: {
+            pageTitle: "Badminton Court Rules & Regulations",
+            brandTitle: "Local Badminton Court",
+            heroEyebrow: "Local Badminton Court · Official Notice",
+            heroTitle: "Badminton Court Rules & Regulations",
+            heroTagline: "Let's follow the rules together and play in a friendly atmosphere",
+            heroPlayCta: "Waiting? Play Mini-Game",
+            heroRulesCta: "Browse All Rules (14)",
+            placardTitle: "Court Guidelines at a Glance",
+            placardMeta: "14 Rules · 4 Sections",
+            summary: {
+              feeLabel: "Entry & Maintenance",
+              feeValue: "Fee: 500 BDT",
+              pointsLabel: "Scoring",
+              pointsValue: "Match Format: 15 Points",
+              curfewLabel: "Curfew",
+              curfewValue: "No under-16s after 10:00 PM",
+              substanceLabel: "Age Restriction",
+              substanceValue: "Under-25 No Smoking & No Intoxicants",
+            },
+            allFilter: "All Rules",
+            showingCount: function (count) {
+              return "Showing " + count + (count === 1 ? " rule" : " rules");
+            },
+            sectionRuleCount: function (count) {
+              return count + (count === 1 ? " rule" : " rules");
+            },
+            committeeTitle: "Management Committee · Loser's Squad",
+            committeeSub: "Your cooperation keeps the court welcoming, fair, and well-maintained for every player.",
+            backToTop: "Back to Top ↑",
+          },
+        };
+
+        const state = {
+          lang: "bn",
+          sectionFilter: "all",
+        };
+
+        const els = {
+          html: document.documentElement,
+          brandTitle: document.getElementById("brandTitle"),
+          topbarNav: document.getElementById("topbarNav"),
+          langBnBtn: document.getElementById("langBnBtn"),
+          langEnBtn: document.getElementById("langEnBtn"),
+          heroEyebrow: document.getElementById("heroEyebrow"),
+          heroTitle: document.getElementById("heroTitle"),
+          heroTagline: document.getElementById("heroTagline"),
+          heroPlayCta: document.getElementById("heroPlayCta"),
+          heroRulesCta: document.getElementById("heroRulesCta"),
+          placardTitle: document.getElementById("placardTitle"),
+          placardMeta: document.getElementById("placardMeta"),
+          resultsMeta: document.getElementById("resultsMeta"),
+          filterPills: document.getElementById("filterPills"),
+          rulesContainer: document.getElementById("rulesContainer"),
+          committeeTitle: document.getElementById("committeeTitle"),
+          committeeSub: document.getElementById("committeeSub"),
+          backToTopLink: document.getElementById("backToTopLink"),
+        };
+
+        function escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function filterRules(sectionFilter) {
+          if (sectionFilter === "all") return RULES;
+          return RULES.filter(function (rule) {
+            return rule.sectionId === sectionFilter;
+          });
+        }
+
+        function renderStaticTexts() {
+          const t = UI_TEXT[state.lang];
+          els.html.lang = state.lang;
+          document.title = t.pageTitle;
+          els.brandTitle.textContent = t.brandTitle;
+          els.heroEyebrow.textContent = t.heroEyebrow;
+          els.heroTitle.textContent = t.heroTitle;
+          els.heroTagline.textContent = t.heroTagline;
+          els.heroPlayCta.textContent = t.heroPlayCta;
+          els.heroRulesCta.textContent = t.heroRulesCta;
+          els.placardTitle.textContent = t.placardTitle;
+          els.placardMeta.textContent = t.placardMeta;
+          els.committeeTitle.textContent = t.committeeTitle;
+          els.committeeSub.textContent = t.committeeSub;
+          els.backToTopLink.textContent = t.backToTop;
+
+          els.langBnBtn.setAttribute("aria-pressed", state.lang === "bn" ? "true" : "false");
+          els.langEnBtn.setAttribute("aria-pressed", state.lang === "en" ? "true" : "false");
+
+          SECTIONS.forEach(function (sec) {
+            const link = els.topbarNav.querySelector('[data-nav="' + sec.id + '"]');
+            if (link) link.textContent = sec.shortTitle[state.lang];
+          });
+
+          const summaryKeys = ["fee", "points", "curfew", "substance"];
+          summaryKeys.forEach(function (key) {
+            const labelEl = document.querySelector('[data-summary-label="' + key + '"]');
+            const valueEl = document.querySelector('[data-summary-value="' + key + '"]');
+            if (labelEl) labelEl.textContent = t.summary[key + "Label"];
+            if (valueEl) valueEl.textContent = t.summary[key + "Value"];
+          });
+        }
+
+        function renderFilterPills() {
+          const t = UI_TEXT[state.lang];
+          const buttons = [
+            {
+              id: "all",
+              label: t.allFilter,
+              count: RULES.length,
+            },
+          ].concat(
+            SECTIONS.map(function (sec) {
+              return {
+                id: sec.id,
+                label: sec.shortTitle[state.lang],
+                count: RULES.filter(function (r) {
+                  return r.sectionId === sec.id;
+                }).length,
+              };
+            })
+          );
+
+          els.filterPills.innerHTML = buttons
+            .map(function (btn) {
+              const active = state.sectionFilter === btn.id ? "true" : "false";
+              return (
+                '<button type="button" class="filter-pill" data-filter="' +
+                btn.id +
+                '" aria-pressed="' +
+                active +
+                '">' +
+                "<span>" +
+                escapeHtml(btn.label) +
+                "</span>" +
+                '<span class="filter-count">(' +
+                escapeHtml(toLocaleNum(btn.count, state.lang)) +
+                ")</span>" +
+                "</button>"
+              );
+            })
+            .join("");
+        }
+
+        function renderRules() {
+          const t = UI_TEXT[state.lang];
+          const matchingRules = filterRules(state.sectionFilter);
+          els.resultsMeta.textContent = t.showingCount(matchingRules.length);
+
+          const sectionsHtml = SECTIONS.map(function (sec) {
+            const secRules = matchingRules.filter(function (r) {
+              return r.sectionId === sec.id;
+            });
+            if (secRules.length === 0) return "";
+
+            const cardsHtml = secRules
+              .map(function (rule) {
+                return (
+                  '<article class="rule-card" data-rule-id="' +
+                  rule.id +
+                  '" data-section="' +
+                  rule.sectionId +
+                  '">' +
+                  '<div class="rule-number" aria-hidden="true">' +
+                  escapeHtml(toLocaleNum(rule.id, state.lang, 2)) +
+                  "</div>" +
+                  '<div class="rule-body">' +
+                  '<h3 class="rule-title">' +
+                  escapeHtml(toLocaleNum(rule.id, state.lang) + ". " + rule.title[state.lang]) +
+                  "</h3>" +
+                  '<p class="rule-desc">' +
+                  escapeHtml(rule.description[state.lang]) +
+                  "</p>" +
+                  "</div>" +
+                  "</article>"
+                );
+              })
+              .join("");
+
+            return (
+              '<section class="rule-section" id="section-' +
+              sec.id +
+              '" aria-labelledby="heading-' +
+              sec.id +
+              '">' +
+              '<div class="section-header">' +
+              '<div class="section-title-group">' +
+              '<span class="section-index">' +
+              escapeHtml(toLocaleNum(sec.order, state.lang, 2)) +
+              "</span>" +
+              '<h2 class="section-title" id="heading-' +
+              sec.id +
+              '">' +
+              escapeHtml(sec.title[state.lang]) +
+              "</h2>" +
+              "</div>" +
+              '<span class="section-meta">' +
+              escapeHtml(t.sectionRuleCount(secRules.length)) +
+              "</span>" +
+              "</div>" +
+              '<div class="rules-grid">' +
+              cardsHtml +
+              "</div>" +
+              "</section>"
+            );
+          }).join("");
+
+          els.rulesContainer.innerHTML = sectionsHtml;
+        }
+
+        function setLanguage(lang) {
+          if (lang !== "bn" && lang !== "en") return;
+          state.lang = lang;
+          renderStaticTexts();
+          renderFilterPills();
+          renderRules();
+          updateGameHud();
+          renderGameOverlay();
+        }
+
+        els.langBnBtn.addEventListener("click", function () {
+          setLanguage("bn");
+        });
+        els.langEnBtn.addEventListener("click", function () {
+          setLanguage("en");
+        });
+
+        els.filterPills.addEventListener("click", function (event) {
+          var btn = event.target.closest("button[data-filter]");
+          if (!btn) return;
+          state.sectionFilter = btn.getAttribute("data-filter") || "all";
+          renderFilterPills();
+          renderRules();
+        });
+
+        els.topbarNav.addEventListener("click", function (event) {
+          var link = event.target.closest("a[data-nav]");
+          if (!link) return;
+          if (state.sectionFilter !== "all") {
+            state.sectionFilter = "all";
+            renderFilterPills();
+            renderRules();
+          }
+        });
+
+        els.heroRulesCta.addEventListener("click", function () {
+          if (state.sectionFilter !== "all") {
+            state.sectionFilter = "all";
+            renderFilterPills();
+            renderRules();
+          }
+        });
+
+        // ------------------------------------------------------------------
+        // Embedded 15-Point Badminton Mini-Game (Self-Contained Canvas2D)
+        // ------------------------------------------------------------------
+        var GAME_W = 900;
+        var GAME_H = 480;
+        var GROUND_Y = 416;
+        var LEFT_LINE_X = 64;
+        var NET_X = 450;
+        var RIGHT_LINE_X = 836;
+        var NET_TOP_Y = 328;
+        var TARGET_POINTS = 15;
+        var STATS_STORAGE_KEY = "badminton_court_game_stats_v1";
+
+        var DIFFICULTIES = {
+          easy: { speed: 235, reaction: 0.24, smashChance: 0.12, errorSpread: 38 },
+          medium: { speed: 315, reaction: 0.12, smashChance: 0.38, errorSpread: 18 },
+          hard: { speed: 395, reaction: 0.05, smashChance: 0.65, errorSpread: 6 },
+        };
+
+        var GAME_I18N = {
+          bn: {
+            navGame: "মিনি গেম",
+            player: "আপনি",
+            bot: "বট",
+            rally: function (n) { return "র‍্যালি: " + toLocaleNum(n, "bn"); },
+            mute: "শব্দ",
+            muted: "নীরব",
+            pause: "বিরতি",
+            resume: "চালু",
+            restart: "রিসেট",
+            exitBtn: "✕ বের হন",
+            jumpBtn: "লাফ",
+            hitBtn: "শট / স্ম্যাশ",
+            titleHeading: "কোর্ট চ্যালেঞ্জ · ১৫ পয়েন্ট ম্যাচ",
+            titleSub: "সিরিয়াল আসার আগে বটের সাথে ১৫ পয়েন্টের দ্রুত ম্যাচ খেলুন!",
+            diffEasy: "সহজ",
+            diffMedium: "মাঝারি",
+            diffHard: "কঠিন",
+            startBtn: "খেলা শুরু করুন",
+            hint: "← → / A D নড়ুন · ↑ / W লাফ · Space / ক্লিক শট · ↓ ড্রপ · P বিরতি",
+            pausedHeading: "খেলা বিরতিতে আছে",
+            pausedSub: "চালিয়ে যেতে চালান বা নতুন করে খেলতে রিসেট চাপুন।",
+            resumeBtn: "খেলা চালান",
+            restartBtn: "নতুন ম্যাচ",
+            titleBtn: "শুরুতে ফিরুন",
+            exitGameBtn: "নিয়মাবলীতে ফিরুন",
+            winHeading: "অভিনন্দন! আপনি ম্যাচ জিতেছেন",
+            loseHeading: "বট ম্যাচটি জিতেছে!",
+            winSub: "দুর্দান্ত খেলা! এবার বাস্তব কোর্টে সিরিয়াল অনুযায়ী খেলার পালা।",
+            loseSub: "আবার চেষ্টা করুন এবং স্ম্যাশ ও ড্রপ দিয়ে বটকে হারান।",
+            statScore: "চূড়ান্ত স্কোর",
+            statBestRally: "সর্বোচ্চ র‍্যালি",
+            statWins: "মোট জয়",
+            playAgainBtn: "আবার খেলুন",
+            servePrompt: "সার্ভ করতে Space বা 'শট / স্ম্যাশ' চাপুন",
+            botServePrompt: "বট সার্ভ করছে...",
+            pointIn: "পয়েন্ট! (IN)",
+            pointOut: "আউট! (OUT)",
+            pointNet: "নেট ফল্ট!",
+            smashBanner: "সুপার স্ম্যাশ!",
+          },
+          en: {
+            navGame: "Mini Game",
+            player: "You",
+            bot: "Bot",
+            rally: function (n) { return "Rally: " + n; },
+            mute: "Sound",
+            muted: "Muted",
+            pause: "Pause",
+            resume: "Resume",
+            restart: "Reset",
+            exitBtn: "✕ Exit",
+            jumpBtn: "Jump",
+            hitBtn: "Hit / Smash",
+            titleHeading: "Court Challenge · 15-Point Match",
+            titleSub: "Pass the time before your turn with a fast 15-point match against the court bot!",
+            diffEasy: "Easy",
+            diffMedium: "Medium",
+            diffHard: "Hard",
+            startBtn: "Start Match",
+            hint: "← → / A D Move · ↑ / W Jump · Space / Click Hit · ↓ Drop · P Pause",
+            pausedHeading: "Match Paused",
+            pausedSub: "Resume your match or start fresh from 0–0.",
+            resumeBtn: "Resume Match",
+            restartBtn: "Restart",
+            titleBtn: "Back to Title",
+            exitGameBtn: "Back to Rules",
+            winHeading: "Victory! You Won the Match",
+            loseHeading: "Bot Won This Match",
+            winSub: "Great footwork! Ready to step onto the real court when your turn comes.",
+            loseSub: "Try a jump smash or soft drop shot to beat the bot next round.",
+            statScore: "Final Score",
+            statBestRally: "Best Rally",
+            statWins: "Total Wins",
+            playAgainBtn: "Play Again",
+            servePrompt: "Press Space or Hit to Serve",
+            botServePrompt: "Bot is serving...",
+            pointIn: "Point! (IN)",
+            pointOut: "Out of Bounds! (OUT)",
+            pointNet: "Net Fault!",
+            smashBanner: "Jump Smash!",
+          },
+        };
+
+        var gameEls = {
+          fullscreenShell: document.getElementById("gameFullscreenShell"),
+          navGameLink: document.getElementById("navGameLink"),
+          hudPlayerLabel: document.getElementById("hudPlayerLabel"),
+          hudPlayerScore: document.getElementById("hudPlayerScore"),
+          hudBotLabel: document.getElementById("hudBotLabel"),
+          hudBotScore: document.getElementById("hudBotScore"),
+          hudRallyText: document.getElementById("hudRallyText"),
+          muteBtn: document.getElementById("gameMuteBtn"),
+          muteText: document.getElementById("gameMuteText"),
+          pauseBtn: document.getElementById("gamePauseBtn"),
+          pauseText: document.getElementById("gamePauseText"),
+          restartBtn: document.getElementById("gameRestartBtn"),
+          restartText: document.getElementById("gameRestartText"),
+          exitBtn: document.getElementById("gameExitBtn"),
+          exitText: document.getElementById("gameExitText"),
+          canvas: document.getElementById("badmintonCanvas"),
+          callout: document.getElementById("gameCallout"),
+          overlay: document.getElementById("gameOverlay"),
+          modal: document.getElementById("gameModal"),
+          touchLeftBtn: document.getElementById("touchLeftBtn"),
+          touchRightBtn: document.getElementById("touchRightBtn"),
+          touchJumpBtn: document.getElementById("touchJumpBtn"),
+          touchHitBtn: document.getElementById("touchHitBtn"),
+        };
+
+        var ctx = gameEls.canvas.getContext("2d");
+
+        function loadStats() {
+          try {
+            var raw = localStorage.getItem(STATS_STORAGE_KEY);
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              return {
+                wins: Number(parsed.wins) || 0,
+                bestRally: Number(parsed.bestRally) || 0,
+              };
+            }
+          } catch (_e) {}
+          return { wins: 0, bestRally: 0 };
+        }
+
+        function saveStats(stats) {
+          try {
+            localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(stats));
+          } catch (_e) {}
+        }
+
+        var persistedStats = loadStats();
+
+        var audioCtx = null;
+        function ensureAudio() {
+          if (gameState.muted) return null;
+          if (!audioCtx) {
+            var Ctor = window.AudioContext || window.webkitAudioContext;
+            if (Ctor) {
+              try {
+                audioCtx = new Ctor();
+              } catch (_e) {
+                audioCtx = null;
+              }
+            }
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        }
+
+        function playTone(freq, duration, type, gainVal, slideTo) {
+          var ac = ensureAudio();
+          if (!ac) return;
+          var now = ac.currentTime;
+          var osc = ac.createOscillator();
+          var gain = ac.createGain();
+          osc.type = type || "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+          }
+          gain.gain.setValueAtTime(gainVal || 0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        }
+
+        function playHitFx(isSmash) {
+          var jitter = 0.92 + Math.random() * 0.16;
+          if (isSmash) {
+            playTone(340 * jitter, 0.14, "sawtooth", 0.18, 110);
+          } else {
+            playTone(520 * jitter, 0.08, "triangle", 0.12, 260);
+          }
+        }
+
+        function playScoreFx(playerScored) {
+          if (playerScored) {
+            playTone(523.25, 0.11, "sine", 0.14, 659.25);
+          } else {
+            playTone(260, 0.18, "triangle", 0.12, 180);
+          }
+        }
+
+        function playWinFx(won) {
+          if (won) {
+            playTone(523.25, 0.16, "triangle", 0.15, 783.99);
+          } else {
+            playTone(246.94, 0.28, "sine", 0.14, 164.81);
+          }
+        }
+
+        var PARTICLE_POOL_SIZE = 48;
+        var particles = [];
+        for (var pIdx = 0; pIdx < PARTICLE_POOL_SIZE; pIdx++) {
+          particles.push({
+            active: false,
+            x: 0,
+            y: 0,
+            vx: 0,
+            vy: 0,
+            life: 0,
+            maxLife: 0.4,
+            size: 3,
+            color: "#34d399",
+          });
+        }
+        var particleCursor = 0;
+
+        function spawnParticles(x, y, count, color, speed) {
+          for (var i = 0; i < count; i++) {
+            var p = particles[particleCursor];
+            particleCursor = (particleCursor + 1) % PARTICLE_POOL_SIZE;
+            var angle = Math.random() * Math.PI * 2;
+            var spd = speed * (0.4 + Math.random() * 0.8);
+            p.active = true;
+            p.x = x;
+            p.y = y;
+            p.vx = Math.cos(angle) * spd;
+            p.vy = Math.sin(angle) * spd - 40;
+            p.maxLife = 0.25 + Math.random() * 0.25;
+            p.life = p.maxLife;
+            p.size = 2.5 + Math.random() * 3;
+            p.color = color;
+          }
+        }
+
+        var keysHeld = {
+          left: false,
+          right: false,
+          up: false,
+          down: false,
+        };
+        var touchHeld = {
+          left: false,
+          right: false,
+        };
+
+        var gameState = {
+          mode: "title",
+          difficulty: "medium",
+          muted: false,
+          playerScore: 0,
+          botScore: 0,
+          rally: 0,
+          matchBestRally: 0,
+          winner: null,
+          server: "player",
+          phase: "serve",
+          phaseTimer: 0,
+          calloutText: "",
+          calloutTimer: 0,
+          hitstop: 0,
+          shakeTrauma: 0,
+          jumpBuffer: 0,
+          hitBuffer: 0,
+          coyoteTimer: 0,
+          lastHitter: "player",
+          botReactTimer: 0,
+          botTargetX: 660,
+          idleTime: 0,
+          player: {
+            x: 220,
+            y: GROUND_Y,
+            vx: 0,
+            vy: 0,
+            grounded: true,
+            scaleX: 1,
+            scaleY: 1,
+            stride: 0,
+            swingTimer: 0,
+            hitUsed: false,
+            flashTimer: 0,
+          },
+          bot: {
+            x: 680,
+            y: GROUND_Y,
+            vx: 0,
+            vy: 0,
+            grounded: true,
+            scaleX: 1,
+            scaleY: 1,
+            stride: 0,
+            swingTimer: 0,
+            hitUsed: false,
+            flashTimer: 0,
+          },
+          shuttle: {
+            x: 252,
+            y: GROUND_Y - 52,
+            vx: 0,
+            vy: 0,
+            angle: -0.35,
+            trail: [],
+            smashGlow: false,
+          },
+        };
+
+        function syncBodyState() {
+          document.body.dataset.gameState = gameState.mode;
+          document.body.dataset.state = gameState.mode;
+        }
+
+        function setCallout(msg, duration) {
+          gameState.calloutText = msg || "";
+          gameState.calloutTimer = duration || 0;
+          gameEls.callout.textContent = gameState.calloutText;
+        }
+
+        function resetPositionsForServe(server) {
+          gameState.server = server;
+          gameState.phase = "serve";
+          gameState.phaseTimer = server === "bot" ? 0.65 : 0;
+          gameState.rally = 0;
+          gameState.lastHitter = server;
+          gameState.player.x = 220;
+          gameState.player.y = GROUND_Y;
+          gameState.player.vx = 0;
+          gameState.player.vy = 0;
+          gameState.player.grounded = true;
+          gameState.player.swingTimer = 0;
+          gameState.bot.x = 680;
+          gameState.bot.y = GROUND_Y;
+          gameState.bot.vx = 0;
+          gameState.bot.vy = 0;
+          gameState.bot.grounded = true;
+          gameState.bot.swingTimer = 0;
+          gameState.shuttle.vx = 0;
+          gameState.shuttle.vy = 0;
+          gameState.shuttle.trail = [];
+          gameState.shuttle.smashGlow = false;
+          if (server === "player") {
+            gameState.shuttle.x = gameState.player.x + 34;
+            gameState.shuttle.y = GROUND_Y - 52;
+            gameState.shuttle.angle = -0.35;
+            setCallout(GAME_I18N[state.lang].servePrompt, 0);
+          } else {
+            gameState.shuttle.x = gameState.bot.x - 34;
+            gameState.shuttle.y = GROUND_Y - 52;
+            gameState.shuttle.angle = Math.PI + 0.35;
+            setCallout(GAME_I18N[state.lang].botServePrompt, 0);
+          }
+          updateGameHud();
+        }
+
+        function startMatch() {
+          gameState.mode = "playing";
+          gameState.playerScore = 0;
+          gameState.botScore = 0;
+          gameState.rally = 0;
+          gameState.matchBestRally = 0;
+          gameState.winner = null;
+          gameState.hitstop = 0;
+          gameState.shakeTrauma = 0;
+          gameState.jumpBuffer = 0;
+          gameState.hitBuffer = 0;
+          keysHeld.left = false;
+          keysHeld.right = false;
+          keysHeld.up = false;
+          keysHeld.down = false;
+          touchHeld.left = false;
+          touchHeld.right = false;
+          if (document.activeElement && typeof document.activeElement.blur === "function") {
+            document.activeElement.blur();
+          }
+          resetPositionsForServe("player");
+          syncBodyState();
+          renderGameOverlay();
+          updateGameHud();
+        }
+
+        function pauseMatch() {
+          if (gameState.mode !== "playing") return;
+          gameState.mode = "paused";
+          keysHeld.left = false;
+          keysHeld.right = false;
+          keysHeld.up = false;
+          keysHeld.down = false;
+          syncBodyState();
+          renderGameOverlay();
+          updateGameHud();
+        }
+
+        function resumeMatch() {
+          if (gameState.mode !== "paused") return;
+          gameState.mode = "playing";
+          if (document.activeElement && typeof document.activeElement.blur === "function") {
+            document.activeElement.blur();
+          }
+          syncBodyState();
+          renderGameOverlay();
+          updateGameHud();
+        }
+
+        function backToTitle() {
+          gameState.mode = "title";
+          gameState.playerScore = 0;
+          gameState.botScore = 0;
+          gameState.rally = 0;
+          resetPositionsForServe("player");
+          setCallout("", 0);
+          syncBodyState();
+          renderGameOverlay();
+          updateGameHud();
+        }
+
+        function openGameFullscreen(autoStartMatch) {
+          gameEls.fullscreenShell.hidden = false;
+          document.body.classList.add("game-open");
+          gameState.isOpen = true;
+
+          // Request browser fullscreen + landscape lock when supported (no-op safely in iframes/unsupported browsers)
+          try {
+            var fsEl = gameEls.fullscreenShell;
+            if (document.fullscreenElement !== fsEl && typeof fsEl.requestFullscreen === "function") {
+              var fsPromise = fsEl.requestFullscreen();
+              if (fsPromise && typeof fsPromise.then === "function") {
+                fsPromise
+                  .then(function () {
+                    if (screen.orientation && typeof screen.orientation.lock === "function") {
+                      screen.orientation.lock("landscape").catch(function () {});
+                    }
+                  })
+                  .catch(function () {});
+              }
+            }
+          } catch (_e) {}
+
+          if (autoStartMatch) {
+            startMatch();
+          } else {
+            backToTitle();
+          }
+        }
+
+        function closeGameFullscreen() {
+          gameState.isOpen = false;
+          gameState.mode = "title";
+          clearAllInputs();
+          gameEls.fullscreenShell.hidden = true;
+          document.body.classList.remove("game-open");
+          syncBodyState();
+
+          try {
+            if (screen.orientation && typeof screen.orientation.unlock === "function") {
+              screen.orientation.unlock();
+            }
+            if (document.fullscreenElement && typeof document.exitFullscreen === "function") {
+              document.exitFullscreen().catch(function () {});
+            }
+          } catch (_e) {}
+        }
+
+        function updateGameHud() {
+          var g = GAME_I18N[state.lang];
+          gameEls.navGameLink.textContent = g.navGame;
+          gameEls.hudPlayerLabel.textContent = g.player;
+          gameEls.hudBotLabel.textContent = g.bot;
+          gameEls.hudPlayerScore.textContent = toLocaleNum(gameState.playerScore, state.lang);
+          gameEls.hudBotScore.textContent = toLocaleNum(gameState.botScore, state.lang);
+          gameEls.hudRallyText.textContent = g.rally(gameState.rally);
+          gameEls.muteText.textContent = gameState.muted ? g.muted : g.mute;
+          gameEls.muteBtn.setAttribute("aria-pressed", gameState.muted ? "true" : "false");
+          gameEls.pauseText.textContent = gameState.mode === "paused" ? g.resume : g.pause;
+          gameEls.restartText.textContent = g.restart;
+          gameEls.exitText.textContent = g.exitBtn;
+          gameEls.touchJumpBtn.textContent = g.jumpBtn;
+          gameEls.touchHitBtn.textContent = g.hitBtn;
+
+          if (gameState.mode === "playing" && gameState.phase === "serve") {
+            gameEls.callout.textContent =
+              gameState.server === "player" ? g.servePrompt : g.botServePrompt;
+          }
+        }
+
+        function renderGameOverlay() {
+          var g = GAME_I18N[state.lang];
+          if (gameState.mode === "playing") {
+            gameEls.overlay.hidden = true;
+            return;
+          }
+          gameEls.overlay.hidden = false;
+
+          if (gameState.mode === "title") {
+            gameEls.modal.innerHTML =
+              '<div class="game-emblem" aria-hidden="true">' +
+              '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<path d="M12 20c2.2 0 4-1.8 4-4 0-1.1-.45-2.1-1.17-2.83L12 10.34l-2.83 2.83A4 4 0 0 0 12 20Z" />' +
+              '<path d="M9.5 12.5 5 4l4.5 1.5L12 3l2.5 2.5L19 4l-4.5 8.5" />' +
+              "</svg>" +
+              "</div>" +
+              '<h3 class="game-modal-title">' + escapeHtml(g.titleHeading) + "</h3>" +
+              '<p class="game-modal-sub">' + escapeHtml(g.titleSub) + "</p>" +
+              '<div class="difficulty-row" role="group" aria-label="Difficulty">' +
+              '<button type="button" class="diff-btn" data-diff="easy" aria-pressed="' + (gameState.difficulty === "easy" ? "true" : "false") + '">' + escapeHtml(g.diffEasy) + "</button>" +
+              '<button type="button" class="diff-btn" data-diff="medium" aria-pressed="' + (gameState.difficulty === "medium" ? "true" : "false") + '">' + escapeHtml(g.diffMedium) + "</button>" +
+              '<button type="button" class="diff-btn" data-diff="hard" aria-pressed="' + (gameState.difficulty === "hard" ? "true" : "false") + '">' + escapeHtml(g.diffHard) + "</button>" +
+              "</div>" +
+              '<div class="game-modal-actions">' +
+              '<button type="button" class="btn btn-primary" data-start="true" id="startMatchBtn">' + escapeHtml(g.startBtn) + "</button>" +
+              '<button type="button" class="btn btn-navy-secondary" id="modalExitBtn">' + escapeHtml(g.exitGameBtn) + "</button>" +
+              "</div>" +
+              '<p class="game-controls-hint">' + escapeHtml(g.hint) + "</p>";
+            return;
+          }
+
+          if (gameState.mode === "paused") {
+            gameEls.modal.innerHTML =
+              '<h3 class="game-modal-title">' + escapeHtml(g.pausedHeading) + "</h3>" +
+              '<p class="game-modal-sub">' + escapeHtml(g.pausedSub) + "</p>" +
+              '<div class="game-modal-actions">' +
+              '<button type="button" class="btn btn-primary" id="resumeMatchBtn">' + escapeHtml(g.resumeBtn) + "</button>" +
+              '<button type="button" class="btn btn-navy-secondary" id="pauseRestartBtn">' + escapeHtml(g.restartBtn) + "</button>" +
+              '<button type="button" class="btn btn-navy-secondary" id="pauseTitleBtn">' + escapeHtml(g.titleBtn) + "</button>" +
+              "</div>";
+            return;
+          }
+
+          if (gameState.mode === "gameover") {
+            var playerWon = gameState.winner === "player";
+            var scoreText =
+              toLocaleNum(gameState.playerScore, state.lang) +
+              " – " +
+              toLocaleNum(gameState.botScore, state.lang);
+            gameEls.modal.innerHTML =
+              '<h3 class="game-modal-title">' + escapeHtml(playerWon ? g.winHeading : g.loseHeading) + "</h3>" +
+              '<p class="game-modal-sub">' + escapeHtml(playerWon ? g.winSub : g.loseSub) + "</p>" +
+              '<div class="game-stats-row">' +
+              '<div class="game-stat-box"><div class="game-stat-val">' + escapeHtml(scoreText) + '</div><div class="game-stat-lbl">' + escapeHtml(g.statScore) + "</div></div>" +
+              '<div class="game-stat-box"><div class="game-stat-val">' + escapeHtml(toLocaleNum(gameState.matchBestRally, state.lang)) + '</div><div class="game-stat-lbl">' + escapeHtml(g.statBestRally) + "</div></div>" +
+              '<div class="game-stat-box"><div class="game-stat-val">' + escapeHtml(toLocaleNum(persistedStats.wins, state.lang)) + '</div><div class="game-stat-lbl">' + escapeHtml(g.statWins) + "</div></div>" +
+              "</div>" +
+              '<div class="game-modal-actions">' +
+              '<button type="button" class="btn btn-primary" data-start="true" id="playAgainBtn">' + escapeHtml(g.playAgainBtn) + "</button>" +
+              '<button type="button" class="btn btn-navy-secondary" id="overExitBtn">' + escapeHtml(g.exitGameBtn) + "</button>" +
+              "</div>";
+          }
+        }
+
+        function triggerJump() {
+          if (gameState.mode !== "playing") return;
+          gameState.jumpBuffer = 0.12;
+        }
+
+        function triggerHit() {
+          if (gameState.mode !== "playing") return;
+          if (gameState.phase === "serve" && gameState.server === "player") {
+            serveShuttle("player");
+            return;
+          }
+          gameState.hitBuffer = 0.14;
+        }
+
+        function serveShuttle(who) {
+          gameState.phase = "rally";
+          gameState.lastHitter = who;
+          gameState.rally = 1;
+          if (gameState.rally > gameState.matchBestRally) {
+            gameState.matchBestRally = gameState.rally;
+          }
+          if (who === "player") {
+            gameState.player.swingTimer = 0.24;
+            gameState.player.hitUsed = true;
+            gameState.shuttle.x = gameState.player.x + 36;
+            gameState.shuttle.y = gameState.player.y - 54;
+            gameState.shuttle.vx = 520;
+            gameState.shuttle.vy = -520;
+            gameState.shuttle.smashGlow = false;
+            spawnParticles(gameState.shuttle.x, gameState.shuttle.y, 7, "#34d399", 160);
+          } else {
+            gameState.bot.swingTimer = 0.24;
+            gameState.bot.hitUsed = true;
+            gameState.shuttle.x = gameState.bot.x - 36;
+            gameState.shuttle.y = gameState.bot.y - 54;
+            gameState.shuttle.vx = -520;
+            gameState.shuttle.vy = -515;
+            gameState.shuttle.smashGlow = false;
+            spawnParticles(gameState.shuttle.x, gameState.shuttle.y, 7, "#fbbf24", 160);
+          }
+          playHitFx(false);
+          setCallout("", 0);
+          updateGameHud();
+        }
+
+        function awardPoint(scorer, reasonText) {
+          if (gameState.phase === "point_over") return;
+          gameState.phase = "point_over";
+          gameState.phaseTimer = 0.85;
+          if (scorer === "player") {
+            gameState.playerScore += 1;
+          } else {
+            gameState.botScore += 1;
+          }
+          playScoreFx(scorer === "player");
+          setCallout(reasonText, 0.85);
+
+          if (gameState.matchBestRally > persistedStats.bestRally) {
+            persistedStats.bestRally = gameState.matchBestRally;
+            saveStats(persistedStats);
+          }
+
+          updateGameHud();
+
+          if (gameState.playerScore >= TARGET_POINTS || gameState.botScore >= TARGET_POINTS) {
+            gameState.winner = gameState.playerScore >= TARGET_POINTS ? "player" : "bot";
+            if (gameState.winner === "player") {
+              persistedStats.wins += 1;
+              saveStats(persistedStats);
+            }
+            setTimeout(function () {
+              if (gameState.mode === "playing" && gameState.winner) {
+                gameState.mode = "gameover";
+                playWinFx(gameState.winner === "player");
+                syncBodyState();
+                renderGameOverlay();
+                updateGameHud();
+              }
+            }, 650);
+          } else {
+            gameState.server = scorer;
+          }
+        }
+
+        function stepActor(actor, dt, moveDir, minX, maxX) {
+          var moveSpeed = actor === gameState.player ? 360 : DIFFICULTIES[gameState.difficulty].speed;
+          actor.vx = moveDir * moveSpeed;
+          actor.x += actor.vx * dt;
+          if (actor.x < minX) actor.x = minX;
+          if (actor.x > maxX) actor.x = maxX;
+
+          if (!actor.grounded) {
+            actor.vy += 1520 * dt;
+            actor.y += actor.vy * dt;
+            if (actor.y >= GROUND_Y) {
+              actor.y = GROUND_Y;
+              actor.vy = 0;
+              actor.grounded = true;
+              actor.scaleX = 1.18;
+              actor.scaleY = 0.82;
+            }
+          }
+
+          if (actor.grounded && Math.abs(actor.vx) > 10) {
+            actor.stride += Math.abs(actor.vx) * dt * 0.09;
+          } else if (actor.grounded) {
+            actor.stride *= 0.82;
+          }
+
+          var damp = Math.exp(-14 * dt);
+          actor.scaleX = 1 + (actor.scaleX - 1) * damp;
+          actor.scaleY = 1 + (actor.scaleY - 1) * damp;
+
+          if (actor.swingTimer > 0) {
+            actor.swingTimer = Math.max(0, actor.swingTimer - dt);
+          }
+          if (actor.flashTimer > 0) {
+            actor.flashTimer = Math.max(0, actor.flashTimer - dt);
+          }
+        }
+
+        function tryRacketHit(actor, side) {
+          var racketX = side === "player" ? actor.x + 26 : actor.x - 26;
+          var racketY = actor.y - 46;
+          var dx = gameState.shuttle.x - racketX;
+          var dy = gameState.shuttle.y - racketY;
+          var dist = Math.hypot(dx, dy);
+          if (dist > 78) return false;
+
+          var isAirSmash = !actor.grounded && gameState.shuttle.y < NET_TOP_Y + 18;
+          var isDrop = side === "player" && keysHeld.down && actor.grounded;
+          var diffCfg = DIFFICULTIES[gameState.difficulty];
+          var dir = side === "player" ? 1 : -1;
+
+          if (side === "bot") {
+            isAirSmash = !actor.grounded && gameState.shuttle.y < NET_TOP_Y + 12 && Math.random() < diffCfg.smashChance;
+          }
+
+          if (isAirSmash) {
+            gameState.shuttle.vx = dir * (740 + Math.random() * 70);
+            gameState.shuttle.vy = 185 + Math.random() * 85;
+            gameState.shuttle.smashGlow = true;
+            gameState.hitstop = 0.045;
+            gameState.shakeTrauma = 0.45;
+            actor.flashTimer = 0.06;
+            spawnParticles(gameState.shuttle.x, gameState.shuttle.y, 16, "#fcd34d", 260);
+            playHitFx(true);
+            if (side === "player") {
+              setCallout(GAME_I18N[state.lang].smashBanner, 0.7);
+            }
+          } else if (isDrop) {
+            gameState.shuttle.vx = dir * (325 + Math.random() * 40);
+            gameState.shuttle.vy = -345;
+            gameState.shuttle.smashGlow = false;
+            spawnParticles(gameState.shuttle.x, gameState.shuttle.y, 5, "#34d399", 120);
+            playHitFx(false);
+          } else {
+            var spread = side === "bot" ? (Math.random() - 0.5) * diffCfg.errorSpread : 0;
+            var distToNet = Math.abs(NET_X - actor.x);
+            var baseVx = 490 + distToNet * 0.46 + spread;
+            var baseVy = -515 - Math.random() * 55;
+            gameState.shuttle.vx = dir * baseVx;
+            gameState.shuttle.vy = baseVy;
+            gameState.shuttle.smashGlow = false;
+            spawnParticles(
+              gameState.shuttle.x,
+              gameState.shuttle.y,
+              6,
+              side === "player" ? "#34d399" : "#fbbf24",
+              150
+            );
+            playHitFx(false);
+          }
+
+          actor.hitUsed = true;
+          gameState.lastHitter = side;
+          gameState.rally += 1;
+          if (gameState.rally > gameState.matchBestRally) {
+            gameState.matchBestRally = gameState.rally;
+          }
+          updateGameHud();
+          return true;
+        }
+
+        function updateGame(rawDt) {
+          var dt = Math.min(rawDt, 0.05);
+          gameState.idleTime += dt;
+
+          for (var i = 0; i < PARTICLE_POOL_SIZE; i++) {
+            var p = particles[i];
+            if (!p.active) continue;
+            p.life -= dt;
+            if (p.life <= 0) {
+              p.active = false;
+              continue;
+            }
+            p.vy += 420 * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+          }
+
+          if (gameState.shakeTrauma > 0) {
+            gameState.shakeTrauma = Math.max(0, gameState.shakeTrauma - dt * 1.9);
+          }
+
+          if (gameState.calloutTimer > 0) {
+            gameState.calloutTimer -= dt;
+            if (gameState.calloutTimer <= 0 && gameState.phase === "rally") {
+              setCallout("", 0);
+            }
+          }
+
+          if (gameState.mode !== "playing") return;
+
+          if (gameState.hitstop > 0) {
+            gameState.hitstop -= dt;
+            return;
+          }
+
+          if (gameState.phase === "point_over") {
+            gameState.phaseTimer -= dt;
+            if (gameState.phaseTimer <= 0 && !gameState.winner) {
+              resetPositionsForServe(gameState.server);
+            }
+            return;
+          }
+
+          var pDir = 0;
+          if (keysHeld.left || touchHeld.left) pDir -= 1;
+          if (keysHeld.right || touchHeld.right) pDir += 1;
+
+          if (gameState.player.grounded) {
+            gameState.coyoteTimer = 0.09;
+          } else {
+            gameState.coyoteTimer = Math.max(0, gameState.coyoteTimer - dt);
+          }
+
+          if (gameState.jumpBuffer > 0) {
+            gameState.jumpBuffer = Math.max(0, gameState.jumpBuffer - dt);
+            if (gameState.coyoteTimer > 0) {
+              gameState.player.vy = -565;
+              gameState.player.grounded = false;
+              gameState.player.scaleX = 0.85;
+              gameState.player.scaleY = 1.18;
+              gameState.jumpBuffer = 0;
+              gameState.coyoteTimer = 0;
+              playTone(220, 0.09, "sine", 0.07, 360);
+            }
+          }
+
+          if (!keysHeld.up && gameState.player.vy < -180) {
+            gameState.player.vy *= 0.86;
+          }
+
+          stepActor(gameState.player, dt, pDir, 44, NET_X - 28);
+
+          if (gameState.hitBuffer > 0) {
+            gameState.hitBuffer = Math.max(0, gameState.hitBuffer - dt);
+            if (gameState.player.swingTimer <= 0.04) {
+              gameState.player.swingTimer = 0.24;
+              gameState.player.hitUsed = false;
+              gameState.hitBuffer = 0;
+            }
+          }
+
+          if (gameState.phase === "serve") {
+            if (gameState.server === "player") {
+              gameState.shuttle.x = gameState.player.x + 34;
+              gameState.shuttle.y = gameState.player.y - 52;
+            } else {
+              gameState.shuttle.x = gameState.bot.x - 34;
+              gameState.shuttle.y = gameState.bot.y - 52;
+              gameState.phaseTimer -= dt;
+              if (gameState.phaseTimer <= 0) {
+                serveShuttle("bot");
+              }
+            }
+            return;
+          }
+
+          if (gameState.player.swingTimer > 0.07 && !gameState.player.hitUsed) {
+            tryRacketHit(gameState.player, "player");
+          }
+
+          var diff = DIFFICULTIES[gameState.difficulty];
+          gameState.botReactTimer -= dt;
+          if (gameState.botReactTimer <= 0) {
+            gameState.botReactTimer = diff.reaction;
+            if (gameState.shuttle.vx > 0 || gameState.shuttle.x > NET_X - 40) {
+              var timeEst = Math.max(0.1, (GROUND_Y - 50 - gameState.shuttle.y) / Math.max(160, Math.abs(gameState.shuttle.vy) + 220));
+              var predX = gameState.shuttle.x + gameState.shuttle.vx * Math.min(0.45, timeEst);
+              gameState.botTargetX = Math.max(NET_X + 34, Math.min(RIGHT_LINE_X - 18, predX + 18));
+            } else {
+              gameState.botTargetX = 670;
+            }
+          }
+
+          var botDir = 0;
+          if (gameState.bot.x < gameState.botTargetX - 10) botDir = 1;
+          else if (gameState.bot.x > gameState.botTargetX + 10) botDir = -1;
+
+          if (
+            gameState.bot.grounded &&
+            gameState.shuttle.x > NET_X + 20 &&
+            gameState.shuttle.y < NET_TOP_Y - 10 &&
+            gameState.shuttle.y > 165 &&
+            Math.abs(gameState.shuttle.x - gameState.bot.x) < 75 &&
+            Math.random() < diff.smashChance
+          ) {
+            gameState.bot.vy = -540;
+            gameState.bot.grounded = false;
+            gameState.bot.scaleX = 0.85;
+            gameState.bot.scaleY = 1.18;
+          }
+
+          stepActor(gameState.bot, dt, botDir, NET_X + 28, GAME_W - 44);
+
+          if (
+            gameState.lastHitter === "player" &&
+            gameState.bot.swingTimer <= 0 &&
+            gameState.shuttle.x > NET_X + 6 &&
+            Math.hypot(gameState.shuttle.x - (gameState.bot.x - 24), gameState.shuttle.y - (gameState.bot.y - 46)) < 76
+          ) {
+            gameState.bot.swingTimer = 0.24;
+            gameState.bot.hitUsed = false;
+          }
+
+          if (gameState.bot.swingTimer > 0.07 && !gameState.bot.hitUsed) {
+            tryRacketHit(gameState.bot, "bot");
+          }
+
+          var damping = Math.exp(-1.42 * dt);
+          var prevX = gameState.shuttle.x;
+          gameState.shuttle.vx *= damping;
+          gameState.shuttle.vy = gameState.shuttle.vy * damping + 860 * dt;
+          gameState.shuttle.x += gameState.shuttle.vx * dt;
+          gameState.shuttle.y += gameState.shuttle.vy * dt;
+
+          if (gameState.shuttle.y < 18) {
+            gameState.shuttle.y = 18;
+            gameState.shuttle.vy = Math.abs(gameState.shuttle.vy) * 0.5;
+          }
+
+          if (Math.hypot(gameState.shuttle.vx, gameState.shuttle.vy) > 20) {
+            gameState.shuttle.angle = Math.atan2(gameState.shuttle.vy, gameState.shuttle.vx);
+          }
+
+          gameState.shuttle.trail.push({ x: gameState.shuttle.x, y: gameState.shuttle.y });
+          if (gameState.shuttle.trail.length > 9) {
+            gameState.shuttle.trail.shift();
+          }
+
+          var crossedNet =
+            (prevX <= NET_X && gameState.shuttle.x >= NET_X) ||
+            (prevX >= NET_X && gameState.shuttle.x <= NET_X) ||
+            Math.abs(gameState.shuttle.x - NET_X) < 7;
+          if (crossedNet && gameState.shuttle.y >= NET_TOP_Y) {
+            if (gameState.shuttle.y <= NET_TOP_Y + 12 && gameState.shuttle.vy < 40) {
+              gameState.shuttle.vy = -120;
+              gameState.shuttle.vx *= 0.65;
+            } else {
+              gameState.shuttle.vx = gameState.lastHitter === "player" ? -85 : 85;
+              gameState.shuttle.vy = 140;
+              gameState.shuttle.x = NET_X + (gameState.lastHitter === "player" ? -10 : 10);
+              playTone(150, 0.08, "sine", 0.1, 90);
+            }
+          }
+
+          if (gameState.shuttle.x < 14 || gameState.shuttle.x > GAME_W - 14) {
+            var g = GAME_I18N[state.lang];
+            var scorer = gameState.lastHitter === "player" ? "bot" : "player";
+            awardPoint(scorer, g.pointOut);
+            return;
+          }
+
+          if (gameState.shuttle.y >= GROUND_Y - 6) {
+            gameState.shuttle.y = GROUND_Y - 6;
+            var gx = gameState.shuttle.x;
+            var gText = GAME_I18N[state.lang];
+            var inLeft = gx >= LEFT_LINE_X && gx < NET_X;
+            var inRight = gx > NET_X && gx <= RIGHT_LINE_X;
+
+            if (inLeft) {
+              spawnParticles(gx, GROUND_Y - 6, 10, "#fbbf24", 140);
+              awardPoint("bot", gameState.lastHitter === "bot" ? gText.pointIn : gText.pointNet);
+            } else if (inRight) {
+              spawnParticles(gx, GROUND_Y - 6, 12, "#34d399", 160);
+              awardPoint("player", gameState.lastHitter === "player" ? gText.pointIn : gText.pointNet);
+            } else {
+              spawnParticles(gx, GROUND_Y - 6, 10, "#f87171", 140);
+              var outScorer = gameState.lastHitter === "player" ? "bot" : "player";
+              awardPoint(outScorer, gText.pointOut);
+            }
+          }
+        }
+
+        function drawPlayerFigure(actor, side) {
+          var isPlayer = side === "player";
+          var dir = isPlayer ? 1 : -1;
+          var primary = isPlayer ? "#10b981" : "#f59e0b";
+          var accent = isPlayer ? "#ecfdf5" : "#fef3c7";
+          var darkTrim = "#0f172a";
+
+          ctx.save();
+          ctx.translate(actor.x, actor.y);
+
+          var heightRatio = Math.max(0.35, 1 - (GROUND_Y - actor.y) / 180);
+          ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+          ctx.beginPath();
+          ctx.ellipse(0, GROUND_Y - actor.y + 2, 22 * heightRatio, 6 * heightRatio, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.scale(actor.scaleX, actor.scaleY);
+
+          var legOffset = Math.sin(actor.stride) * 7;
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.lineWidth = 5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-6, -24);
+          ctx.lineTo(-6 - legOffset, -2);
+          ctx.moveTo(6, -24);
+          ctx.lineTo(6 + legOffset, -2);
+          ctx.stroke();
+
+          ctx.fillStyle = actor.flashTimer > 0 ? "#ffffff" : primary;
+          ctx.beginPath();
+          ctx.roundRect(-13, -54, 26, 32, 7);
+          ctx.fill();
+          ctx.strokeStyle = darkTrim;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = accent;
+          ctx.fillRect(-11, -44, 22, 4);
+
+          ctx.fillStyle = "#fde68a";
+          ctx.beginPath();
+          ctx.arc(0, -66, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = darkTrim;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = primary;
+          ctx.fillRect(-10, -72, 20, 4);
+
+          ctx.fillStyle = darkTrim;
+          ctx.beginPath();
+          ctx.arc(dir * 4.5, -66, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          var swingProgress = actor.swingTimer > 0 ? 1 - actor.swingTimer / 0.24 : 0;
+          var idleBob = Math.sin(gameState.idleTime * 4 + (isPlayer ? 0 : 2)) * 0.08;
+          var racketAngle =
+            actor.swingTimer > 0
+              ? dir * (-1.3 + swingProgress * 2.5)
+              : dir * (0.4 + idleBob);
+
+          ctx.save();
+          ctx.translate(dir * 10, -45);
+          ctx.rotate(racketAngle);
+
+          ctx.strokeStyle = "#fde68a";
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(dir * 12, -10);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(dir * 12, -10);
+          ctx.lineTo(dir * 26, -24);
+          ctx.stroke();
+
+          ctx.strokeStyle = primary;
+          ctx.lineWidth = 2.5;
+          ctx.fillStyle = "rgba(255,255,255,0.16)";
+          ctx.beginPath();
+          ctx.ellipse(dir * 32, -30, 8, 11, dir * 0.7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.restore();
+          ctx.restore();
+        }
+
+        function drawShuttlecock() {
+          var s = gameState.shuttle;
+
+          for (var i = 0; i < s.trail.length; i++) {
+            var pt = s.trail[i];
+            var alpha = ((i + 1) / s.trail.length) * (s.smashGlow ? 0.45 : 0.22);
+            ctx.fillStyle = s.smashGlow
+              ? "rgba(251, 191, 36, " + alpha + ")"
+              : "rgba(52, 211, 153, " + alpha + ")";
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 2 + (i / s.trail.length) * 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.angle);
+
+          ctx.fillStyle = s.smashGlow ? "#fef08a" : "#ffffff";
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(0, -3);
+          ctx.lineTo(-14, -8);
+          ctx.lineTo(-12, 0);
+          ctx.lineTo(-14, 8);
+          ctx.lineTo(0, 3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#10b981";
+          ctx.beginPath();
+          ctx.arc(3, 0, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.restore();
+        }
+
+        function renderGame() {
+          ctx.save();
+
+          if (gameState.shakeTrauma > 0) {
+            var mag = gameState.shakeTrauma * gameState.shakeTrauma * 9;
+            ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+          }
+
+          var bgGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+          bgGrad.addColorStop(0, "#091326");
+          bgGrad.addColorStop(1, "#12294d");
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, GAME_W, GROUND_Y);
+
+          ctx.fillStyle = "rgba(52, 211, 153, 0.04)";
+          ctx.beginPath();
+          ctx.moveTo(160, 0);
+          ctx.lineTo(40, GROUND_Y);
+          ctx.lineTo(360, GROUND_Y);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(740, 0);
+          ctx.lineTo(540, GROUND_Y);
+          ctx.lineTo(860, GROUND_Y);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "#083c30";
+          ctx.fillRect(0, GROUND_Y, GAME_W, GAME_H - GROUND_Y);
+
+          ctx.fillStyle = "#0d6e56";
+          ctx.fillRect(LEFT_LINE_X, GROUND_Y, RIGHT_LINE_X - LEFT_LINE_X, 22);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(LEFT_LINE_X - 2, GROUND_Y, 4, 22);
+          ctx.fillRect(RIGHT_LINE_X - 2, GROUND_Y, 4, 22);
+          ctx.fillRect(LEFT_LINE_X, GROUND_Y, RIGHT_LINE_X - LEFT_LINE_X, 3);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+          ctx.fillRect(240, GROUND_Y + 2, 3, 18);
+          ctx.fillRect(660, GROUND_Y + 2, 3, 18);
+
+          ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+          ctx.font = "600 11px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("OUT", 32, GROUND_Y + 42);
+          ctx.fillText("IN", 255, GROUND_Y + 42);
+          ctx.fillText("IN", 645, GROUND_Y + 42);
+          ctx.fillText("OUT", 868, GROUND_Y + 42);
+
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillRect(NET_X - 3, NET_TOP_Y - 2, 6, GROUND_Y - NET_TOP_Y + 2);
+
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+          ctx.lineWidth = 1;
+          for (var ny = NET_TOP_Y + 8; ny < GROUND_Y; ny += 10) {
+            ctx.beginPath();
+            ctx.moveTo(NET_X - 2, ny);
+            ctx.lineTo(NET_X + 2, ny);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillRect(NET_X - 4, NET_TOP_Y - 2, 8, 10);
+
+          drawPlayerFigure(gameState.player, "player");
+          drawPlayerFigure(gameState.bot, "bot");
+          drawShuttlecock();
+
+          for (var pi = 0; pi < PARTICLE_POOL_SIZE; pi++) {
+            var pt = particles[pi];
+            if (!pt.active) continue;
+            ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+            ctx.fillStyle = pt.color;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          ctx.restore();
+        }
+
+        els.heroPlayCta.addEventListener("click", function () {
+          openGameFullscreen(false);
+        });
+
+        gameEls.navGameLink.addEventListener("click", function () {
+          openGameFullscreen(false);
+        });
+
+        gameEls.exitBtn.addEventListener("click", function (e) {
+          e.currentTarget.blur();
+          closeGameFullscreen();
+        });
+
+        gameEls.modal.addEventListener("click", function (event) {
+          var diffBtn = event.target.closest("button[data-diff]");
+          if (diffBtn) {
+            gameState.difficulty = diffBtn.getAttribute("data-diff") || "medium";
+            renderGameOverlay();
+            return;
+          }
+          if (event.target.closest('[data-start="true"]') || event.target.closest("#pauseRestartBtn")) {
+            startMatch();
+            return;
+          }
+          if (event.target.closest("#resumeMatchBtn")) {
+            resumeMatch();
+            return;
+          }
+          if (event.target.closest("#pauseTitleBtn")) {
+            backToTitle();
+            return;
+          }
+          if (event.target.closest("#modalExitBtn") || event.target.closest("#overExitBtn")) {
+            closeGameFullscreen();
+          }
+        });
+
+        gameEls.muteBtn.addEventListener("click", function (e) {
+          gameState.muted = !gameState.muted;
+          e.currentTarget.blur();
+          updateGameHud();
+        });
+
+        gameEls.pauseBtn.addEventListener("click", function (e) {
+          e.currentTarget.blur();
+          if (gameState.mode === "playing") pauseMatch();
+          else if (gameState.mode === "paused") resumeMatch();
+        });
+
+        gameEls.restartBtn.addEventListener("click", function (e) {
+          e.currentTarget.blur();
+          startMatch();
+        });
+
+        gameEls.canvas.addEventListener("pointerdown", function () {
+          if (gameState.mode === "playing") {
+            triggerHit();
+          }
+        });
+
+        function bindHoldTouch(btn, keyName) {
+          btn.addEventListener("pointerdown", function (e) {
+            e.preventDefault();
+            touchHeld[keyName] = true;
+            btn.setAttribute("data-active", "true");
+          });
+          var release = function () {
+            touchHeld[keyName] = false;
+            btn.removeAttribute("data-active");
+          };
+          btn.addEventListener("pointerup", release);
+          btn.addEventListener("pointercancel", release);
+          btn.addEventListener("pointerleave", release);
+        }
+
+        bindHoldTouch(gameEls.touchLeftBtn, "left");
+        bindHoldTouch(gameEls.touchRightBtn, "right");
+
+        gameEls.touchJumpBtn.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          gameEls.touchJumpBtn.setAttribute("data-active", "true");
+          triggerJump();
+        });
+        gameEls.touchJumpBtn.addEventListener("pointerup", function () {
+          gameEls.touchJumpBtn.removeAttribute("data-active");
+        });
+        gameEls.touchJumpBtn.addEventListener("pointercancel", function () {
+          gameEls.touchJumpBtn.removeAttribute("data-active");
+        });
+
+        gameEls.touchHitBtn.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          gameEls.touchHitBtn.setAttribute("data-active", "true");
+          triggerHit();
+        });
+        gameEls.touchHitBtn.addEventListener("pointerup", function () {
+          gameEls.touchHitBtn.removeAttribute("data-active");
+        });
+        gameEls.touchHitBtn.addEventListener("pointercancel", function () {
+          gameEls.touchHitBtn.removeAttribute("data-active");
+        });
+
+        window.addEventListener("keydown", function (e) {
+          if (!gameState.isOpen) return;
+
+          if (gameState.mode === "title" && (e.code === "Enter" || e.code === "Space")) {
+            e.preventDefault();
+            startMatch();
+            return;
+          }
+
+          if (gameState.mode === "title" && e.code === "Escape") {
+            e.preventDefault();
+            closeGameFullscreen();
+            return;
+          }
+
+          if (e.code === "KeyM" && (gameState.mode === "playing" || gameState.mode === "paused")) {
+            gameState.muted = !gameState.muted;
+            updateGameHud();
+            return;
+          }
+
+          if (e.code === "KeyR" && (gameState.mode === "playing" || gameState.mode === "paused")) {
+            startMatch();
+            return;
+          }
+
+          if (e.code === "KeyP" || e.code === "Escape") {
+            if (gameState.mode === "playing") {
+              e.preventDefault();
+              pauseMatch();
+              return;
+            } else if (gameState.mode === "paused") {
+              e.preventDefault();
+              resumeMatch();
+              return;
+            }
+          }
+
+          if (gameState.mode !== "playing") return;
+
+          if (e.code === "ArrowLeft" || e.code === "KeyA") {
+            e.preventDefault();
+            keysHeld.left = true;
+          } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+            e.preventDefault();
+            keysHeld.right = true;
+          } else if (e.code === "ArrowUp" || e.code === "KeyW") {
+            e.preventDefault();
+            if (!keysHeld.up) triggerJump();
+            keysHeld.up = true;
+          } else if (e.code === "ArrowDown" || e.code === "KeyS") {
+            e.preventDefault();
+            keysHeld.down = true;
+          } else if (e.code === "Space" || e.code === "KeyJ") {
+            e.preventDefault();
+            if (!e.repeat) triggerHit();
+          }
+        });
+
+        window.addEventListener("keyup", function (e) {
+          if (e.code === "ArrowLeft" || e.code === "KeyA") keysHeld.left = false;
+          if (e.code === "ArrowRight" || e.code === "KeyD") keysHeld.right = false;
+          if (e.code === "ArrowUp" || e.code === "KeyW") keysHeld.up = false;
+          if (e.code === "ArrowDown" || e.code === "KeyS") keysHeld.down = false;
+        });
+
+        function clearAllInputs() {
+          keysHeld.left = false;
+          keysHeld.right = false;
+          keysHeld.up = false;
+          keysHeld.down = false;
+          touchHeld.left = false;
+          touchHeld.right = false;
+        }
+
+        window.addEventListener("blur", clearAllInputs);
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) clearAllInputs();
+        });
+
+        // Initial render (Bangla default)
+        gameState.isOpen = false;
+        renderStaticTexts();
+        renderFilterPills();
+        renderRules();
+        syncBodyState();
+        updateGameHud();
+        renderGameOverlay();
+
+        if (window.location.search.indexOf("autostart=1") !== -1) {
+          openGameFullscreen(true);
+        }
+
+        var lastFrameTime = performance.now();
+        function gameLoop(now) {
+          var rawDt = (now - lastFrameTime) / 1000;
+          lastFrameTime = now;
+          if (gameState.isOpen) {
+            updateGame(rawDt);
+            renderGame();
+          }
+          requestAnimationFrame(gameLoop);
+        }
+        requestAnimationFrame(gameLoop);
+      })();
+    </script>
+  </body>
+</html>
