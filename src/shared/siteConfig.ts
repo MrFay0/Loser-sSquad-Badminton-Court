@@ -3,6 +3,8 @@ import {
   CRATE_DEFINITIONS,
   CatalogItem,
   CrateDefinition,
+  DEFAULT_VIP_MILESTONES,
+  getItemMilestone,
 } from './catalog';
 import {
   COURT_FAQS,
@@ -691,8 +693,50 @@ export function normalizeSiteContent(raw?: Partial<SiteContentConfig> | null): S
 export function normalizeShopConfig(raw?: Partial<DynamicShopConfig> | null): DynamicShopConfig {
   const base = createDefaultShopConfig();
   if (!raw || typeof raw !== 'object') return base;
+  const rawItems = Array.isArray(raw.items) && raw.items.length > 0 ? raw.items : base.items;
+  const items: CatalogItem[] = rawItems.map((item) => {
+    const isVip =
+      item.currency === 'money' ||
+      item.currency === 'milestone' ||
+      Boolean(item.isLimited) ||
+      Boolean(DEFAULT_VIP_MILESTONES[item.id]);
+    if (!isVip) return item;
+    const ms = getItemMilestone(item) ?? DEFAULT_VIP_MILESTONES[item.id];
+    const catalogDef = CATALOG_ITEMS.find((c) => c.id === item.id);
+    const hasLegacyBn = Boolean(item.description?.bn && item.description.bn.includes('রিয়েল-মানি'));
+    const hasLegacyEn = Boolean(
+      item.description?.en && /real[- ]?money/i.test(item.description.en)
+    );
+    const description =
+      hasLegacyBn || hasLegacyEn
+        ? catalogDef?.description ?? {
+            bn: hasLegacyBn
+              ? item.description.bn.replace(/রিয়েল-মানি স্পেশাল\s*[—-]?\s*/g, 'VIP মাইলস্টোন — ')
+              : item.description.bn,
+            en: hasLegacyEn
+              ? item.description.en.replace(/limited real[- ]?money special\s*[—-]?\s*/gi, 'Free VIP Milestone — ')
+              : item.description.en,
+          }
+        : item.description;
+    return {
+      ...item,
+      description,
+      currency: 'milestone',
+      price: 0,
+      isLimited: true,
+      limitedTag:
+        item.limitedTag?.en && !item.limitedTag.en.includes('$')
+          ? item.limitedTag
+          : { bn: 'VIP মাইলস্টোন', en: 'FREE MILESTONE' },
+      milestone: ms ?? {
+        metric: 'wins',
+        target: 10,
+        label: { bn: '১০টি ম্যাচ জিতুন', en: 'Win 10 Matches' },
+      },
+    };
+  });
   return {
-    items: Array.isArray(raw.items) && raw.items.length > 0 ? raw.items : base.items,
+    items,
     crates: Array.isArray(raw.crates) && raw.crates.length > 0 ? raw.crates : base.crates,
     gemPacks: Array.isArray(raw.gemPacks) && raw.gemPacks.length > 0 ? raw.gemPacks : base.gemPacks,
     coinPacks:

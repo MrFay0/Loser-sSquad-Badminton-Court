@@ -59,6 +59,31 @@
         "level": {
           "type": "integer"
         },
+        "seasonId": {
+          "type": "string"
+        },
+        "seasonRating": {
+          "type": "integer"
+        },
+        "seasonWins": {
+          "type": "integer"
+        },
+        "seasonLosses": {
+          "type": "integer"
+        },
+        "seasonPeakTier": {
+          "type": "string",
+          "enum": ["bronze", "silver", "gold", "platinum", "diamond", "master"]
+        },
+        "rankedMatchesPlayed": {
+          "type": "integer"
+        },
+        "rankedWins": {
+          "type": "integer"
+        },
+        "claimedMilestones": {
+          "type": "array"
+        },
         "equipped": {
           "type": "object",
           "description": "Equipped character customization slots (archetypeId, skinTone, hairColor, jerseyId, headgearId, racketId, shoesId, trailId, plus optional hairStyle, eyeColor, facialHair, bodyBuild, sleeveStyle)."
@@ -149,6 +174,22 @@
           "type": "string",
           "enum": ["bronze", "silver", "gold", "platinum", "diamond", "master"]
         },
+        "seasonId": {
+          "type": "string"
+        },
+        "seasonRating": {
+          "type": "integer"
+        },
+        "seasonWins": {
+          "type": "integer"
+        },
+        "seasonLosses": {
+          "type": "integer"
+        },
+        "seasonPeakTier": {
+          "type": "string",
+          "enum": ["bronze", "silver", "gold", "platinum", "diamond", "master"]
+        },
         "equipped": {
           "type": "object"
         },
@@ -188,6 +229,56 @@
         }
       },
       "required": ["payloadJson", "updatedAt"]
+    },
+    "OnlinePresence": {
+      "title": "OnlinePresence",
+      "description": "Public online player lobby presence without any PII.",
+      "type": "object",
+      "properties": {
+        "playerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "rating": { "type": "integer" },
+        "tier": { "type": "string", "enum": ["bronze", "silver", "gold", "platinum", "diamond", "master"] },
+        "status": { "type": "string", "enum": ["lobby", "queue", "in_room", "in_match"] },
+        "roomCode": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["playerId", "displayName", "rating", "tier", "status", "updatedAt"]
+    },
+    "PublicRoomListing": {
+      "title": "PublicRoomListing",
+      "description": "Mirrored waiting PvP room listing for cross-session room discovery.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "code": { "type": "string" },
+        "hostPlayerId": { "type": "string" },
+        "hostName": { "type": "string" },
+        "hostRating": { "type": "integer" },
+        "isPrivate": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["waiting", "playing", "finished"] },
+        "playerCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "code", "hostPlayerId", "hostName", "hostRating", "isPrivate", "status", "playerCount", "updatedAt"]
+    },
+    "ChallengeInvite": {
+      "title": "ChallengeInvite",
+      "description": "Direct 1v1 challenge invitation between two players.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "fromPlayerId": { "type": "string" },
+        "fromName": { "type": "string" },
+        "fromRating": { "type": "integer" },
+        "fromTier": { "type": "string", "enum": ["bronze", "silver", "gold", "platinum", "diamond", "master"] },
+        "toPlayerId": { "type": "string" },
+        "roomCode": { "type": "string" },
+        "roomId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined", "expired"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fromPlayerId", "fromName", "fromRating", "fromTier", "toPlayerId", "roomCode", "roomId", "status", "createdAt"]
     }
   },
   "firestore": {
@@ -201,7 +292,19 @@
     },
     "/config/{configId}": {
       "schema": { "$ref": "#/entities/AppConfigDoc" },
-      "description": "Admin-managed siteContent and shopCatalog configuration documents."
+      "description": "Admin-managed siteContent, shopCatalog, and activeSeason configuration documents."
+    },
+    "/presence/{playerId}": {
+      "schema": { "$ref": "#/entities/OnlinePresence" },
+      "description": "Online player presence entries for the game lobby."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/PublicRoomListing" },
+      "description": "Mirrored waiting rooms for reliable room discovery."
+    },
+    "/invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/ChallengeInvite" },
+      "description": "Direct 1v1 challenge invites scoped to sender and recipient."
     }
   }
 }

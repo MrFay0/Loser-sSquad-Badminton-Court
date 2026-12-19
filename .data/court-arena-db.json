@@ -383,6 +383,315 @@
         },
         "updatedAt": "2026-12-17T10:37:12.805Z"
       }
+    },
+    "gst_53dec6f193c65393": {
+      "username": "gst_53dec6f193c65393",
+      "passwordSalt": "",
+      "passwordHash": "",
+      "profile": {
+        "playerId": "gst_53dec6f193c65393",
+        "displayName": "Guest Player",
+        "authProvider": "guest",
+        "coins": 350,
+        "gems": 30,
+        "rating": 1000,
+        "wins": 0,
+        "losses": 0,
+        "matchesPlayed": 0,
+        "smashes": 0,
+        "winStreak": 0,
+        "bestStreak": 0,
+        "xp": 0,
+        "level": 1,
+        "seasonId": "season_1",
+        "seasonRating": 1000,
+        "seasonWins": 0,
+        "seasonLosses": 0,
+        "seasonPeakTier": "bronze",
+        "rankedMatchesPlayed": 0,
+        "rankedWins": 0,
+        "claimedMilestones": [],
+        "equipped": {
+          "archetypeId": "arch_rafi",
+          "skinTone": "#e8b490",
+          "hairColor": "#111827",
+          "eyeColor": "#1f2937",
+          "hairStyle": "spiky",
+          "facialHair": "none",
+          "bodyBuild": "athletic",
+          "sleeveStyle": "wrist_tape",
+          "jerseyId": "jersey_emerald",
+          "headgearId": "head_none",
+          "racketId": "racket_club",
+          "shoesId": "shoes_court",
+          "trailId": "trail_classic"
+        },
+        "ownedItems": [
+          "arch_rafi",
+          "jersey_emerald",
+          "head_none",
+          "racket_club",
+          "shoes_court",
+          "trail_classic"
+        ],
+        "settings": {
+          "masterVolume": 0.75,
+          "sfxEnabled": true,
+          "ambienceEnabled": true,
+          "particles": "high",
+          "screenShake": true,
+          "showPerf": false,
+          "language": "bn"
+        },
+        "buttonLayout": {
+          "preset": "split",
+          "scale": 1,
+          "opacity": 0.88,
+          "leftHanded": false,
+          "touchOffsets": {
+            "joystick": {
+              "x": 14,
+              "y": 71
+            },
+            "dash": {
+              "x": 64,
+              "y": 78
+            },
+            "hit_drive": {
+              "x": 76,
+              "y": 81
+            },
+            "hit_drop": {
+              "x": 79,
+              "y": 58
+            },
+            "hit_clear": {
+              "x": 91,
+              "y": 54
+            },
+            "hit_smash": {
+              "x": 89,
+              "y": 77
+            }
+          },
+          "keyBindings": {
+            "left": "KeyA",
+            "right": "KeyD",
+            "jump": "KeyW",
+            "dash": "ShiftLeft",
+            "hit_clear": "KeyJ",
+            "hit_drop": "KeyK",
+            "hit_drive": "KeyL",
+            "hit_smash": "Space"
+          }
+        }
+      }
+    },
+    "gst_e4e2c475e2d2b305": {
+      "username": "gst_e4e2c475e2d2b305",
+      "passwordSalt": "",
+      "passwordHash": "",
+      "profile": {
+        "playerId": "gst_e4e2c475e2d2b305",
+        "displayName": "Player RUV9",
+        "authProvider": "guest",
+        "coins": 350,
+        "gems": 30,
+        "rating": 1000,
+        "wins": 0,
+        "losses": 0,
+        "matchesPlayed": 0,
+        "smashes": 0,
+        "winStreak": 0,
+        "bestStreak": 0,
+        "xp": 0,
+        "level": 1,
+        "seasonId": "season_1",
+        "seasonRating": 1000,
+        "seasonWins": 0,
+        "seasonLosses": 0,
+        "seasonPeakTier": "bronze",
+        "rankedMatchesPlayed": 0,
+        "rankedWins": 0,
+        "claimedMilestones": [],
+        "equipped": {
+          "archetypeId": "arch_rafi",
+          "skinTone": "#e8b490",
+          "hairColor": "#111827",
+          "eyeColor": "#1f2937",
+          "hairStyle": "spiky",
+          "facialHair": "none",
+          "bodyBuild": "athletic",
+          "sleeveStyle": "wrist_tape",
+          "jerseyId": "jersey_emerald",
+          "headgearId": "head_none",
+          "racketId": "racket_club",
+          "shoesId": "shoes_court",
+          "trailId": "trail_classic"
+        },
+        "ownedItems": [
+          "arch_rafi",
+          "jersey_emerald",
+          "head_none",
+          "racket_club",
+          "shoes_court",
+          "trail_classic"
+        ],
+        "settings": {
+          "masterVolume": 0.75,
+          "sfxEnabled": true,
+          "ambienceEnabled": true,
+          "particles": "high",
+          "screenShake": true,
+          "showPerf": false,
+          "language": "bn"
+        },
+        "buttonLayout": {
+          "preset": "split",
+          "scale": 1,
+          "opacity": 0.88,
+          "leftHanded": false,
+          "touchOffsets": {
+            "joystick": {
+              "x": 14,
+              "y": 71
+            },
+            "dash": {
+              "x": 64,
+              "y": 78
+            },
+            "hit_drive": {
+              "x": 76,
+              "y": 81
+            },
+            "hit_drop": {
+              "x": 79,
+              "y": 58
+            },
+            "hit_clear": {
+              "x": 91,
+              "y": 54
+            },
+            "hit_smash": {
+              "x": 89,
+              "y": 77
+            }
+          },
+          "keyBindings": {
+            "left": "KeyA",
+            "right": "KeyD",
+            "jump": "KeyW",
+            "dash": "ShiftLeft",
+            "hit_clear": "KeyJ",
+            "hit_drop": "KeyK",
+            "hit_drive": "KeyL",
+            "hit_smash": "Space"
+          }
+        }
+      }
+    },
+    "gst_b41c40d477e59703": {
+      "username": "gst_b41c40d477e59703",
+      "passwordSalt": "",
+      "passwordHash": "",
+      "profile": {
+        "playerId": "gst_b41c40d477e59703",
+        "displayName": "Player 1T67",
+        "authProvider": "guest",
+        "coins": 350,
+        "gems": 30,
+        "rating": 1000,
+        "wins": 0,
+        "losses": 0,
+        "matchesPlayed": 0,
+        "smashes": 0,
+        "winStreak": 0,
+        "bestStreak": 0,
+        "xp": 0,
+        "level": 1,
+        "seasonId": "season_1",
+        "seasonRating": 1000,
+        "seasonWins": 0,
+        "seasonLosses": 0,
+        "seasonPeakTier": "bronze",
+        "rankedMatchesPlayed": 0,
+        "rankedWins": 0,
+        "claimedMilestones": [],
+        "equipped": {
+          "archetypeId": "arch_rafi",
+          "skinTone": "#e8b490",
+          "hairColor": "#111827",
+          "eyeColor": "#1f2937",
+          "hairStyle": "spiky",
+          "facialHair": "none",
+          "bodyBuild": "athletic",
+          "sleeveStyle": "wrist_tape",
+          "jerseyId": "jersey_emerald",
+          "headgearId": "head_none",
+          "racketId": "racket_club",
+          "shoesId": "shoes_court",
+          "trailId": "trail_classic"
+        },
+        "ownedItems": [
+          "arch_rafi",
+          "jersey_emerald",
+          "head_none",
+          "racket_club",
+          "shoes_court",
+          "trail_classic"
+        ],
+        "settings": {
+          "masterVolume": 0.75,
+          "sfxEnabled": true,
+          "ambienceEnabled": true,
+          "particles": "high",
+          "screenShake": true,
+          "showPerf": false,
+          "language": "bn"
+        },
+        "buttonLayout": {
+          "preset": "split",
+          "scale": 1,
+          "opacity": 0.88,
+          "leftHanded": false,
+          "touchOffsets": {
+            "joystick": {
+              "x": 14,
+              "y": 71
+            },
+            "dash": {
+              "x": 64,
+              "y": 78
+            },
+            "hit_drive": {
+              "x": 76,
+              "y": 81
+            },
+            "hit_drop": {
+              "x": 79,
+              "y": 58
+            },
+            "hit_clear": {
+              "x": 91,
+              "y": 54
+            },
+            "hit_smash": {
+              "x": 89,
+              "y": 77
+            }
+          },
+          "keyBindings": {
+            "left": "KeyA",
+            "right": "KeyD",
+            "jump": "KeyW",
+            "dash": "ShiftLeft",
+            "hit_clear": "KeyJ",
+            "hit_drop": "KeyK",
+            "hit_drive": "KeyL",
+            "hit_smash": "Space"
+          }
+        }
+      }
     }
   },
   "usernameIndex": {},
@@ -498,6 +807,105 @@
         "trailId": "trail_classic"
       },
       "updatedAt": "2026-12-17T10:37:12.805Z"
+    },
+    "gst_53dec6f193c65393": {
+      "playerId": "gst_53dec6f193c65393",
+      "displayName": "Guest Player",
+      "rating": 1000,
+      "wins": 0,
+      "losses": 0,
+      "matchesPlayed": 0,
+      "smashes": 0,
+      "bestStreak": 0,
+      "level": 1,
+      "tier": "bronze",
+      "seasonId": "season_1",
+      "seasonRating": 1000,
+      "seasonWins": 0,
+      "seasonLosses": 0,
+      "seasonPeakTier": "bronze",
+      "equipped": {
+        "archetypeId": "arch_rafi",
+        "skinTone": "#e8b490",
+        "hairColor": "#111827",
+        "eyeColor": "#1f2937",
+        "hairStyle": "spiky",
+        "facialHair": "none",
+        "bodyBuild": "athletic",
+        "sleeveStyle": "wrist_tape",
+        "jerseyId": "jersey_emerald",
+        "headgearId": "head_none",
+        "racketId": "racket_club",
+        "shoesId": "shoes_court",
+        "trailId": "trail_classic"
+      },
+      "updatedAt": "2026-12-18T22:28:49.397Z"
+    },
+    "gst_e4e2c475e2d2b305": {
+      "playerId": "gst_e4e2c475e2d2b305",
+      "displayName": "Player RUV9",
+      "rating": 1000,
+      "wins": 0,
+      "losses": 0,
+      "matchesPlayed": 0,
+      "smashes": 0,
+      "bestStreak": 0,
+      "level": 1,
+      "tier": "bronze",
+      "seasonId": "season_1",
+      "seasonRating": 1000,
+      "seasonWins": 0,
+      "seasonLosses": 0,
+      "seasonPeakTier": "bronze",
+      "equipped": {
+        "archetypeId": "arch_rafi",
+        "skinTone": "#e8b490",
+        "hairColor": "#111827",
+        "eyeColor": "#1f2937",
+        "hairStyle": "spiky",
+        "facialHair": "none",
+        "bodyBuild": "athletic",
+        "sleeveStyle": "wrist_tape",
+        "jerseyId": "jersey_emerald",
+        "headgearId": "head_none",
+        "racketId": "racket_club",
+        "shoesId": "shoes_court",
+        "trailId": "trail_classic"
+      },
+      "updatedAt": "2026-12-18T22:29:37.576Z"
+    },
+    "gst_b41c40d477e59703": {
+      "playerId": "gst_b41c40d477e59703",
+      "displayName": "Player 1T67",
+      "rating": 1000,
+      "wins": 0,
+      "losses": 0,
+      "matchesPlayed": 0,
+      "smashes": 0,
+      "bestStreak": 0,
+      "level": 1,
+      "tier": "bronze",
+      "seasonId": "season_1",
+      "seasonRating": 1000,
+      "seasonWins": 0,
+      "seasonLosses": 0,
+      "seasonPeakTier": "bronze",
+      "equipped": {
+        "archetypeId": "arch_rafi",
+        "skinTone": "#e8b490",
+        "hairColor": "#111827",
+        "eyeColor": "#1f2937",
+        "hairStyle": "spiky",
+        "facialHair": "none",
+        "bodyBuild": "athletic",
+        "sleeveStyle": "wrist_tape",
+        "jerseyId": "jersey_emerald",
+        "headgearId": "head_none",
+        "racketId": "racket_club",
+        "shoesId": "shoes_court",
+        "trailId": "trail_classic"
+      },
+      "updatedAt": "2026-12-18T22:30:50.296Z"
     }
   },
   "siteContent": {
@@ -1438,8 +1846,8 @@
           "en": "Limited Sovereign VIP fighter stance & aura"
         },
         "rarity": "legendary",
-        "price": 6.99,
-        "currency": "money",
+        "price": 0,
+        "currency": "milestone",
         "isLimited": true,
         "limitedTag": {
           "bn": "লিমিটেড VIP",
@@ -1447,7 +1855,15 @@
         },
         "primaryColor": "#b45309",
         "secondaryColor": "#fef08a",
-        "accentColor": "#f59e0b"
+        "accentColor": "#f59e0b",
+        "milestone": {
+          "metric": "level",
+          "target": 5,
+          "label": {
+            "bn": "লেভেল ৫-এ পৌঁছান",
+            "en": "Reach Level 5"
+          }
+        }
       },
       {
         "id": "jersey_emerald",
@@ -1709,17 +2125,25 @@
           "en": "Limited Real-Money VIP 24K championship suit"
         },
         "rarity": "legendary",
-        "price": 4.99,
-        "currency": "money",
+        "price": 0,
+        "currency": "milestone",
         "isLimited": true,
         "limitedTag": {
-          "bn": "লিমিটেড এডিশন",
-          "en": "LIMITED $"
+          "bn": "VIP মাইলস্টোন",
+          "en": "FREE MILESTONE"
         },
         "primaryColor": "#18181b",
         "secondaryColor": "#b45309",
         "accentColor": "#fde047",
-        "jerseyPattern": "tiger"
+        "jerseyPattern": "tiger",
+        "milestone": {
+          "metric": "matchesPlayed",
+          "target": 10,
+          "label": {
+            "bn": "১০টি ম্যাচ খেলুন",
+            "en": "Play 10 Matches"
+          }
+        }
       },
       {
         "id": "jersey_cyber_pulse",
@@ -2000,17 +2424,25 @@
           "en": "Limited Real-Money VIP golden sovereign crown"
         },
         "rarity": "legendary",
-        "price": 3.99,
-        "currency": "money",
+        "price": 0,
+        "currency": "milestone",
         "isLimited": true,
         "limitedTag": {
-          "bn": "লিমিটেড VIP",
-          "en": "LIMITED $"
+          "bn": "VIP মাইলস্টোন",
+          "en": "FREE MILESTONE"
         },
         "primaryColor": "#fbbf24",
         "secondaryColor": "#fffbeb",
         "accentColor": "#f97316",
-        "headgearStyle": "crown"
+        "headgearStyle": "crown",
+        "milestone": {
+          "metric": "bestStreak",
+          "target": 3,
+          "label": {
+            "bn": "টানা ৩ ম্যাচ জিতুন",
+            "en": "Reach a 3-Win Streak"
+          }
+        }
       },
       {
         "id": "racket_club",
@@ -2777,12 +3209,12 @@
           "en": "Limited Real-Money Masterpiece · +10px Reach · +22% Power"
         },
         "rarity": "legendary",
-        "price": 7.99,
-        "currency": "money",
+        "price": 0,
+        "currency": "milestone",
         "isLimited": true,
         "limitedTag": {
-          "bn": "লিমিটেড VIP",
-          "en": "LIMITED $"
+          "bn": "VIP মাইলস্টোন",
+          "en": "FREE MILESTONE"
         },
         "primaryColor": "#78350f",
         "secondaryColor": "#facc15",
@@ -2795,6 +3227,14 @@
         "perkLabel": {
           "bn": "+১০px রিচ · +২২% পাওয়ার",
           "en": "+10px Reach · +22% Power"
+        },
+        "milestone": {
+          "metric": "rating",
+          "target": 1180,
+          "label": {
+            "bn": "গোল্ড টায়ারে পৌঁছান (1180+ ELO)",
+            "en": "Reach Gold Tier (1180+ ELO)"
+          }
         }
       },
       {
@@ -2809,8 +3249,8 @@
           "en": "Limited Real-Money Dragon Aero · +9px Reach · +24% Power"
         },
         "rarity": "legendary",
-        "price": 9.99,
-        "currency": "money",
+        "price": 0,
+        "currency": "milestone",
         "isLimited": true,
         "limitedTag": {
           "bn": "এক্সক্লুসিভ $",
@@ -2827,6 +3267,14 @@
         "perkLabel": {
           "bn": "+৯px রিচ · +২৪% পাওয়ার",
           "en": "+9px Reach · +24% Power"
+        },
+        "milestone": {
+          "metric": "rankedWins",
+          "target": 10,
+          "label": {
+            "bn": "১০টি র‍্যাঙ্কড PvP ম্যাচ জিতুন",
+            "en": "Win 10 Ranked PvP Matches"
+          }
         }
       },
       {
@@ -3072,12 +3520,12 @@
           "en": "Limited Real-Money VIP tread · +11% Speed · +20% Regen"
         },
         "rarity": "legendary",
-        "price": 4.49,
-        "currency": "money",
+        "price": 0,
+        "currency": "milestone",
         "isLimited": true,
         "limitedTag": {
-          "bn": "লিমিটেড VIP",
-          "en": "LIMITED $"
+          "bn": "VIP মাইলস্টোন",
+          "en": "FREE MILESTONE"
         },
         "primaryColor": "#09090b",
         "secondaryColor": "#f59e0b",
@@ -3089,6 +3537,14 @@
         "perkLabel": {
           "bn": "+১১% স্পিড · +২০% স্ট্যামিনা",
           "en": "+11% Speed · +20% Stamina"
+        },
+        "milestone": {
+          "metric": "wins",
+          "target": 5,
+          "label": {
+            "bn": "৫টি ম্যাচ জিতুন",
+            "en": "Win 5 Matches"
+          }
         }
       },
       {
@@ -3292,16 +3748,24 @@
           "en": "Limited Real-Money 24K golden stardust stream"
         },
         "rarity": "legendary",
-        "price": 3.49,
-        "currency": "money",
+        "price": 0,
+        "currency": "milestone",
         "isLimited": true,
         "limitedTag": {
-          "bn": "লিমিটেড $",
-          "en": "LIMITED $"
+          "bn": "VIP মাইলস্টোন",
+          "en": "FREE MILESTONE"
         },
         "primaryColor": "#facc15",
         "secondaryColor": "#f59e0b",
-        "accentColor": "#ffffff"
+        "accentColor": "#ffffff",
+        "milestone": {
+          "metric": "smashes",
+          "target": 15,
+          "label": {
+            "bn": "১৫টি পাওয়ার স্ম্যাশ করুন",
+            "en": "Score 15 Power Smashes"
+          }
+        }
       }
     ],
     "crates": [
@@ -3499,6 +3963,36 @@
         "accentColor": "#f59e0b"
       }
     ]
+  },
+  "activeSeason": {
+    "seasonId": "season_1",
+    "number": 1,
+    "name": {
+      "bn": "সিজন ১: ফ্লাডলাইট সার্জ",
+      "en": "Season 1: Floodlight Surge"
+    },
+    "startAt": "2026-12-01T00:00:00.000Z",
+    "endAt": "2027-01-17T23:59:59.000Z",
+    "resetBaseRating": 1000,
+    "rewards": {
+      "gold": {
+        "coins": 400,
+        "gems": 25
+      },
+      "platinum": {
+        "coins": 800,
+        "gems": 55
+      },
+      "diamond": {
+        "coins": 1400,
+        "gems": 100
+      },
+      "master": {
+        "coins": 2500,
+        "gems": 180
+      }
+    },
+    "archive": []
   },
   "adminAuth": null
 }

@@ -3,15 +3,14 @@ import {
   ArrowRightLeft,
   Check,
   Coins,
-  CreditCard,
   Crown,
-  DollarSign,
   Gem,
+  Lock,
   PackageOpen,
   Search,
-  ShieldCheck,
   ShoppingBag,
   Sparkles,
+  Trophy,
   X,
 } from 'lucide-react';
 import { Lang } from '../courtRules';
@@ -22,11 +21,12 @@ import {
   ItemCategory,
   PlayerProfile,
   Rarity,
+  getItemMilestone,
+  getMilestoneProgress,
 } from '../shared/catalog';
 import {
   CoinExchangePack,
   DynamicShopConfig,
-  GemMoneyPack,
   createDefaultShopConfig,
 } from '../shared/siteConfig';
 import { soundFx } from '../game/soundFx';
@@ -38,11 +38,7 @@ interface ShopCratesViewProps {
   profile: PlayerProfile;
   shopConfig?: DynamicShopConfig;
   onBuyItem: (itemId: string, equip: boolean) => Promise<void>;
-  onBuyMoneyOffer: (
-    kind: 'gem_pack' | 'limited_item',
-    offerId: string,
-    equip?: boolean
-  ) => Promise<void>;
+  onClaimMilestone: (itemId: string, equip: boolean) => Promise<void>;
   onExchangeCoins: (packId: string) => Promise<void>;
   onOpenCrate: (
     crateId: string
@@ -71,7 +67,7 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
   profile,
   shopConfig,
   onBuyItem,
-  onBuyMoneyOffer,
+  onClaimMilestone,
   onExchangeCoins,
   onOpenCrate,
   onEquipItem,
@@ -81,22 +77,14 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
     [shopConfig]
   );
 
-  const [section, setSection] = useState<'shop' | 'limited' | 'exchange' | 'crates'>('shop');
+  const [section, setSection] = useState<'shop' | 'milestones' | 'exchange' | 'crates'>('shop');
   const [catFilter, setCatFilter] = useState<'all' | ItemCategory>('all');
-  const [rarityFilter, setRarityFilter] = useState<'all' | Rarity | 'limited'>('all');
+  const [rarityFilter, setRarityFilter] = useState<'all' | Rarity | 'milestone'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [previewItem, setPreviewItem] = useState<CatalogItem | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
-
-  // Checkout Modal State (for Real Money $ Top-Ups & Limited Special Items)
-  const [checkoutTarget, setCheckoutTarget] = useState<
-    | { kind: 'gem_pack'; pack: GemMoneyPack }
-    | { kind: 'limited_item'; item: CatalogItem }
-    | null
-  >(null);
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'bkash' | 'gpay'>('card');
 
   // Crate Opening State
   const [openingCrate, setOpeningCrate] = useState<CrateDefinition | null>(null);
@@ -111,17 +99,31 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
     () => activeShop.items.filter((item) => !item.starter),
     [activeShop.items]
   );
-  const limitedMoneyItems = useMemo(
-    () => nonStarterItems.filter((item) => item.currency === 'money' || item.isLimited),
+
+  const isMilestoneItem = (item: CatalogItem) =>
+    item.currency === 'milestone' || item.currency === 'money' || Boolean(item.isLimited);
+
+  const milestoneItems = useMemo(
+    () => nonStarterItems.filter(isMilestoneItem),
     [nonStarterItems]
+  );
+
+  const claimableCount = useMemo(
+    () =>
+      milestoneItems.filter((item) => {
+        if (profile.ownedItems.includes(item.id)) return false;
+        const spec = getItemMilestone(item);
+        return spec ? getMilestoneProgress(profile, spec).met : false;
+      }).length,
+    [milestoneItems, profile]
   );
 
   const shopItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return nonStarterItems.filter((item) => {
       if (catFilter !== 'all' && item.category !== catFilter) return false;
-      if (rarityFilter === 'limited') {
-        if (!item.isLimited && item.currency !== 'money') return false;
+      if (rarityFilter === 'milestone') {
+        if (!isMilestoneItem(item)) return false;
       } else if (rarityFilter !== 'all' && item.rarity !== rarityFilter) {
         return false;
       }
@@ -142,8 +144,8 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
   const handleBuy = async (item: CatalogItem) => {
     setErrorMsg('');
     setSuccessMsg('');
-    if (item.currency === 'money') {
-      setCheckoutTarget({ kind: 'limited_item', item });
+    if (isMilestoneItem(item)) {
+      await handleClaim(item);
       return;
     }
     setBusyId(item.id);
@@ -162,31 +164,20 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
     }
   };
 
-  const handleConfirmMoneyCheckout = async () => {
-    if (!checkoutTarget) return;
+  const handleClaim = async (item: CatalogItem) => {
     setErrorMsg('');
     setSuccessMsg('');
-    const id = checkoutTarget.kind === 'gem_pack' ? checkoutTarget.pack.id : checkoutTarget.item.id;
-    setBusyId(id);
+    setBusyId(item.id);
     try {
-      await onBuyMoneyOffer(
-        checkoutTarget.kind,
-        id,
-        checkoutTarget.kind === 'limited_item'
-      );
+      await onClaimMilestone(item.id, true);
       soundFx.playCrateOpen(true);
       setSuccessMsg(
-        checkoutTarget.kind === 'gem_pack'
-          ? lang === 'bn'
-            ? `+${checkoutTarget.pack.gems + checkoutTarget.pack.bonusGems} জেমস যোগ হয়েছে!`
-            : `+${checkoutTarget.pack.gems + checkoutTarget.pack.bonusGems} Gems credited to your wallet!`
-          : lang === 'bn'
-            ? `${checkoutTarget.item.name.bn} আনলক ও সজ্জিত করা হয়েছে!`
-            : `Unlocked & equipped ${checkoutTarget.item.name.en}!`
+        lang === 'bn'
+          ? `${item.name.bn} বিনামূল্যে আনলক ও সজ্জিত করা হয়েছে!`
+          : `Unlocked & equipped ${item.name.en} for free!`
       );
-      setCheckoutTarget(null);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Payment confirmation failed.');
+      setErrorMsg(err instanceof Error ? err.message : 'Milestone not reached yet.');
     } finally {
       setBusyId(null);
     }
@@ -202,7 +193,7 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
       setSuccessMsg(
         lang === 'bn'
           ? `+${pack.coins + pack.bonusCoins} কয়েন পাওয়া গেছে!`
-          : `Converted ${pack.gemCost} Gems -> +${pack.coins + pack.bonusCoins} Coins!`
+          : `Converted ${pack.gemCost} Gems → +${pack.coins + pack.bonusCoins} Coins!`
       );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Exchange failed.');
@@ -236,8 +227,6 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
     }
   };
 
-  const formatMoney = (val: number) => `$${Number(val).toFixed(2)}`;
-
   return (
     <div className="h-full min-h-0 flex flex-col gap-1.5 @4xl:gap-3 overflow-y-auto @xl:overflow-hidden">
       {/* Store Mode Switch + Wallet */}
@@ -261,23 +250,28 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
 
           <button
             type="button"
-            data-testid="tab-limited-vip"
-            onClick={() => setSection('limited')}
+            data-testid="tab-vip-milestones"
+            onClick={() => setSection('milestones')}
             className={`px-2.5 @4xl:px-3.5 py-1 @4xl:py-1.5 rounded-lg text-[11px] @4xl:text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
-              section === 'limited'
+              section === 'milestones'
                 ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950'
                 : 'bg-[#070d19] border border-amber-400/25 text-amber-300 hover:text-amber-200'
             }`}
           >
             <Crown className="w-3.5 h-3.5" />
             <span>
-              {lang === 'bn' ? 'লিমিটেড VIP ($)' : 'LIMITED $'} ({limitedMoneyItems.length})
+              {lang === 'bn' ? 'VIP মাইলস্টোন' : 'VIP MILESTONES'} ({milestoneItems.length})
             </span>
+            {claimableCount > 0 ? (
+              <span className="px-1.5 py-0.2 rounded bg-emerald-500 text-slate-950 text-[10px] font-black">
+                {claimableCount}
+              </span>
+            ) : null}
           </button>
 
           <button
             type="button"
-            data-testid="tab-coins-gems"
+            data-testid="tab-gem-exchange"
             onClick={() => setSection('exchange')}
             className={`px-2.5 @4xl:px-3.5 py-1 @4xl:py-1.5 rounded-lg text-[11px] @4xl:text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
               section === 'exchange'
@@ -286,7 +280,7 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
             }`}
           >
             <ArrowRightLeft className="w-3.5 h-3.5" />
-            <span>{lang === 'bn' ? 'কয়েন ও জেমস' : 'COINS & GEMS $'}</span>
+            <span>{lang === 'bn' ? 'জেম এক্সচেঞ্জ' : 'GEM EXCHANGE'}</span>
           </button>
 
           <button
@@ -305,23 +299,14 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
         </div>
 
         <div className="hidden @4xl:flex items-center gap-3 text-xs font-mono-num font-bold">
-          <button
-            type="button"
-            onClick={() => setSection('exchange')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#070d19] border border-white/10 text-amber-300 hover:border-amber-400/40 cursor-pointer"
-          >
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#070d19] border border-white/10 text-amber-300">
             <Coins className="w-3.5 h-3.5" />
             <span>{profile.coins}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setSection('exchange')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#070d19] border border-white/10 text-sky-300 hover:border-sky-400/40 cursor-pointer"
-          >
+          </div>
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#070d19] border border-white/10 text-sky-300">
             <Gem className="w-3.5 h-3.5" />
             <span>{profile.gems}</span>
-            <span className="ml-0.5 px-1 rounded bg-sky-500/20 text-[10px]">+</span>
-          </button>
+          </div>
         </div>
       </div>
 
@@ -408,11 +393,11 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
                 <select
                   aria-label="Filter by rarity"
                   value={rarityFilter}
-                  onChange={(e) => setRarityFilter(e.target.value as 'all' | Rarity | 'limited')}
+                  onChange={(e) => setRarityFilter(e.target.value as 'all' | Rarity | 'milestone')}
                   className="px-2 py-0.5 @4xl:py-1 rounded-lg bg-[#070d19] border border-white/10 text-[10px] @4xl:text-[11px] font-bold text-slate-200 focus:outline-none focus:border-emerald-400"
                 >
                   <option value="all">All Rarities</option>
-                  <option value="limited">Limited ($) Only</option>
+                  <option value="milestone">Free Milestones</option>
                   <option value="common">Common</option>
                   <option value="rare">Rare</option>
                   <option value="epic">Epic</option>
@@ -434,12 +419,15 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
             <div className="flex-1 min-h-0 overflow-y-auto pr-1 grid grid-cols-2 @4xl:grid-cols-3 gap-2 @4xl:gap-3 content-start">
               {shopItems.map((item) => {
                 const owned = profile.ownedItems.includes(item.id);
-                const canAfford =
-                  item.currency === 'money'
-                    ? true
-                    : item.currency === 'coins'
-                      ? profile.coins >= item.price
-                      : profile.gems >= item.price;
+                const isMs = isMilestoneItem(item);
+                const ms = isMs ? getItemMilestone(item) : null;
+                const msProg = ms ? getMilestoneProgress(profile, ms) : null;
+                const canAfford = isMs
+                  ? Boolean(msProg?.met)
+                  : item.currency === 'coins'
+                    ? profile.coins >= item.price
+                    : profile.gems >= item.price;
+
                 return (
                   <div
                     key={item.id}
@@ -448,7 +436,7 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
                     className={`bg-[#070d19]/85 border rounded-xl p-2 @4xl:p-3 flex flex-col justify-between cursor-pointer transition-colors ${
                       previewItem?.id === item.id
                         ? 'border-emerald-400 bg-emerald-500/5'
-                        : item.isLimited
+                        : isMs
                           ? 'border-amber-400/35 hover:border-amber-300'
                           : 'border-white/10 hover:border-white/25'
                     }`}
@@ -457,9 +445,9 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
                       <div className="flex items-center justify-between text-[9px] @4xl:text-[10px] font-bold uppercase mb-1 @4xl:mb-1.5">
                         <span className={RARITY_BORDER[item.rarity]}>{item.rarity}</span>
                         <div className="flex items-center gap-1">
-                          {item.isLimited ? (
+                          {isMs ? (
                             <span className="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[9px]">
-                              {item.limitedTag?.[lang] ?? 'LIMITED'}
+                              {lang === 'bn' ? 'ফ্রি VIP' : 'FREE VIP'}
                             </span>
                           ) : null}
                           <span className="text-slate-500">{item.category}</span>
@@ -490,10 +478,42 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
                             e.stopPropagation();
                             void onEquipItem(item);
                           }}
-                          className="w-full py-1 @4xl:py-1.5 px-2.5 @4xl:px-3 rounded-lg bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-emerald-300 text-[11px] @4xl:text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="w-full py-1 @4xl:py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-emerald-300 text-[11px] @4xl:text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span>{lang === 'bn' ? 'মালিকানাধীন · পরুন' : 'Owned · Equip'}</span>
+                        </button>
+                      ) : isMs && msProg ? (
+                        <button
+                          type="button"
+                          disabled={busyId === item.id}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (msProg.met) {
+                              void handleClaim(item);
+                            } else {
+                              setSection('milestones');
+                            }
+                          }}
+                          className={`w-full py-1 @4xl:py-1.5 px-2.5 rounded-lg text-[11px] @4xl:text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                            msProg.met
+                              ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950'
+                              : 'bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300'
+                          }`}
+                        >
+                          {msProg.met ? (
+                            <>
+                              <Trophy className="w-3.5 h-3.5" />
+                              <span>{lang === 'bn' ? 'ফ্রি ক্লেইম' : 'CLAIM FREE'}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Lock className="w-3 h-3" />
+                              <span className="font-mono-num">
+                                {msProg.current}/{msProg.target}
+                              </span>
+                            </>
+                          )}
                         </button>
                       ) : (
                         <button
@@ -503,23 +523,15 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
                             e.stopPropagation();
                             void handleBuy(item);
                           }}
-                          className={`w-full py-1 @4xl:py-1.5 px-2.5 @4xl:px-3 rounded-lg disabled:opacity-45 text-[11px] @4xl:text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
-                            item.currency === 'money'
-                              ? 'bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 text-slate-950'
-                              : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
-                          }`}
+                          className="w-full py-1 @4xl:py-1.5 px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 disabled:opacity-45 text-slate-950 text-[11px] @4xl:text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                         >
-                          {item.currency === 'money' ? (
-                            <CreditCard className="w-3.5 h-3.5" />
-                          ) : item.currency === 'coins' ? (
+                          {item.currency === 'coins' ? (
                             <Coins className="w-3.5 h-3.5" />
                           ) : (
                             <Gem className="w-3.5 h-3.5" />
                           )}
                           <span>
-                            {item.currency === 'money'
-                              ? `${formatMoney(item.price)}`
-                              : `${item.price} ${item.currency === 'coins' ? 'Coins' : 'Gems'}`}
+                            {item.price} {item.currency === 'coins' ? 'Coins' : 'Gems'}
                           </span>
                         </button>
                       )}
@@ -530,16 +542,16 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
             </div>
           </section>
         </div>
-      ) : section === 'limited' ? (
+      ) : section === 'milestones' ? (
         <div className="flex-1 min-h-0 grid grid-cols-1 @xl:grid-cols-12 gap-2 @4xl:gap-4 items-stretch">
-          <aside className="@xl:col-span-4 bg-gradient-to-b from-[#161229] via-[#0a1324] to-[#081020] border border-amber-400/30 rounded-xl p-2 @4xl:p-4 flex flex-col justify-between text-center min-h-0">
+          <aside className="@xl:col-span-4 bg-gradient-to-b from-[#161229] via-[#0a1324] to-[#081020] border border-amber-400/30 rounded-xl p-2.5 @4xl:p-4 flex flex-col justify-between text-center min-h-0">
             <div className="shrink-0">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-400/15 border border-amber-400/35 text-[10px] font-black uppercase tracking-widest text-amber-300">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-black uppercase tracking-widest text-emerald-300">
                 <Crown className="w-3 h-3" />
-                {lang === 'bn' ? 'সিজন ১ এক্সক্লুসিভ' : 'SEASON 1 EXCLUSIVE DROP'}
+                {lang === 'bn' ? '১০০% ফ্রি আনলক' : '100% FREE TO EARN'}
               </span>
               <h3 className="mt-1 text-xs @4xl:text-lg font-extrabold text-white truncate">
-                {previewItem ? previewItem.name[lang] : lang === 'bn' ? 'লিমিটেড ভিআইপি কালেকশন' : 'Limited VIP Collection'}
+                {previewItem ? previewItem.name[lang] : lang === 'bn' ? 'VIP মাইলস্টোন রিওয়ার্ড' : 'VIP Milestone Rewards'}
               </h3>
             </div>
             <div className="flex-1 min-h-0 flex items-center justify-center py-0.5 @4xl:py-1">
@@ -549,56 +561,83 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
               {previewItem
                 ? previewItem.description[lang]
                 : lang === 'bn'
-                  ? 'বিশেষ গোল্ড-প্লেটেড ও টুর্নামেন্ট এক্সক্লুসিভ গিয়ার সরাসরি রিয়েল মানিতে আনলক করুন।'
-                  : 'Exclusive limited-edition tour gear unlocked directly with real money.'}
+                  ? 'ম্যাচ খেলুন, স্ম্যাশ করুন এবং র‍্যাঙ্ক বাড়ান — সব VIP আইটেম সম্পূর্ণ বিনামূল্যে আনলক করুন।'
+                  : 'Play matches, land power smashes, and climb ranked tiers to unlock every VIP exclusive for free.'}
             </p>
           </aside>
 
-          <section className="@xl:col-span-8 bg-[#0a1324]/85 border border-white/10 rounded-xl p-2 @4xl:p-4 flex flex-col gap-1.5 @4xl:gap-2 min-h-0">
+          <section className="@xl:col-span-8 bg-[#0a1324]/85 border border-white/10 rounded-xl p-2.5 @4xl:p-4 flex flex-col gap-2 min-h-0">
             <div className="flex items-center justify-between shrink-0">
               <div>
                 <h3 className="text-xs @4xl:text-sm font-black uppercase tracking-wider text-amber-300">
-                  {lang === 'bn' ? 'সীমিত সময়ের বিশেষ রিয়েল-মানি আইটেম' : 'Limited Special Real-Money Exclusives'}
+                  {lang === 'bn' ? 'ফ্রি VIP মাইলস্টোন গিয়ার' : 'Free VIP Milestone Gear'}
                 </h3>
                 <p className="text-[10px] @4xl:text-[11px] text-slate-400">
-                  {lang === 'bn' ? 'ট্রাই-অন করতে কার্ডে ক্লিক করুন' : 'Click any item to inspect on the podium'}
+                  {lang === 'bn'
+                    ? 'কোনো পেমেন্ট নেই — লক্ষ্য পূরণ করলেই সাথে সাথে ক্লেইম করুন।'
+                    : 'No real money required — hit the target stat and claim instantly.'}
                 </p>
               </div>
+              <span className="text-xs font-mono-num font-bold text-emerald-300 bg-[#070d19] border border-emerald-400/30 px-2.5 py-1 rounded-lg">
+                {milestoneItems.filter((i) => profile.ownedItems.includes(i.id)).length} / {milestoneItems.length}
+              </span>
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto pr-1 grid grid-cols-2 @4xl:grid-cols-3 gap-2 @4xl:gap-3 content-start">
-              {limitedMoneyItems.map((item) => {
+            <div className="flex-1 min-h-0 overflow-y-auto pr-1 grid grid-cols-1 @md:grid-cols-2 @4xl:grid-cols-3 gap-2.5 content-start">
+              {milestoneItems.map((item) => {
                 const owned = profile.ownedItems.includes(item.id);
+                const spec = getItemMilestone(item)!;
+                const progress = getMilestoneProgress(profile, spec);
                 return (
                   <div
                     key={item.id}
-                    data-testid={`vip-card-${item.id}`}
+                    data-testid={`milestone-card-${item.id}`}
                     onClick={() => setPreviewItem(item)}
-                    className={`rounded-xl p-2 @4xl:p-3 border bg-[#070d19]/90 flex flex-col justify-between cursor-pointer transition-all ${
+                    className={`rounded-xl p-2.5 border bg-[#070d19]/90 flex flex-col justify-between cursor-pointer transition-all ${
                       previewItem?.id === item.id
                         ? 'border-amber-300 bg-amber-400/10'
-                        : 'border-amber-400/30 hover:border-amber-300/70'
+                        : progress.met && !owned
+                          ? 'border-emerald-400/70 bg-emerald-500/5'
+                          : 'border-amber-400/25 hover:border-amber-300/60'
                     }`}
                   >
                     <div>
-                      <div className="flex items-center justify-between text-[9px] @4xl:text-[10px] font-black uppercase mb-1 @4xl:mb-1.5">
-                        <span className="px-1.5 @4xl:px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40">
-                          {item.limitedTag?.[lang] ?? 'LIMITED'}
+                      <div className="flex items-center justify-between text-[9px] @4xl:text-[10px] font-black uppercase mb-1.5">
+                        <span className="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                          {lang === 'bn' ? 'ফ্রি মাইলস্টোন' : 'FREE MILESTONE'}
                         </span>
                         <span className="text-slate-400">{item.category}</span>
                       </div>
-                      <ItemPreviewGraphic item={item} size="md" className="mb-1.5 @4xl:mb-2" />
-                      <h4 className="text-xs @4xl:text-sm font-extrabold text-white line-clamp-1">{item.name[lang]}</h4>
-                      <p className="mt-0.5 text-[10px] @4xl:text-[11px] text-slate-400 line-clamp-1 @4xl:line-clamp-2">{item.description[lang]}</p>
-                      {item.perkLabel ? (
-                        <div className="mt-1 @4xl:mt-1.5 text-[10px] font-bold text-emerald-300 flex items-center gap-1">
-                          <Sparkles className="w-3 h-3 shrink-0" />
-                          <span className="truncate">{item.perkLabel[lang]}</span>
+                      <ItemPreviewGraphic item={item} size="md" className="mb-1.5" />
+                      <h4 className="text-xs @4xl:text-sm font-extrabold text-white line-clamp-1">
+                        {item.name[lang]}
+                      </h4>
+                      <p className="mt-0.5 text-[10px] text-slate-300 line-clamp-1">
+                        {spec.label[lang]}
+                      </p>
+
+                      {/* Milestone Progress Bar */}
+                      <div className="mt-2 space-y-1">
+                        <div className="flex justify-between text-[10px] font-mono-num">
+                          <span className={progress.met ? 'text-emerald-400 font-bold' : 'text-slate-400'}>
+                            {progress.current} / {progress.target}
+                          </span>
+                          <span className="text-slate-400">{Math.round(progress.pct)}%</span>
                         </div>
-                      ) : null}
+                        <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                          <div
+                            className={`h-full transition-all ${
+                              owned || progress.met
+                                ? 'bg-emerald-400'
+                                : 'bg-gradient-to-r from-amber-500 to-yellow-300'
+                            }`}
+                            style={{ width: `${Math.round(progress.pct)}%` }}
+                          />
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="mt-1.5 @4xl:mt-3">
+                    <div className="mt-2.5">
                       {owned ? (
                         <button
                           type="button"
@@ -611,21 +650,30 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
                           <Check className="w-3.5 h-3.5" />
                           <span>{lang === 'bn' ? 'মালিকানাধীন · পরুন' : 'Owned · Equip'}</span>
                         </button>
+                      ) : progress.met ? (
+                        <button
+                          type="button"
+                          data-testid={`claim-milestone-${item.id}`}
+                          disabled={busyId === item.id}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void handleClaim(item);
+                          }}
+                          className="w-full py-1.5 px-3 rounded-lg bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 text-slate-950 text-xs font-black inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Trophy className="w-3.5 h-3.5" />
+                          <span>{lang === 'bn' ? 'ফ্রি ক্লেইম করুন' : 'CLAIM FREE'}</span>
+                        </button>
                       ) : (
                         <button
                           type="button"
-                          data-testid={`buy-money-item-${item.id}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setCheckoutTarget({ kind: 'limited_item', item });
-                          }}
-                          className="w-full py-1.5 px-3 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-950 text-xs font-black inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          disabled
+                          className="w-full py-1.5 px-3 rounded-lg bg-slate-800/80 text-slate-400 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-not-allowed"
                         >
-                          <CreditCard className="w-3.5 h-3.5" />
+                          <Lock className="w-3.5 h-3.5" />
                           <span>
-                            {item.currency === 'money'
-                              ? formatMoney(item.price)
-                              : `${item.price} ${item.currency}`}
+                            {Math.max(0, progress.target - progress.current)}{' '}
+                            {lang === 'bn' ? 'বাকি' : 'more to go'}
                           </span>
                         </button>
                       )}
@@ -637,19 +685,46 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
           </section>
         </div>
       ) : section === 'exchange' ? (
-        <div className="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 @xl:grid-cols-12 gap-3 @3xl:gap-4 items-start">
-          {/* LEFT: BUY GEMS WITH REAL MONEY ($) */}
-          <section className="@xl:col-span-7 bg-[#0a1324]/85 border border-white/10 rounded-xl p-3 @3xl:p-4 space-y-3 backdrop-blur-md">
+        <div className="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 @xl:grid-cols-12 gap-3 items-start">
+          {/* Earn Gems Info Card */}
+          <section className="@xl:col-span-5 bg-[#0a1324]/85 border border-sky-400/25 rounded-xl p-4 space-y-3 backdrop-blur-md">
+            <h3 className="text-sm font-black uppercase tracking-wider text-sky-300 flex items-center gap-2">
+              <Gem className="w-4 h-4" />
+              <span>{lang === 'bn' ? 'ফ্রি জেমস অর্জনের উপায়' : 'HOW TO EARN FREE GEMS'}</span>
+            </h3>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              {lang === 'bn'
+                ? 'এই গেমে কোনো রিয়েল-মানি পেমেন্ট নেই। ম্যাচ খেলে, অনলাইন PvP জিতে এবং সিজন র‍্যাঙ্ক বাড়িয়ে আপনি জেমস ও কয়েন অর্জন করতে পারবেন।'
+                : 'There are zero real-money charges in this game. Earn Gems and Coins free through matches, online PvP victories, and seasonal rank prizes.'}
+            </p>
+            <div className="space-y-2 text-xs font-mono-num">
+              <div className="flex justify-between bg-[#070d19] border border-white/10 rounded-lg px-3 py-2">
+                <span className="text-slate-300 font-sans">Solo Match Win</span>
+                <span className="text-sky-300 font-bold">+2 Gems · +75 Coins</span>
+              </div>
+              <div className="flex justify-between bg-[#070d19] border border-white/10 rounded-lg px-3 py-2">
+                <span className="text-slate-300 font-sans">Online Ranked 1v1 Win</span>
+                <span className="text-emerald-300 font-bold">+5 Gems · +140 Coins</span>
+              </div>
+              <div className="flex justify-between bg-[#070d19] border border-white/10 rounded-lg px-3 py-2">
+                <span className="text-slate-300 font-sans">Season Gold → Master</span>
+                <span className="text-amber-300 font-bold">+25 to +180 Gems</span>
+              </div>
+            </div>
+          </section>
+
+          {/* Convert Earned Gems -> Coins */}
+          <section className="@xl:col-span-7 bg-[#0a1324]/85 border border-white/10 rounded-xl p-4 space-y-3 backdrop-blur-md">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-black uppercase tracking-wider text-sky-300 flex items-center gap-2">
-                  <DollarSign className="w-4 h-4" />
-                  <span>{lang === 'bn' ? 'টাকা দিয়ে জেমস টপ-আপ' : 'TOP UP GEMS WITH REAL MONEY'}</span>
+                <h3 className="text-sm font-black uppercase tracking-wider text-amber-300 flex items-center gap-2">
+                  <Coins className="w-4 h-4" />
+                  <span>{lang === 'bn' ? 'জেমস দিয়ে কয়েন এক্সচেঞ্জ' : 'EXCHANGE GEMS FOR COINS'}</span>
                 </h3>
                 <p className="text-xs text-slate-400">
                   {lang === 'bn'
-                    ? 'তাৎক্ষণিক জেম ডেলিভারি ও বোনাস জেমস'
-                    : 'Instant gem top-ups with bonus tournament gems'}
+                    ? 'অর্জিত জেমস দিয়ে কোর্ট কয়েন নিন'
+                    : 'Convert your earned Gems into Coins for rackets, outfits & crates'}
                 </p>
               </div>
               <span className="text-xs font-mono-num font-bold text-sky-300 bg-[#070d19] border border-sky-400/30 px-2.5 py-1 rounded-lg">
@@ -658,94 +733,30 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {activeShop.gemPacks.map((pack) => (
-                <div
-                  key={pack.id}
-                  className="bg-[#070d19]/90 border border-sky-500/25 hover:border-sky-400/60 rounded-xl p-4 flex flex-col justify-between gap-3 transition-colors"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span
-                        className="w-9 h-9 rounded-lg flex items-center justify-center border border-white/15"
-                        style={{ backgroundColor: pack.accentColor }}
-                      >
-                        <Gem className="w-5 h-5 text-white" />
-                      </span>
-                      {pack.badge ? (
-                        <span className="px-2 py-0.5 rounded bg-sky-400/15 border border-sky-400/30 text-[10px] font-black text-sky-300">
-                          {pack.badge[lang]}
-                        </span>
-                      ) : null}
-                    </div>
-                    <h4 className="mt-2.5 text-sm font-extrabold text-white">{pack.name[lang]}</h4>
-                    <div className="mt-1 flex items-baseline gap-2 font-mono-num">
-                      <span className="text-xl font-black text-sky-300">{pack.gems}</span>
-                      {pack.bonusGems > 0 ? (
-                        <span className="text-xs font-bold text-emerald-400">+{pack.bonusGems} Bonus</span>
-                      ) : null}
-                    </div>
-                    <p className="mt-1 text-[11px] text-slate-400">{pack.description[lang]}</p>
-                  </div>
-
-                  <button
-                    type="button"
-                    data-testid={`buy-${pack.id}`}
-                    disabled={busyId === pack.id}
-                    onClick={() => setCheckoutTarget({ kind: 'gem_pack', pack })}
-                    className="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-emerald-400 to-sky-400 hover:from-emerald-300 hover:to-sky-300 text-slate-950 text-xs font-black inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <CreditCard className="w-3.5 h-3.5" />
-                    <span>{formatMoney(pack.moneyPriceUsd)}</span>
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* RIGHT: BUY COINS WITH GEMS */}
-          <section className="@xl:col-span-5 bg-[#0a1324]/85 border border-white/10 rounded-xl p-3 @3xl:p-4 space-y-3 backdrop-blur-md">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-black uppercase tracking-wider text-amber-300 flex items-center gap-2">
-                  <Coins className="w-4 h-4" />
-                  <span>{lang === 'bn' ? 'জেমস দিয়ে কয়েন এক্সচেঞ্জ' : 'BUY COINS WITH GEMS'}</span>
-                </h3>
-                <p className="text-xs text-slate-400">
-                  {lang === 'bn'
-                    ? 'আপনার জেমস দিয়ে কোর্ট কয়েন কিনুন'
-                    : 'Convert Gems into Coins for rackets, outfits & crates'}
-                </p>
-              </div>
-              <span className="text-xs font-mono-num font-bold text-amber-300 bg-[#070d19] border border-amber-400/30 px-2.5 py-1 rounded-lg">
-                {profile.coins} Coins
-              </span>
-            </div>
-
-            <div className="space-y-3">
               {activeShop.coinPacks.map((pack) => {
                 const canAfford = profile.gems >= pack.gemCost;
                 return (
                   <div
                     key={pack.id}
-                    className="bg-[#070d19]/90 border border-amber-500/25 rounded-xl p-4 flex items-center justify-between gap-3"
+                    className="bg-[#070d19]/90 border border-amber-500/25 rounded-xl p-4 flex flex-col justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center justify-between gap-2">
                         <h4 className="text-sm font-extrabold text-white truncate">{pack.name[lang]}</h4>
                         {pack.badge ? (
-                          <span className="px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 text-[10px] font-black">
+                          <span className="px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 text-[10px] font-black shrink-0">
                             {pack.badge[lang]}
                           </span>
                         ) : null}
                       </div>
-                      <div className="mt-1 font-mono-num text-base font-black text-amber-300">
+                      <div className="mt-1 font-mono-num text-lg font-black text-amber-300">
                         {pack.coins.toLocaleString()}{' '}
                         {pack.bonusCoins > 0 ? (
                           <span className="text-xs text-emerald-400">+{pack.bonusCoins}</span>
                         ) : null}{' '}
                         Coins
                       </div>
-                      <p className="text-[11px] text-slate-400">{pack.description[lang]}</p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">{pack.description[lang]}</p>
                     </div>
 
                     <button
@@ -753,10 +764,10 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
                       data-testid={`exchange-${pack.id}`}
                       disabled={!canAfford || busyId === pack.id}
                       onClick={() => void handleExchange(pack)}
-                      className="shrink-0 px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 disabled:opacity-45 text-slate-950 text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+                      className="w-full py-2 px-3 rounded-lg bg-amber-400 hover:bg-amber-300 disabled:opacity-45 text-slate-950 text-xs font-black inline-flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Gem className="w-3.5 h-3.5" />
-                      <span>{pack.gemCost}</span>
+                      <span>{pack.gemCost} Gems</span>
                     </button>
                   </div>
                 );
@@ -821,106 +832,6 @@ export const ShopCratesView: React.FC<ShopCratesViewProps> = ({
           })}
         </div>
       )}
-
-      {/* Express Real-Money Checkout Confirmation Modal */}
-      {checkoutTarget ? (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="max-w-md w-full bg-[#0f1d36] border border-white/15 rounded-2xl p-6 space-y-4 shadow-2xl">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="text-[10px] font-black uppercase tracking-widest text-emerald-400 inline-flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>{lang === 'bn' ? 'নিরাপদ স্টোর চেকআউট' : 'STORE CHECKOUT'}</span>
-                </div>
-                <h3 className="text-lg font-extrabold text-white mt-1">
-                  {checkoutTarget.kind === 'gem_pack'
-                    ? checkoutTarget.pack.name[lang]
-                    : checkoutTarget.item.name[lang]}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setCheckoutTarget(null)}
-                aria-label="Close checkout"
-                className="p-1 text-slate-400 hover:text-white cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {checkoutTarget.kind === 'limited_item' ? (
-              <ItemPreviewGraphic item={checkoutTarget.item} size="lg" />
-            ) : null}
-
-            <div className="bg-[#070d19] border border-white/10 rounded-xl p-3.5 flex items-center justify-between text-xs">
-              <div className="text-slate-300">
-                {checkoutTarget.kind === 'gem_pack'
-                  ? `${checkoutTarget.pack.gems} + ${checkoutTarget.pack.bonusGems} Bonus Gems`
-                  : checkoutTarget.item.description[lang]}
-              </div>
-              <div className="text-lg font-black font-mono-num text-emerald-400 shrink-0 ml-3">
-                {formatMoney(
-                  checkoutTarget.kind === 'gem_pack'
-                    ? checkoutTarget.pack.moneyPriceUsd
-                    : checkoutTarget.item.price
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <div className="text-[11px] font-bold uppercase text-slate-400">
-                {lang === 'bn' ? 'পেমেন্ট মাধ্যম' : 'Payment Method'}
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                {(
-                  [
-                    { id: 'card', label: 'Card' },
-                    { id: 'bkash', label: 'bKash / Nagad' },
-                    { id: 'gpay', label: 'Google Pay' },
-                  ] as const
-                ).map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setPaymentMethod(m.id)}
-                    className={`py-2 px-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
-                      paymentMethod === m.id
-                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
-                        : 'bg-slate-900 border-white/10 text-slate-300'
-                    }`}
-                  >
-                    {m.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setCheckoutTarget(null)}
-                className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer"
-              >
-                {lang === 'bn' ? 'বাতিল' : 'Cancel'}
-              </button>
-              <button
-                type="button"
-                data-testid="confirm-money-checkout-btn"
-                disabled={busyId !== null}
-                onClick={() => void handleConfirmMoneyCheckout()}
-                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 text-slate-950 text-xs font-black inline-flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <CreditCard className="w-4 h-4" />
-                <span>{lang === 'bn' ? 'পেমেন্ট নিশ্চিত করুন' : 'Complete Purchase'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
 
       {/* Animated Crate Opening Reveal Modal */}
       {openingCrate ? (

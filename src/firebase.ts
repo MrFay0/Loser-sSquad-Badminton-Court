@@ -17,12 +17,14 @@ import {
 import {
   Firestore,
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocFromServer,
   getDocs,
   getFirestore,
   limit,
+  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
@@ -32,11 +34,16 @@ import {
 } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 import {
+  ActiveSeasonConfig,
   AuthProviderType,
   LeaderboardEntry,
+  OnlinePlayerPresence,
+  PendingChallengeInvite,
+  PlayerPresenceStatus,
   PlayerProfile,
   createStarterProfile,
   getRankTier,
+  normalizeActiveSeason,
   normalizeButtonLayout,
   normalizeEquipped,
   sanitizeDisplayName,
@@ -289,6 +296,14 @@ export async function updateFirestoreProfile(
       | 'bestStreak'
       | 'xp'
       | 'level'
+      | 'seasonId'
+      | 'seasonRating'
+      | 'seasonWins'
+      | 'seasonLosses'
+      | 'seasonPeakTier'
+      | 'rankedMatchesPlayed'
+      | 'rankedWins'
+      | 'claimedMilestones'
     >
   >
 ): Promise<void> {
@@ -324,6 +339,21 @@ export async function syncFirestoreLeaderboard(profile: PlayerProfile): Promise<
     equipped: normalizeEquipped(profile.equipped),
     updatedAt: serverTimestamp(),
   };
+  if (typeof profile.seasonId === 'string' && profile.seasonId.length >= 2) {
+    entry.seasonId = profile.seasonId;
+  }
+  if (typeof profile.seasonRating === 'number' && Number.isFinite(profile.seasonRating)) {
+    entry.seasonRating = Math.round(profile.seasonRating);
+  }
+  if (typeof profile.seasonWins === 'number' && Number.isFinite(profile.seasonWins)) {
+    entry.seasonWins = Math.round(profile.seasonWins);
+  }
+  if (typeof profile.seasonLosses === 'number' && Number.isFinite(profile.seasonLosses)) {
+    entry.seasonLosses = Math.round(profile.seasonLosses);
+  }
+  if (profile.seasonPeakTier) {
+    entry.seasonPeakTier = profile.seasonPeakTier;
+  }
   try {
     await setDoc(doc(db, 'leaderboard', profile.playerId), entry, { merge: true });
   } catch (error) {
@@ -471,4 +501,232 @@ export async function adminUpdateFirestorePlayer(player: PlayerProfile): Promise
   }
 }
 
+// ---------- Active Season Config ----------
+export async function loadActiveSeasonFromFirestore(): Promise<ActiveSeasonConfig | null> {
+  try {
+    const snap = await getDoc(doc(db, 'config', 'activeSeason'));
+    if (!snap.exists()) return null;
+    const raw = snap.data() as { payloadJson?: unknown };
+    if (typeof raw.payloadJson !== 'string') return null;
+    return normalizeActiveSeason(JSON.parse(raw.payloadJson));
+  } catch {
+    return null;
+  }
+}
 
+export async function saveActiveSeasonToFirestore(season: ActiveSeasonConfig): Promise<void> {
+  if (!auth.currentUser) return;
+  try {
+    await setDoc(doc(db, 'config', 'activeSeason'), {
+      payloadJson: JSON.stringify(season),
+      updatedAt: serverTimestamp(),
+    });
+  } catch {
+    // Non-fatal if user signed in via server passcode
+  }
+}
+
+// ---------- Presence, Public Rooms & Direct Invites ----------
+export interface FirestorePublicRoom {
+  roomId: string;
+  code: string;
+  hostPlayerId: string;
+  hostName: string;
+  hostRating: number;
+  isPrivate: boolean;
+  status: 'waiting' | 'playing' | 'finished';
+  playerCount: number;
+}
+
+export async function upsertPresence(
+  player: Pick<PlayerProfile, 'playerId' | 'displayName' | 'rating'>,
+  status: PlayerPresenceStatus,
+  roomCode?: string
+): Promise<void> {
+  if (!auth.currentUser || auth.currentUser.uid !== player.playerId) return;
+  try {
+    const payload: Record<string, unknown> = {
+      playerId: player.playerId,
+      displayName: sanitizeDisplayName(player.displayName),
+      rating: Math.max(100, Math.min(5000, Math.round(player.rating))),
+      tier: getRankTier(player.rating),
+      status,
+      updatedAt: serverTimestamp(),
+    };
+    if (roomCode && roomCode.trim()) {
+      payload.roomCode = roomCode.trim().toUpperCase().slice(0, 12);
+    }
+    await setDoc(doc(db, 'presence', player.playerId), payload);
+  } catch {
+    // Presence mirror is best-effort alongside WebSocket
+  }
+}
+
+export async function removePresence(playerId: string): Promise<void> {
+  if (!auth.currentUser || auth.currentUser.uid !== playerId) return;
+  try {
+    await deleteDoc(doc(db, 'presence', playerId));
+  } catch {
+    // Ignore cleanup errors
+  }
+}
+
+export function subscribeOnlinePresence(
+  onUpdate: (players: OnlinePlayerPresence[]) => void
+): () => void {
+  const q = query(
+    collection(db, 'presence'),
+    where('rating', '>=', 100),
+    orderBy('rating', 'desc'),
+    limit(50)
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      const now = Date.now();
+      const list: OnlinePlayerPresence[] = [];
+      for (const d of snap.docs) {
+        const data = d.data() as {
+          playerId?: string;
+          displayName?: string;
+          rating?: number;
+          tier?: OnlinePlayerPresence['tier'];
+          status?: PlayerPresenceStatus;
+          roomCode?: string;
+          updatedAt?: { toMillis?: () => number };
+        };
+        const updatedMs = data.updatedAt?.toMillis?.() ?? now;
+        // Skip stale presence entries older than 20 minutes
+        if (now - updatedMs > 20 * 60_000) continue;
+        if (!data.playerId || !data.displayName) continue;
+        list.push({
+          playerId: data.playerId,
+          displayName: data.displayName,
+          rating: data.rating ?? 1000,
+          tier: data.tier ?? getRankTier(data.rating ?? 1000),
+          status: data.status ?? 'lobby',
+          roomCode: data.roomCode,
+          source: 'firestore',
+          lastSeenAt: updatedMs,
+        });
+      }
+      onUpdate(list);
+    },
+    () => {
+      // Ignore permission/offline listener drops gracefully
+    }
+  );
+}
+
+export async function upsertFirestoreRoom(room: FirestorePublicRoom): Promise<void> {
+  if (!auth.currentUser || auth.currentUser.uid !== room.hostPlayerId) return;
+  try {
+    await setDoc(doc(db, 'rooms', room.roomId), {
+      ...room,
+      hostName: sanitizeDisplayName(room.hostName),
+      hostRating: Math.max(100, Math.min(5000, Math.round(room.hostRating))),
+      updatedAt: serverTimestamp(),
+    });
+  } catch {
+    // Non-fatal mirror
+  }
+}
+
+export async function deleteFirestoreRoom(roomId: string): Promise<void> {
+  if (!auth.currentUser || !roomId) return;
+  try {
+    await deleteDoc(doc(db, 'rooms', roomId));
+  } catch {
+    // Ignore cleanup errors
+  }
+}
+
+export function subscribePublicRooms(
+  onUpdate: (rooms: FirestorePublicRoom[]) => void
+): () => void {
+  if (!auth.currentUser) return () => {};
+  const q = query(
+    collection(db, 'rooms'),
+    where('status', '==', 'waiting'),
+    where('isPrivate', '==', false),
+    limit(30)
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs.map((d) => d.data() as FirestorePublicRoom);
+      onUpdate(list);
+    },
+    () => {
+      // Graceful no-op when offline or missing composite index
+    }
+  );
+}
+
+export async function sendFirestoreInvite(invite: {
+  id: string;
+  fromPlayerId: string;
+  fromName: string;
+  fromRating: number;
+  toPlayerId: string;
+  roomCode: string;
+  roomId: string;
+}): Promise<void> {
+  if (!auth.currentUser || auth.currentUser.uid !== invite.fromPlayerId) return;
+  try {
+    await setDoc(doc(db, 'invites', invite.id), {
+      ...invite,
+      fromName: sanitizeDisplayName(invite.fromName),
+      fromRating: Math.max(100, Math.min(5000, Math.round(invite.fromRating))),
+      fromTier: getRankTier(invite.fromRating),
+      status: 'pending',
+      createdAt: serverTimestamp(),
+    });
+  } catch {
+    // Non-fatal mirror alongside WS
+  }
+}
+
+export function subscribeIncomingInvites(
+  playerId: string,
+  onUpdate: (invites: PendingChallengeInvite[]) => void
+): () => void {
+  if (!auth.currentUser || auth.currentUser.uid !== playerId) return () => {};
+  const q = query(
+    collection(db, 'invites'),
+    where('toPlayerId', '==', playerId),
+    limit(10)
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list: PendingChallengeInvite[] = [];
+      for (const d of snap.docs) {
+        const data = d.data() as PendingChallengeInvite & { createdAt?: { toMillis?: () => number } };
+        if (data.status !== 'pending') continue;
+        const createdMs =
+          typeof data.createdAt === 'number'
+            ? data.createdAt
+            : (data.createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? Date.now();
+        if (Date.now() - createdMs > 5 * 60_000) continue;
+        list.push({ ...data, id: d.id, createdAt: createdMs });
+      }
+      onUpdate(list);
+    },
+    () => {
+      // Ignore listener error gracefully
+    }
+  );
+}
+
+export async function respondFirestoreInvite(
+  inviteId: string,
+  status: 'accepted' | 'declined' | 'expired'
+): Promise<void> {
+  if (!auth.currentUser || !inviteId) return;
+  try {
+    await updateDoc(doc(db, 'invites', inviteId), { status });
+  } catch {
+    // Ignore errors if expired/deleted
+  }
+}

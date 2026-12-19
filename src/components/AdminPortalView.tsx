@@ -29,20 +29,25 @@ import {
   Users,
 } from 'lucide-react';
 import {
+  ActiveSeasonConfig,
   CatalogItem,
   CurrencyType,
+  DEFAULT_ACTIVE_SEASON,
   FrameShape,
   HeadgearStyle,
   ItemCategory,
   JerseyPattern,
+  MilestoneMetric,
   PlayerProfile,
   Rarity,
+  getItemMilestone,
+  getSeasonCountdown,
+  normalizeActiveSeason,
 } from '../shared/catalog';
 import {
   CoinExchangePack,
   DynamicShopConfig,
   EditableCourtRule,
-  GemMoneyPack,
   SiteContentConfig,
   SiteCopyStrings,
   SiteImageKey,
@@ -66,8 +71,10 @@ interface AdminAuthStatus {
 interface AdminPortalViewProps {
   siteContent: SiteContentConfig;
   shopConfig: DynamicShopConfig;
+  activeSeason?: ActiveSeasonConfig;
   onSiteContentUpdated: (next: SiteContentConfig) => void;
   onShopConfigUpdated: (next: DynamicShopConfig) => void;
+  onSeasonUpdated?: (next: ActiveSeasonConfig) => void;
   onBackToWebsite: () => void;
   onOpenGame: () => void;
   onAdminGoogleSignIn: () => Promise<string>;
@@ -88,8 +95,10 @@ const COPY_KEY_LIST = Object.keys(
 export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   siteContent,
   shopConfig,
+  activeSeason,
   onSiteContentUpdated,
   onShopConfigUpdated,
+  onSeasonUpdated,
   onBackToWebsite,
   onOpenGame,
   onAdminGoogleSignIn,
@@ -101,17 +110,21 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
 
-  const [activeTab, setActiveTab] = useState<'website' | 'shop' | 'players'>('website');
+  const [activeTab, setActiveTab] = useState<'website' | 'shop' | 'season' | 'players'>('website');
   const [websiteSubTab, setWebsiteSubTab] = useState<
     'sections' | 'images' | 'copy' | 'rules' | 'faqs' | 'story' | 'checklist'
   >('sections');
-  const [shopSubTab, setShopSubTab] = useState<'items' | 'gemPacks' | 'coinPacks' | 'crates'>(
+  const [shopSubTab, setShopSubTab] = useState<'items' | 'milestones' | 'coinPacks' | 'crates'>(
     'items'
   );
 
   // Draft States
   const [draftSite, setDraftSite] = useState<SiteContentConfig>(() => siteContent);
   const [draftShop, setDraftShop] = useState<DynamicShopConfig>(() => shopConfig);
+  const [draftSeason, setDraftSeason] = useState<ActiveSeasonConfig>(() =>
+    normalizeActiveSeason(activeSeason ?? DEFAULT_ACTIVE_SEASON)
+  );
+  const [confirmRollover, setConfirmRollover] = useState(false);
   const [copyFilter, setCopyFilter] = useState('');
   const [shopSearch, setShopSearch] = useState('');
   const [shopCatFilter, setShopCatFilter] = useState<'all' | ItemCategory>('all');
@@ -138,6 +151,12 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   useEffect(() => {
     setDraftShop(shopConfig);
   }, [shopConfig]);
+
+  useEffect(() => {
+    if (activeSeason) {
+      setDraftSeason(normalizeActiveSeason(activeSeason));
+    }
+  }, [activeSeason]);
 
   useEffect(() => {
     const loadStatus = async () => {
@@ -535,6 +554,105 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
     }
   };
 
+  const handleSaveSeason = async () => {
+    setErrorMsg('');
+    setBusyAction(true);
+    try {
+      const normalized = normalizeActiveSeason(draftSeason);
+      if (isFirebaseAdminOnly) {
+        setDraftSeason(normalized);
+        onSeasonUpdated?.(normalized);
+        flashSuccess('Season settings published live to cloud!');
+        return;
+      }
+      const res = await fetch('/api/admin/season', {
+        method: 'PUT',
+        headers: authHeaders(),
+        body: JSON.stringify({ activeSeason: normalized }),
+      });
+      const parsed = await parseJsonSafe<{ activeSeason?: ActiveSeasonConfig; error?: string }>(res);
+      if (parsed.ok && parsed.data?.activeSeason) {
+        setDraftSeason(parsed.data.activeSeason);
+        onSeasonUpdated?.(parsed.data.activeSeason);
+        flashSuccess('Season settings saved live!');
+        return;
+      }
+      if (parsed.isHtml && auth.currentUser?.email?.toLowerCase() === 'mrfay.fahim@gmail.com') {
+        setDraftSeason(normalized);
+        onSeasonUpdated?.(normalized);
+        flashSuccess('Season settings published live to cloud!');
+        return;
+      }
+      throw new Error(parsed.errorMessage || parsed.data?.error || 'Failed to save season settings.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to save season settings.');
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleRolloverSeason = async () => {
+    setErrorMsg('');
+    setBusyAction(true);
+    try {
+      if (isFirebaseAdminOnly) {
+        const nextNum = (draftSeason.number ?? 1) + 1;
+        const now = new Date();
+        const end = new Date(now.getTime() + 30 * 86_400_000);
+        const archived = [
+          {
+            seasonId: draftSeason.seasonId,
+            name: { ...draftSeason.name },
+            endedAt: now.toISOString(),
+            championName: players[0]?.displayName ?? 'Club Champion',
+            championRating: players[0]?.seasonRating ?? players[0]?.rating ?? draftSeason.resetBaseRating,
+            topThree: [...players]
+              .sort((a, b) => (b.seasonRating ?? b.rating) - (a.seasonRating ?? a.rating))
+              .slice(0, 3)
+              .map((p) => ({
+                displayName: p.displayName,
+                rating: p.seasonRating ?? p.rating,
+                tier: p.seasonPeakTier ?? 'bronze',
+              })),
+          },
+          ...(draftSeason.archive ?? []),
+        ].slice(0, 12);
+        const rolled: ActiveSeasonConfig = {
+          ...draftSeason,
+          seasonId: `season_${nextNum}`,
+          number: nextNum,
+          name: { bn: `সিজন ${nextNum}`, en: `Season ${nextNum}` },
+          startAt: now.toISOString(),
+          endAt: end.toISOString(),
+          archive: archived,
+        };
+        setDraftSeason(rolled);
+        onSeasonUpdated?.(rolled);
+        setConfirmRollover(false);
+        flashSuccess(`Rolled over to Season ${nextNum} in cloud!`);
+        return;
+      }
+      const res = await fetch('/api/admin/season/rollover', {
+        method: 'POST',
+        headers: authHeaders(),
+      });
+      const parsed = await parseJsonSafe<{ activeSeason?: ActiveSeasonConfig; error?: string }>(res);
+      if (parsed.ok && parsed.data?.activeSeason) {
+        setDraftSeason(parsed.data.activeSeason);
+        onSeasonUpdated?.(parsed.data.activeSeason);
+        setConfirmRollover(false);
+        void fetchPlayers(adminToken);
+        flashSuccess(`Rolled over to ${parsed.data.activeSeason.name.en}! Players reset to base rating.`);
+        return;
+      }
+      throw new Error(parsed.errorMessage || parsed.data?.error || 'Season rollover failed.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Season rollover failed.');
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
   const handleSavePlayer = async () => {
     if (!playerDraft) return;
     setErrorMsg('');
@@ -557,6 +675,10 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
           coins: playerDraft.coins,
           gems: playerDraft.gems,
           rating: playerDraft.rating,
+          seasonRating: playerDraft.seasonRating ?? playerDraft.rating,
+          seasonWins: playerDraft.seasonWins ?? 0,
+          seasonLosses: playerDraft.seasonLosses ?? 0,
+          rankedWins: playerDraft.rankedWins ?? 0,
           xp: playerDraft.xp,
           level: playerDraft.level,
           wins: playerDraft.wins,
@@ -802,6 +924,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
               [
                 { id: 'website', icon: LayoutTemplate, label: 'Website CMS' },
                 { id: 'shop', icon: ShoppingBag, label: 'Shop & Store' },
+                { id: 'season', icon: Trophy, label: 'Ranked Season' },
                 { id: 'players', icon: Users, label: 'Players & Stats' },
               ] as const
             ).map((t) => {
@@ -1530,8 +1653,13 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                 {(
                   [
                     { id: 'items', label: `Items & Rackets (${draftShop.items.length})` },
-                    { id: 'gemPacks', label: `Real-Money Gem Packs (${draftShop.gemPacks.length})` },
-                    { id: 'coinPacks', label: `Coin-for-Gem Packs (${draftShop.coinPacks.length})` },
+                    {
+                      id: 'milestones',
+                      label: `VIP Milestones (${
+                        draftShop.items.filter((i) => i.currency === 'milestone' || i.isLimited).length
+                      })`,
+                    },
+                    { id: 'coinPacks', label: `Gem-to-Coin Exchange (${draftShop.coinPacks.length})` },
                     { id: 'crates', label: `Mystery Crates (${draftShop.crates.length})` },
                   ] as const
                 ).map((sub) => (
@@ -1702,29 +1830,46 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                         <label className="block text-[10px] text-slate-400 mb-1">Currency & Price</label>
                         <div className="flex gap-1.5">
                           <select
-                            value={editingItem.currency}
-                            onChange={(e) =>
+                            value={editingItem.currency === 'money' ? 'milestone' : editingItem.currency}
+                            onChange={(e) => {
+                              const nextCurrency = e.target.value as CurrencyType;
                               setEditingItem({
                                 ...editingItem,
-                                currency: e.target.value as CurrencyType,
-                              })
-                            }
+                                currency: nextCurrency,
+                                price: nextCurrency === 'milestone' ? 0 : editingItem.price,
+                                isLimited: nextCurrency === 'milestone' ? true : editingItem.isLimited,
+                                milestone:
+                                  nextCurrency === 'milestone'
+                                    ? editingItem.milestone ?? {
+                                        metric: 'wins',
+                                        target: 10,
+                                        label: { bn: '১০টি ম্যাচ জিতুন', en: 'Win 10 Matches' },
+                                      }
+                                    : editingItem.milestone,
+                              });
+                            }}
                             className="px-2 py-1.5 rounded-lg bg-[#0d1628] border border-white/15 text-white"
                           >
                             <option value="coins">Coins</option>
                             <option value="gems">Gems</option>
-                            <option value="money">Money ($)</option>
+                            <option value="milestone">VIP Milestone (Free)</option>
                           </select>
-                          <input
-                            type="number"
-                            step="0.01"
-                            min={0}
-                            value={editingItem.price}
-                            onChange={(e) =>
-                              setEditingItem({ ...editingItem, price: Number(e.target.value) })
-                            }
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-[#0d1628] border border-white/15 text-white"
-                          />
+                          {editingItem.currency === 'milestone' || editingItem.currency === 'money' ? (
+                            <span className="flex-1 inline-flex items-center px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-bold">
+                              FREE
+                            </span>
+                          ) : (
+                            <input
+                              type="number"
+                              step="1"
+                              min={0}
+                              value={editingItem.price}
+                              onChange={(e) =>
+                                setEditingItem({ ...editingItem, price: Number(e.target.value) })
+                              }
+                              className="w-full px-2.5 py-1.5 rounded-lg bg-[#0d1628] border border-white/15 text-white"
+                            />
+                          )}
                         </div>
                       </div>
                       <div>
@@ -1916,9 +2061,9 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                         <div className="flex items-center gap-1.5 text-[10px] uppercase font-bold">
                           <span className="text-emerald-400">{item.category}</span>
                           <span className="text-slate-500">·</span>
-                          <span className="text-amber-300">
-                            {item.currency === 'money'
-                              ? `$${Number(item.price).toFixed(2)}`
+                          <span className={item.currency === 'milestone' || item.currency === 'money' ? 'text-emerald-300' : 'text-amber-300'}>
+                            {item.currency === 'milestone' || item.currency === 'money'
+                              ? 'FREE MILESTONE'
                               : `${item.price} ${item.currency}`}
                           </span>
                           {item.isLimited ? (
@@ -1963,118 +2108,112 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                   ))}
                 </div>
               </div>
-            ) : shopSubTab === 'gemPacks' ? (
+            ) : shopSubTab === 'milestones' ? (
               <div className="bg-[#0a1324] border border-white/10 rounded-xl p-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-extrabold text-white">Real-Money Gem Top-Up Packs ($)</h2>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const newPack: GemMoneyPack = {
-                        id: `gem_pack_${Date.now().toString(36)}`,
-                        name: { bn: 'নতুন জেম প্যাক', en: 'New Gem Pack' },
-                        description: { bn: 'বিশেষ জেম টপ-আপ প্যাক', en: 'Custom gem pack' },
-                        gems: 250,
-                        bonusGems: 25,
-                        moneyPriceUsd: 2.99,
-                        badge: { bn: 'নতুন', en: 'NEW' },
-                        accentColor: '#0284c7',
-                      };
-                      setDraftShop({ ...draftShop, gemPacks: [...draftShop.gemPacks, newPack] });
-                    }}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Add Gem Pack</span>
-                  </button>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-sm font-extrabold text-white">
+                      Free VIP Milestone Unlock Requirements
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      All VIP and limited items are earned for free by hitting gameplay milestones — zero real-money checkout.
+                    </p>
+                  </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {draftShop.gemPacks.map((pack, idx) => (
-                    <div
-                      key={pack.id}
-                      className="p-4 rounded-xl bg-[#070d19] border border-white/10 space-y-2.5 text-xs"
-                    >
-                      <div className="flex justify-between items-center">
-                        <span className="font-bold text-sky-300">{pack.id}</span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setDraftShop({
-                              ...draftShop,
-                              gemPacks: draftShop.gemPacks.filter((g) => g.id !== pack.id),
-                            })
-                          }
-                          className="p-1 rounded bg-rose-500/15 text-rose-300 cursor-pointer"
+                  {draftShop.items
+                    .filter((item) => item.currency === 'milestone' || item.isLimited)
+                    .map((item) => {
+                      const milestone = getItemMilestone(item) ?? {
+                        metric: 'wins' as MilestoneMetric,
+                        target: 10,
+                        label: { bn: '১০টি ম্যাচ জিতুন', en: 'Win 10 Matches' },
+                      };
+                      const updateMilestone = (patch: Partial<typeof milestone>) => {
+                        const nextMilestone = { ...milestone, ...patch };
+                        setDraftShop({
+                          ...draftShop,
+                          items: draftShop.items.map((it) =>
+                            it.id === item.id
+                              ? { ...it, currency: 'milestone', price: 0, isLimited: true, milestone: nextMilestone }
+                              : it
+                          ),
+                        });
+                      };
+                      return (
+                        <div
+                          key={item.id}
+                          className="p-4 rounded-xl bg-[#070d19] border border-emerald-400/20 space-y-2.5 text-xs"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <input
-                          type="text"
-                          value={pack.name.en}
-                          onChange={(e) => {
-                            const next = [...draftShop.gemPacks];
-                            next[idx] = { ...pack, name: { ...pack.name, en: e.target.value } };
-                            setDraftShop({ ...draftShop, gemPacks: next });
-                          }}
-                          placeholder="Name EN"
-                          className="px-2.5 py-1.5 rounded bg-[#0d1628] border border-white/15 text-white"
-                        />
-                        <input
-                          type="text"
-                          value={pack.name.bn}
-                          onChange={(e) => {
-                            const next = [...draftShop.gemPacks];
-                            next[idx] = { ...pack, name: { ...pack.name, bn: e.target.value } };
-                            setDraftShop({ ...draftShop, gemPacks: next });
-                          }}
-                          placeholder="Name BN"
-                          className="px-2.5 py-1.5 rounded bg-[#0d1628] border border-white/15 text-white"
-                        />
-                        <div>
-                          <label className="block text-[10px] text-slate-400">Gems</label>
-                          <input
-                            type="number"
-                            value={pack.gems}
-                            onChange={(e) => {
-                              const next = [...draftShop.gemPacks];
-                              next[idx] = { ...pack, gems: Number(e.target.value) };
-                              setDraftShop({ ...draftShop, gemPacks: next });
-                            }}
-                            className="w-full px-2.5 py-1.5 rounded bg-[#0d1628] border border-white/15 text-white"
-                          />
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-extrabold text-white truncate">{item.name.en}</span>
+                            <span className="text-[10px] font-bold uppercase text-emerald-300 shrink-0">
+                              {item.category}
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="block text-[10px] text-slate-400 mb-1">Metric</label>
+                              <select
+                                value={milestone.metric}
+                                onChange={(e) =>
+                                  updateMilestone({ metric: e.target.value as MilestoneMetric })
+                                }
+                                className="w-full px-2.5 py-1.5 rounded bg-[#0d1628] border border-white/15 text-white"
+                              >
+                                <option value="matchesPlayed">Matches Played</option>
+                                <option value="wins">Total Wins</option>
+                                <option value="rankedWins">Ranked PvP Wins</option>
+                                <option value="smashes">Total Smashes</option>
+                                <option value="bestStreak">Best Win Streak</option>
+                                <option value="level">Player Level</option>
+                                <option value="rating">ELO Rating</option>
+                              </select>
+                            </div>
+                            <div>
+                              <label className="block text-[10px] text-slate-400 mb-1">Target</label>
+                              <input
+                                type="number"
+                                min={1}
+                                value={milestone.target}
+                                onChange={(e) =>
+                                  updateMilestone({
+                                    target: Math.max(1, Math.round(Number(e.target.value))),
+                                  })
+                                }
+                                className="w-full px-2.5 py-1.5 rounded bg-[#0d1628] border border-white/15 text-white font-mono-num"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[10px] text-slate-400 mb-1">Label (EN)</label>
+                              <input
+                                type="text"
+                                value={milestone.label.en}
+                                onChange={(e) =>
+                                  updateMilestone({
+                                    label: { ...milestone.label, en: e.target.value },
+                                  })
+                                }
+                                className="w-full px-2.5 py-1.5 rounded bg-[#0d1628] border border-white/15 text-white"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[10px] text-slate-400 mb-1">Label (BN)</label>
+                              <input
+                                type="text"
+                                value={milestone.label.bn}
+                                onChange={(e) =>
+                                  updateMilestone({
+                                    label: { ...milestone.label, bn: e.target.value },
+                                  })
+                                }
+                                className="w-full px-2.5 py-1.5 rounded bg-[#0d1628] border border-white/15 text-white"
+                              />
+                            </div>
+                          </div>
                         </div>
-                        <div>
-                          <label className="block text-[10px] text-slate-400">Bonus Gems</label>
-                          <input
-                            type="number"
-                            value={pack.bonusGems}
-                            onChange={(e) => {
-                              const next = [...draftShop.gemPacks];
-                              next[idx] = { ...pack, bonusGems: Number(e.target.value) };
-                              setDraftShop({ ...draftShop, gemPacks: next });
-                            }}
-                            className="w-full px-2.5 py-1.5 rounded bg-[#0d1628] border border-white/15 text-white"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[10px] text-slate-400">USD Price ($)</label>
-                          <input
-                            type="number"
-                            step="0.01"
-                            value={pack.moneyPriceUsd}
-                            onChange={(e) => {
-                              const next = [...draftShop.gemPacks];
-                              next[idx] = { ...pack, moneyPriceUsd: Number(e.target.value) };
-                              setDraftShop({ ...draftShop, gemPacks: next });
-                            }}
-                            className="w-full px-2.5 py-1.5 rounded bg-[#0d1628] border border-white/15 text-white"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                      );
+                    })}
                 </div>
               </div>
             ) : shopSubTab === 'coinPacks' ? (
@@ -2234,6 +2373,245 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                 ))}
               </div>
             )}
+          </div>
+        ) : activeTab === 'season' ? (
+          /* ==================== RANKED SEASON MANAGER ==================== */
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0a1324] border border-white/10 rounded-xl p-4">
+              <div>
+                <h2 className="text-sm font-extrabold text-white flex items-center gap-2">
+                  <Trophy className="w-4 h-4 text-amber-400" />
+                  <span>
+                    {draftSeason.name.en} (ID: {draftSeason.seasonId})
+                  </span>
+                </h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Countdown: {getSeasonCountdown(draftSeason.endAt).label} · Reset Base Rating:{' '}
+                  {draftSeason.resetBaseRating}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {!confirmRollover ? (
+                  <button
+                    type="button"
+                    data-testid="admin-rollover-open-btn"
+                    disabled={busyAction}
+                    onClick={() => setConfirmRollover(true)}
+                    className="px-3.5 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Roll Over to Season {(draftSeason.number ?? 1) + 1}</span>
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-2 bg-rose-500/15 border border-rose-400/40 px-3 py-1.5 rounded-lg">
+                    <span className="text-[11px] font-bold text-rose-200">
+                      Archive top 3 &amp; reset ratings?
+                    </span>
+                    <button
+                      type="button"
+                      data-testid="admin-rollover-confirm-btn"
+                      disabled={busyAction}
+                      onClick={() => void handleRolloverSeason()}
+                      className="px-2.5 py-1 rounded bg-rose-500 hover:bg-rose-400 text-white text-[11px] font-black cursor-pointer"
+                    >
+                      Confirm Rollover
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmRollover(false)}
+                      className="px-2 py-1 rounded bg-slate-800 text-slate-300 text-[11px] font-bold cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  data-testid="admin-save-season-btn"
+                  disabled={busyAction}
+                  onClick={() => void handleSaveSeason()}
+                  className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>Save Season</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div className="bg-[#0a1324] border border-white/10 rounded-xl p-5 space-y-4 text-xs">
+                <h3 className="text-sm font-extrabold text-white">Active Season Configuration</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] text-slate-400 uppercase mb-1">
+                      Season Name (EN)
+                    </label>
+                    <input
+                      type="text"
+                      value={draftSeason.name.en}
+                      onChange={(e) =>
+                        setDraftSeason({
+                          ...draftSeason,
+                          name: { ...draftSeason.name, en: e.target.value },
+                        })
+                      }
+                      className="w-full px-3 py-2 rounded-lg bg-[#070d19] border border-white/15 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-400 uppercase mb-1">
+                      Season Name (BN)
+                    </label>
+                    <input
+                      type="text"
+                      value={draftSeason.name.bn}
+                      onChange={(e) =>
+                        setDraftSeason({
+                          ...draftSeason,
+                          name: { ...draftSeason.name, bn: e.target.value },
+                        })
+                      }
+                      className="w-full px-3 py-2 rounded-lg bg-[#070d19] border border-white/15 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-400 uppercase mb-1">
+                      End Date (ISO / YYYY-MM-DD)
+                    </label>
+                    <input
+                      type="date"
+                      value={draftSeason.endAt.slice(0, 10)}
+                      onChange={(e) => {
+                        const dt = e.target.value ? new Date(`${e.target.value}T23:59:59Z`) : null;
+                        if (dt && !Number.isNaN(dt.getTime())) {
+                          setDraftSeason({ ...draftSeason, endAt: dt.toISOString() });
+                        }
+                      }}
+                      className="w-full px-3 py-2 rounded-lg bg-[#070d19] border border-white/15 text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-400 uppercase mb-1">
+                      Reset Base Rating
+                    </label>
+                    <input
+                      type="number"
+                      min={600}
+                      max={1500}
+                      value={draftSeason.resetBaseRating}
+                      onChange={(e) =>
+                        setDraftSeason({
+                          ...draftSeason,
+                          resetBaseRating: Math.max(600, Math.round(Number(e.target.value))),
+                        })
+                      }
+                      className="w-full px-3 py-2 rounded-lg bg-[#070d19] border border-white/15 text-white font-mono-num"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-white/10 space-y-2.5">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                    End-of-Season Tier Rewards
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {(['gold', 'platinum', 'diamond', 'master'] as const).map((tier) => (
+                      <div
+                        key={tier}
+                        className="p-3 rounded-lg bg-[#070d19] border border-white/10 space-y-2"
+                      >
+                        <div className="text-[11px] font-extrabold uppercase text-white">{tier}</div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[10px] text-slate-400">Coins</label>
+                            <input
+                              type="number"
+                              min={0}
+                              value={draftSeason.rewards[tier].coins}
+                              onChange={(e) =>
+                                setDraftSeason({
+                                  ...draftSeason,
+                                  rewards: {
+                                    ...draftSeason.rewards,
+                                    [tier]: {
+                                      ...draftSeason.rewards[tier],
+                                      coins: Math.max(0, Math.round(Number(e.target.value))),
+                                    },
+                                  },
+                                })
+                              }
+                              className="w-full px-2 py-1 rounded bg-[#0d1628] border border-white/15 text-amber-300 font-mono-num"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] text-slate-400">Gems</label>
+                            <input
+                              type="number"
+                              min={0}
+                              value={draftSeason.rewards[tier].gems}
+                              onChange={(e) =>
+                                setDraftSeason({
+                                  ...draftSeason,
+                                  rewards: {
+                                    ...draftSeason.rewards,
+                                    [tier]: {
+                                      ...draftSeason.rewards[tier],
+                                      gems: Math.max(0, Math.round(Number(e.target.value))),
+                                    },
+                                  },
+                                })
+                              }
+                              className="w-full px-2 py-1 rounded bg-[#0d1628] border border-white/15 text-sky-300 font-mono-num"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-[#0a1324] border border-white/10 rounded-xl p-5 space-y-3 text-xs">
+                <h3 className="text-sm font-extrabold text-white">Past Seasons Archive</h3>
+                {draftSeason.archive && draftSeason.archive.length > 0 ? (
+                  <div className="space-y-3 max-h-[55vh] overflow-y-auto pr-1">
+                    {draftSeason.archive.map((entry) => (
+                      <div
+                        key={entry.seasonId + entry.endedAt}
+                        className="p-3.5 rounded-xl bg-[#070d19] border border-white/10 space-y-2"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-extrabold text-amber-300">{entry.name.en}</span>
+                          <span className="text-[10px] text-slate-400 font-mono-num">
+                            {entry.endedAt.slice(0, 10)}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-300">
+                          Champion: <span className="font-bold text-white">{entry.championName}</span>{' '}
+                          ({entry.championRating} PTS)
+                        </div>
+                        {entry.topThree?.length ? (
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            {entry.topThree.map((p, i) => (
+                              <span
+                                key={`${entry.seasonId}-${p.displayName}-${i}`}
+                                className="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-200"
+                              >
+                                #{i + 1} {p.displayName} · {p.rating}
+                              </span>
+                            ))}
+                          </div>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-400 py-8 text-center">
+                    No archived seasons yet. When you roll over Season {draftSeason.number ?? 1}, the top 3 players will be saved here.
+                  </p>
+                )}
+              </div>
+            </div>
           </div>
         ) : (
           /* ==================== PLAYERS & ECONOMY MANAGER ==================== */
@@ -2413,6 +2791,10 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                         { key: 'coins', label: 'Coins' },
                         { key: 'gems', label: 'Gems' },
                         { key: 'rating', label: 'ELO Points' },
+                        { key: 'seasonRating', label: 'Season Rating' },
+                        { key: 'rankedWins', label: 'Ranked Wins' },
+                        { key: 'seasonWins', label: 'Season Wins' },
+                        { key: 'seasonLosses', label: 'Season Losses' },
                         { key: 'xp', label: 'XP Points' },
                         { key: 'level', label: 'Level' },
                         { key: 'wins', label: 'Wins' },
@@ -2429,7 +2811,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                         <input
                           type="number"
                           data-testid={`player-input-${field.key}`}
-                          value={playerDraft[field.key]}
+                          value={playerDraft[field.key] ?? 0}
                           onChange={(e) =>
                             setPlayerDraft({
                               ...playerDraft,

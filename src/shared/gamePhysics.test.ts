@@ -3,11 +3,19 @@ import assert from 'node:assert/strict';
 import {
   CATALOG_ITEMS,
   CRATE_DEFINITIONS,
+  DEFAULT_ACTIVE_SEASON,
   calculateEloDelta,
   calculateLevelFromXp,
   createDefaultEquipped,
+  createStarterProfile,
   getEquipmentPerks,
+  getItemMilestone,
+  getMilestoneProgress,
   getRankTier,
+  getRankTierProgress,
+  getSeasonCountdown,
+  isMilestoneClaimable,
+  normalizeActiveSeason,
   normalizeButtonLayout,
   normalizeEquipped,
   rollCrateItem,
@@ -416,14 +424,21 @@ import {
 } from './siteConfig';
 import { computeLandscapeShellGeometry } from '../game/fullscreen';
 
-test('limited real-money store items are excluded from coin/gem crates and dynamic CMS normalizes cleanly', () => {
-  const moneyItems = CATALOG_ITEMS.filter((item) => item.currency === 'money');
-  assert.ok(moneyItems.length >= 6, 'expected >= 6 real-money exclusive items');
+test('VIP limited items are free milestones excluded from crates and legacy money items auto-upgrade', () => {
+  const vipItems = CATALOG_ITEMS.filter((item) => item.currency === 'milestone');
+  assert.ok(vipItems.length >= 7, `expected >= 7 free VIP milestone items, got ${vipItems.length}`);
+  assert.equal(CATALOG_ITEMS.filter((item) => item.currency === 'money').length, 0);
+
+  for (const item of vipItems) {
+    assert.equal(item.price, 0, `${item.id} must be free (price 0)`);
+    assert.ok(getItemMilestone(item), `${item.id} must have a milestone spec`);
+  }
 
   const mythic = CRATE_DEFINITIONS.find((c) => c.id === 'crate_mythic')!;
   for (let i = 0; i < 40; i++) {
     const roll = rollCrateItem(mythic, [], () => (i + 0.5) / 40);
     assert.notEqual(roll.item.currency, 'money');
+    assert.notEqual(roll.item.currency, 'milestone');
   }
 
   const defaultSite = cloneDefaultSiteContent();
@@ -439,6 +454,16 @@ test('limited real-money store items are excluded from coin/gem crates and dynam
   assert.equal(normalizedSite.rules.length, defaultSite.rules.length);
 
   const defaultShop = createDefaultShopConfig();
+  const legacyMoneyItem = {
+    ...CATALOG_ITEMS[0],
+    id: 'racket_legacy_vip',
+    category: 'racket' as const,
+    name: { bn: 'লিগ্যাসি ভিআইপি', en: 'Legacy VIP Racket' },
+    currency: 'money' as const,
+    price: 4.99,
+    isLimited: true,
+    starter: false,
+  };
   const customRacket = {
     ...CATALOG_ITEMS[0],
     id: 'racket_custom_admin',
@@ -450,11 +475,64 @@ test('limited real-money store items are excluded from coin/gem crates and dynam
   };
   const normShop = normalizeShopConfig({
     ...defaultShop,
-    items: [...defaultShop.items, customRacket],
+    items: [...defaultShop.items, customRacket, legacyMoneyItem],
   });
+  const upgraded = normShop.items.find((i) => i.id === 'racket_legacy_vip')!;
+  assert.equal(upgraded.currency, 'milestone');
+  assert.equal(upgraded.price, 0);
+
   setDynamicCatalogItems(normShop.items);
   assert.equal(getCatalogItem('racket_custom_admin').name.en, 'Admin Custom Racket');
   setDynamicCatalogItems(CATALOG_ITEMS);
+});
+
+test('ranked season progress, countdown, and VIP milestone claimability compute accurately', () => {
+  const silverProg = getRankTierProgress(1100);
+  assert.equal(silverProg.tier, 'silver');
+  assert.equal(silverProg.nextTier, 'gold');
+  assert.equal(silverProg.pointsToNext, 80);
+  assert.ok(silverProg.pct >= 0 && silverProg.pct <= 100);
+
+  const goldProg = getRankTierProgress(1200);
+  assert.equal(goldProg.tier, 'gold');
+  assert.equal(goldProg.nextTier, 'platinum');
+  assert.equal(goldProg.pointsToNext, 150);
+
+  const masterProg = getRankTierProgress(1950);
+  assert.equal(masterProg.tier, 'master');
+  assert.equal(masterProg.nextTier, null);
+  assert.equal(masterProg.pct, 100);
+
+  const futureIso = new Date(Date.now() + 2 * 86_400_000 + 3 * 3_600_000 + 60_000).toISOString();
+  const cd = getSeasonCountdown(futureIso);
+  assert.equal(cd.ended, false);
+  assert.equal(cd.days, 2);
+
+  const pastCd = getSeasonCountdown('2020-01-01T00:00:00.000Z');
+  assert.equal(pastCd.ended, true);
+  assert.equal(pastCd.label, 'Ended');
+
+  const normSeason = normalizeActiveSeason({ ...DEFAULT_ACTIVE_SEASON, resetBaseRating: 1050 });
+  assert.equal(normSeason.resetBaseRating, 1050);
+
+  const starter = createStarterProfile('test_p1', 'Test Player', 'guest');
+  const vipItem = CATALOG_ITEMS.find((i) => i.currency === 'milestone')!;
+  const ms = getItemMilestone(vipItem)!;
+  assert.equal(isMilestoneClaimable(starter, vipItem), false);
+  assert.equal(getMilestoneProgress(starter, ms).met, false);
+
+  const qualified = {
+    ...starter,
+    matchesPlayed: 200,
+    wins: 200,
+    rankedWins: 200,
+    smashes: 2000,
+    bestStreak: 50,
+    level: 50,
+    rating: 2200,
+  };
+  assert.equal(isMilestoneClaimable(qualified, vipItem), true);
+  assert.equal(isMilestoneClaimable({ ...qualified, ownedItems: [vipItem.id] }, vipItem), false);
 });
 
 test('all 30 rackets feature structurally distinct designs across head, throat, shaft, strings, and grip', () => {

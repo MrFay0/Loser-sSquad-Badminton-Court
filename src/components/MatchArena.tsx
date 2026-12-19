@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Award,
+  Flame,
   Gamepad2,
   LogOut,
   Maximize2,
@@ -9,6 +11,7 @@ import {
   RotateCcw,
   RotateCw,
   Smile,
+  Trophy,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -18,7 +21,11 @@ import {
   GameSettings,
   PlayerProfile,
   TouchActionId,
+  getActiveCatalogItems,
   getCatalogItem,
+  getRankTierLabel,
+  getRankTierProgress,
+  isMilestoneClaimable,
   normalizeButtonLayout,
 } from '../shared/catalog';
 import {
@@ -60,6 +67,7 @@ export interface OnlineMatchResult {
     gems: number;
     xp: number;
     eloDelta: number;
+    seasonRatingDelta?: number;
   };
 }
 
@@ -76,7 +84,7 @@ interface MatchArenaProps {
   onlineEventsRef: React.MutableRefObject<MatchWorldEvent[]>;
   onlineResult: OnlineMatchResult | null;
   remoteEmote: { side: Side; text: string; key: number } | null;
-  pingMs: number;
+  pingMs?: number | null;
   onSendOnlineInput: (input: PlayerInputState) => void;
   onSendEmote: (emote: string) => void;
   onVoteRematch: () => void;
@@ -1142,7 +1150,7 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
           <div className="flex items-center justify-between gap-2 w-full">
             <div className="text-[10px] text-slate-400 font-mono-num truncate">
               {mode === 'pvp'
-                ? settings.showPerf
+                ? settings.showPerf && pingMs !== null && pingMs !== undefined
                   ? `ONLINE PvP · ${pingMs}ms`
                   : 'ONLINE PvP'
                 : `SOLO · ${botDifficulty.toUpperCase()}`}
@@ -1273,7 +1281,7 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
             </div>
             <div className="text-[10px] text-slate-400 font-mono-num">
               {mode === 'pvp'
-                ? settings.showPerf
+                ? settings.showPerf && pingMs !== null && pingMs !== undefined
                   ? `ONLINE PvP · ${pingMs}ms`
                   : 'ONLINE PvP'
                 : `SOLO · ${botDifficulty.toUpperCase()}`}
@@ -1634,15 +1642,80 @@ export const MatchArena: React.FC<MatchArenaProps> = ({
                 </div>
                 <div className="bg-slate-900 rounded-xl p-2.5">
                   <div className="text-[10px] text-slate-400">
-                    {mode === 'pvp' ? 'ELO' : 'BEST RALLY'}
+                    {mode === 'pvp' ? 'SEASON PTS' : 'BEST RALLY'}
                   </div>
                   <div className="font-mono-num text-base font-extrabold text-emerald-400">
                     {mode === 'pvp'
-                      ? `${matchEndModal.rewards.eloDelta >= 0 ? '+' : ''}${matchEndModal.rewards.eloDelta}`
+                      ? `${
+                          (matchEndModal.rewards.seasonRatingDelta ?? matchEndModal.rewards.eloDelta) >= 0
+                            ? '+'
+                            : ''
+                        }${matchEndModal.rewards.seasonRatingDelta ?? matchEndModal.rewards.eloDelta}`
                       : matchEndModal.bestRally}
                   </div>
                 </div>
               </div>
+
+              {/* Post-Match Season Progress Summary */}
+              {(() => {
+                const seasonScore = profile.seasonRating ?? profile.rating;
+                const prog = getRankTierProgress(seasonScore);
+                const claimableCount = getActiveCatalogItems().filter((item) =>
+                  isMilestoneClaimable(profile, item)
+                ).length;
+                return (
+                  <div
+                    data-testid="post-match-season-summary"
+                    className="bg-slate-900/90 border border-slate-700/70 rounded-xl p-3 text-left space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="inline-flex items-center gap-1.5 font-extrabold text-amber-300">
+                        <Trophy className="w-3.5 h-3.5" />
+                        <span>{getRankTierLabel(prog.tier, lang)}</span>
+                      </span>
+                      <span className="font-mono-num font-bold text-slate-300">
+                        {seasonScore} PTS
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all"
+                        style={{ width: `${Math.round(prog.pct)}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                      <span>
+                        {prog.nextTier
+                          ? lang === 'bn'
+                            ? `${getRankTierLabel(prog.nextTier, lang)} হতে আর ${prog.pointsToNext} পয়েন্ট`
+                            : `${prog.pointsToNext} pts to ${getRankTierLabel(prog.nextTier, lang)}`
+                          : lang === 'bn'
+                            ? 'সর্বোচ্চ মাস্টার টায়ার!'
+                            : 'Max Master Tier Reached!'}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-mono-num text-emerald-300">
+                        <Flame className="w-3 h-3 text-amber-400" />
+                        {profile.winStreak}W · +{matchEndModal.rewards.xp} XP
+                      </span>
+                    </div>
+                    {matchEndModal.rewards.gems > 0 ? (
+                      <div className="text-[10px] font-bold text-sky-300">
+                        +{matchEndModal.rewards.gems} {lang === 'bn' ? 'ফ্রি জেমস অর্জিত!' : 'Gems earned!'}
+                      </div>
+                    ) : null}
+                    {claimableCount > 0 ? (
+                      <div className="flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/35 px-2.5 py-1.5 text-[11px] font-bold text-emerald-200">
+                        <Award className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                        <span>
+                          {lang === 'bn'
+                            ? `${claimableCount}টি ফ্রি VIP আইটেম ক্লেইম করার জন্য প্রস্তুত!`
+                            : `${claimableCount} Free VIP Milestone${claimableCount > 1 ? 's' : ''} ready to claim in Shop!`}
+                        </span>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })()}
 
               {mode === 'pvp' ? (
                 <button

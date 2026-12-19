@@ -84,7 +84,9 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'playerId', 'displayName', 'authProvider', 'coins', 'gems', 'rating',
           'wins', 'losses', 'matchesPlayed', 'smashes', 'winStreak', 'bestStreak',
-          'xp', 'level', 'equipped', 'ownedItems', 'settings', 'buttonLayout',
+          'xp', 'level', 'seasonId', 'seasonRating', 'seasonWins', 'seasonLosses',
+          'seasonPeakTier', 'rankedMatchesPlayed', 'rankedWins', 'claimedMilestones',
+          'equipped', 'ownedItems', 'settings', 'buttonLayout',
           'createdAt', 'updatedAt'
         ])
         && data.playerId is string && data.playerId == playerId
@@ -101,6 +103,14 @@ service cloud.firestore {
         && data.bestStreak is int && data.bestStreak >= 0 && data.bestStreak <= 10000
         && data.xp is int && data.xp >= 0 && data.xp <= 10000000
         && data.level is int && data.level >= 1 && data.level <= 500
+        && (!('seasonId' in data) || (data.seasonId is string && data.seasonId.size() >= 2 && data.seasonId.size() <= 48))
+        && (!('seasonRating' in data) || (data.seasonRating is int && data.seasonRating >= 100 && data.seasonRating <= 5000))
+        && (!('seasonWins' in data) || (data.seasonWins is int && data.seasonWins >= 0 && data.seasonWins <= 100000))
+        && (!('seasonLosses' in data) || (data.seasonLosses is int && data.seasonLosses >= 0 && data.seasonLosses <= 100000))
+        && (!('seasonPeakTier' in data) || (data.seasonPeakTier is string && data.seasonPeakTier in ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'master']))
+        && (!('rankedMatchesPlayed' in data) || (data.rankedMatchesPlayed is int && data.rankedMatchesPlayed >= 0 && data.rankedMatchesPlayed <= 200000))
+        && (!('rankedWins' in data) || (data.rankedWins is int && data.rankedWins >= 0 && data.rankedWins <= 100000))
+        && (!('claimedMilestones' in data) || (data.claimedMilestones is list && data.claimedMilestones.size() <= 100))
         && isValidEquipped(data.equipped)
         && data.ownedItems is list && data.ownedItems.size() >= 1 && data.ownedItems.size() <= 250
         && data.ownedItems[0] is string && data.ownedItems[0].size() <= 48
@@ -119,6 +129,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'playerId', 'displayName', 'rating', 'wins', 'losses',
           'matchesPlayed', 'smashes', 'bestStreak', 'level', 'tier',
+          'seasonId', 'seasonRating', 'seasonWins', 'seasonLosses', 'seasonPeakTier',
           'equipped', 'updatedAt'
         ])
         && data.playerId is string && data.playerId == playerId
@@ -131,6 +142,11 @@ service cloud.firestore {
         && data.bestStreak is int && data.bestStreak >= 0 && data.bestStreak <= 10000
         && data.level is int && data.level >= 1 && data.level <= 500
         && data.tier is string && data.tier in ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'master']
+        && (!('seasonId' in data) || (data.seasonId is string && data.seasonId.size() >= 2 && data.seasonId.size() <= 48))
+        && (!('seasonRating' in data) || (data.seasonRating is int && data.seasonRating >= 100 && data.seasonRating <= 5000))
+        && (!('seasonWins' in data) || (data.seasonWins is int && data.seasonWins >= 0 && data.seasonWins <= 100000))
+        && (!('seasonLosses' in data) || (data.seasonLosses is int && data.seasonLosses >= 0 && data.seasonLosses <= 100000))
+        && (!('seasonPeakTier' in data) || (data.seasonPeakTier is string && data.seasonPeakTier in ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'master']))
         && isValidEquipped(data.equipped)
         && data.updatedAt is timestamp;
     }
@@ -144,11 +160,52 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidPresence(data, playerId) {
+      return data.keys().hasAll(['playerId', 'displayName', 'rating', 'tier', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['playerId', 'displayName', 'rating', 'tier', 'status', 'roomCode', 'updatedAt'])
+        && data.playerId is string && data.playerId == playerId
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 24
+        && data.rating is int && data.rating >= 100 && data.rating <= 5000
+        && data.tier is string && data.tier in ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'master']
+        && data.status is string && data.status in ['lobby', 'queue', 'in_room', 'in_match']
+        && (!('roomCode' in data) || (data.roomCode is string && data.roomCode.size() <= 12))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRoomListing(data, roomId) {
+      return data.keys().hasAll(['roomId', 'code', 'hostPlayerId', 'hostName', 'hostRating', 'isPrivate', 'status', 'playerCount', 'updatedAt'])
+        && data.keys().hasOnly(['roomId', 'code', 'hostPlayerId', 'hostName', 'hostRating', 'isPrivate', 'status', 'playerCount', 'updatedAt'])
+        && data.roomId is string && data.roomId == roomId
+        && data.code is string && data.code.size() >= 4 && data.code.size() <= 12
+        && data.hostPlayerId is string && data.hostPlayerId.size() >= 1 && data.hostPlayerId.size() <= 128
+        && data.hostName is string && data.hostName.size() >= 2 && data.hostName.size() <= 24
+        && data.hostRating is int && data.hostRating >= 100 && data.hostRating <= 5000
+        && data.isPrivate is bool
+        && data.status is string && data.status in ['waiting', 'playing', 'finished']
+        && data.playerCount is int && data.playerCount >= 1 && data.playerCount <= 2
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvite(data, inviteId) {
+      return data.keys().hasAll(['id', 'fromPlayerId', 'fromName', 'fromRating', 'fromTier', 'toPlayerId', 'roomCode', 'roomId', 'status', 'createdAt'])
+        && data.keys().hasOnly(['id', 'fromPlayerId', 'fromName', 'fromRating', 'fromTier', 'toPlayerId', 'roomCode', 'roomId', 'status', 'createdAt'])
+        && data.id is string && data.id == inviteId
+        && data.fromPlayerId is string && data.fromPlayerId.size() >= 1 && data.fromPlayerId.size() <= 128
+        && data.fromName is string && data.fromName.size() >= 2 && data.fromName.size() <= 24
+        && data.fromRating is int && data.fromRating >= 100 && data.fromRating <= 5000
+        && data.fromTier is string && data.fromTier in ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'master']
+        && data.toPlayerId is string && data.toPlayerId.size() >= 1 && data.toPlayerId.size() <= 128
+        && data.roomCode is string && data.roomCode.size() >= 4 && data.roomCode.size() <= 12
+        && data.roomId is string && data.roomId.size() >= 2 && data.roomId.size() <= 64
+        && data.status is string && data.status in ['pending', 'accepted', 'declined', 'expired']
+        && data.createdAt is timestamp;
+    }
+
     match /config/{configId} {
-      allow get: if configId in ['siteContent', 'shopCatalog'];
+      allow get: if configId in ['siteContent', 'shopCatalog', 'activeSeason'];
       allow list: if false;
       allow create, update: if isAdmin()
-        && configId in ['siteContent', 'shopCatalog']
+        && configId in ['siteContent', 'shopCatalog', 'activeSeason']
         && isValidConfigDoc(incoming())
         && incoming().updatedAt == request.time;
       allow delete: if false;
@@ -173,7 +230,8 @@ service cloud.firestore {
           || incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'equipped', 'updatedAt'])
           || incoming().diff(existing()).affectedKeys().hasOnly(['settings', 'buttonLayout', 'updatedAt'])
           || incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'gems', 'ownedItems', 'equipped', 'updatedAt'])
-          || incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'gems', 'rating', 'wins', 'losses', 'matchesPlayed', 'smashes', 'winStreak', 'bestStreak', 'xp', 'level', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['ownedItems', 'claimedMilestones', 'equipped', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'gems', 'rating', 'wins', 'losses', 'matchesPlayed', 'smashes', 'winStreak', 'bestStreak', 'xp', 'level', 'seasonId', 'seasonRating', 'seasonWins', 'seasonLosses', 'seasonPeakTier', 'rankedMatchesPlayed', 'rankedWins', 'updatedAt'])
         );
       allow delete: if false;
     }
@@ -192,9 +250,70 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'displayName', 'rating', 'wins', 'losses', 'matchesPlayed',
-          'smashes', 'bestStreak', 'level', 'tier', 'equipped', 'updatedAt'
+          'smashes', 'bestStreak', 'level', 'tier',
+          'seasonId', 'seasonRating', 'seasonWins', 'seasonLosses', 'seasonPeakTier',
+          'equipped', 'updatedAt'
         ]);
       allow delete: if false;
+    }
+
+    match /presence/{playerId} {
+      allow get: if isValidId(playerId) && resource.data.rating >= 100;
+      allow list: if resource.data.rating >= 100;
+      allow create, update: if isValidId(playerId)
+        && isOwner(playerId)
+        && isValidPresence(incoming(), playerId)
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(playerId) && isOwner(playerId);
+    }
+
+    match /rooms/{roomId} {
+      allow get: if isValidId(roomId) && isSignedIn();
+      allow list: if isSignedIn() && resource.data.status == 'waiting' && resource.data.isPrivate == false;
+      allow create: if isValidId(roomId)
+        && isSignedIn()
+        && isValidRoomListing(incoming(), roomId)
+        && incoming().hostPlayerId == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(roomId)
+        && isSignedIn()
+        && existing().hostPlayerId == request.auth.uid
+        && isValidRoomListing(incoming(), roomId)
+        && incoming().hostPlayerId == existing().hostPlayerId
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(roomId)
+        && isSignedIn()
+        && existing().hostPlayerId == request.auth.uid;
+    }
+
+    match /invites/{inviteId} {
+      allow get: if isValidId(inviteId)
+        && isSignedIn()
+        && (resource.data.toPlayerId == request.auth.uid || resource.data.fromPlayerId == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.toPlayerId == request.auth.uid || resource.data.fromPlayerId == request.auth.uid);
+      allow create: if isValidId(inviteId)
+        && isSignedIn()
+        && isValidInvite(incoming(), inviteId)
+        && incoming().fromPlayerId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(inviteId)
+        && isSignedIn()
+        && isValidInvite(incoming(), inviteId)
+        && incoming().fromPlayerId == existing().fromPlayerId
+        && incoming().toPlayerId == existing().toPlayerId
+        && incoming().roomCode == existing().roomCode
+        && incoming().roomId == existing().roomId
+        && incoming().createdAt == existing().createdAt
+        && (
+          (request.auth.uid == existing().toPlayerId && incoming().status in ['accepted', 'declined'])
+          || (request.auth.uid == existing().fromPlayerId && incoming().status == 'expired')
+        )
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(inviteId)
+        && isSignedIn()
+        && (existing().fromPlayerId == request.auth.uid || existing().toPlayerId == request.auth.uid);
     }
   }
 }

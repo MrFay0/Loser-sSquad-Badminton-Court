@@ -1,7 +1,71 @@
 export type ItemCategory = 'archetype' | 'jersey' | 'headgear' | 'racket' | 'shoes' | 'trail';
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
-export type CurrencyType = 'coins' | 'gems' | 'money';
+export type CurrencyType = 'coins' | 'gems' | 'milestone' | 'money';
 export type RankTier = 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond' | 'master';
+export type MilestoneMetric =
+  | 'matchesPlayed'
+  | 'wins'
+  | 'rankedWins'
+  | 'smashes'
+  | 'bestStreak'
+  | 'level'
+  | 'rating';
+
+export interface VipMilestoneSpec {
+  metric: MilestoneMetric;
+  target: number;
+  label: { bn: string; en: string };
+}
+
+export interface ActiveSeasonConfig {
+  seasonId: string;
+  number: number;
+  name: { bn: string; en: string };
+  startAt: string;
+  endAt: string;
+  resetBaseRating: number;
+  rewards: {
+    gold: { coins: number; gems: number };
+    platinum: { coins: number; gems: number };
+    diamond: { coins: number; gems: number };
+    master: { coins: number; gems: number };
+  };
+  archive?: Array<{
+    seasonId: string;
+    name: { bn: string; en: string };
+    endedAt: string;
+    championName: string;
+    championRating: number;
+    topThree: Array<{ displayName: string; rating: number; tier: RankTier }>;
+  }>;
+}
+
+export type PlayerPresenceStatus = 'lobby' | 'queue' | 'in_room' | 'in_match';
+
+export interface OnlinePlayerPresence {
+  playerId: string;
+  connId?: string;
+  displayName: string;
+  rating: number;
+  tier: RankTier;
+  status: PlayerPresenceStatus;
+  roomCode?: string;
+  source?: 'ws' | 'firestore';
+  lastSeenAt?: number | string;
+}
+
+export interface PendingChallengeInvite {
+  id: string;
+  fromPlayerId: string;
+  fromName: string;
+  fromRating: number;
+  fromTier: RankTier;
+  toPlayerId: string;
+  roomCode: string;
+  roomId: string;
+  status: 'pending' | 'accepted' | 'declined' | 'expired';
+  createdAt: number | string;
+}
 export type AuthProviderType = 'google' | 'password' | 'facebook' | 'guest';
 
 export type HairStyle = 'spiky' | 'sweep' | 'fade' | 'ponytail' | 'curls' | 'bob';
@@ -84,6 +148,7 @@ export interface CatalogItem {
   accentColor: string;
   isLimited?: boolean;
   limitedTag?: { bn: string; en: string };
+  milestone?: VipMilestoneSpec;
   frameShape?: FrameShape;
   racketDesign?: RacketDesignSpec;
   headgearStyle?: HeadgearStyle;
@@ -180,6 +245,14 @@ export interface PlayerProfile {
   bestStreak: number;
   xp: number;
   level: number;
+  seasonId?: string;
+  seasonRating?: number;
+  seasonWins?: number;
+  seasonLosses?: number;
+  seasonPeakTier?: RankTier;
+  rankedMatchesPlayed?: number;
+  rankedWins?: number;
+  claimedMilestones?: string[];
   equipped: EquippedLoadout;
   ownedItems: string[];
   settings: GameSettings;
@@ -199,9 +272,52 @@ export interface LeaderboardEntry {
   bestStreak: number;
   level: number;
   tier: RankTier;
+  seasonId?: string;
+  seasonRating?: number;
+  seasonWins?: number;
+  seasonLosses?: number;
+  seasonPeakTier?: RankTier;
   equipped: EquippedLoadout;
   updatedAt?: string;
 }
+
+export const DEFAULT_VIP_MILESTONES: Record<string, VipMilestoneSpec> = {
+  trail_celestial_gold: {
+    metric: 'smashes',
+    target: 15,
+    label: { bn: '১৫টি পাওয়ার স্ম্যাশ করুন', en: 'Score 15 Power Smashes' },
+  },
+  shoes_titanium_apex: {
+    metric: 'wins',
+    target: 5,
+    label: { bn: '৫টি ম্যাচ জিতুন', en: 'Win 5 Matches' },
+  },
+  head_emperor_halo: {
+    metric: 'bestStreak',
+    target: 3,
+    label: { bn: 'টানা ৩ ম্যাচ জিতুন', en: 'Reach a 3-Win Streak' },
+  },
+  jersey_royal_vip: {
+    metric: 'matchesPlayed',
+    target: 10,
+    label: { bn: '১০টি ম্যাচ খেলুন', en: 'Play 10 Matches' },
+  },
+  arch_vikram: {
+    metric: 'level',
+    target: 5,
+    label: { bn: 'লেভেল ৫-এ পৌঁছান', en: 'Reach Level 5' },
+  },
+  racket_sovereign_gold: {
+    metric: 'rating',
+    target: 1180,
+    label: { bn: 'গোল্ড টায়ারে পৌঁছান (1180+ ELO)', en: 'Reach Gold Tier (1180+ ELO)' },
+  },
+  racket_celestial_dragon: {
+    metric: 'rankedWins',
+    target: 10,
+    label: { bn: '১০টি র‍্যাঙ্কড PvP ম্যাচ জিতুন', en: 'Win 10 Ranked PvP Matches' },
+  },
+};
 
 export const SKIN_TONES = [
   '#f6d1b8',
@@ -653,12 +769,13 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     id: 'arch_vikram',
     category: 'archetype',
     name: { bn: 'ভিক্টর "এপেক্স" (VIP)', en: 'Viktor "Apex" VIP' },
-    description: { bn: 'এক্সক্লুসিভ গোল্ডেন অরা চ্যাম্পিয়ন অ্যাভাটার', en: 'Limited Sovereign VIP fighter stance & aura' },
+    description: { bn: 'ফ্রি মাইলস্টোন রিওয়ার্ড — লেভেল ৫-এ আনলক করুন', en: 'Free VIP Milestone · Reach Level 5 to unlock' },
     rarity: 'legendary',
-    price: 6.99,
-    currency: 'money',
+    price: 0,
+    currency: 'milestone',
     isLimited: true,
-    limitedTag: { bn: 'লিমিটেড VIP', en: 'LIMITED VIP' },
+    limitedTag: { bn: 'VIP মাইলস্টোন', en: 'FREE MILESTONE' },
+    milestone: DEFAULT_VIP_MILESTONES.arch_vikram,
     primaryColor: '#b45309',
     secondaryColor: '#fef08a',
     accentColor: '#f59e0b',
@@ -839,12 +956,13 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     id: 'jersey_royal_vip',
     category: 'jersey',
     name: { bn: 'সোভেরেইন রয়েল প্যাকেজ (VIP)', en: 'Sovereign Gold VIP Suit' },
-    description: { bn: 'সীমিত সংস্করণের ২৪কে গোল্ড ও অবসিডিয়ান কোর্ট কিট', en: 'Limited Real-Money VIP 24K championship suit' },
+    description: { bn: 'ফ্রি মাইলস্টোন রিওয়ার্ড — ১০টি ম্যাচ খেলে আনলক করুন', en: 'Free VIP Milestone · Play 10 matches to unlock' },
     rarity: 'legendary',
-    price: 4.99,
-    currency: 'money',
+    price: 0,
+    currency: 'milestone',
     isLimited: true,
-    limitedTag: { bn: 'লিমিটেড এডিশন', en: 'LIMITED $' },
+    limitedTag: { bn: 'VIP মাইলস্টোন', en: 'FREE MILESTONE' },
+    milestone: DEFAULT_VIP_MILESTONES.jersey_royal_vip,
     primaryColor: '#18181b',
     secondaryColor: '#b45309',
     accentColor: '#fde047',
@@ -1039,12 +1157,13 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     id: 'head_emperor_halo',
     category: 'headgear',
     name: { bn: 'এম্পেরর গোল্ড হ্যালো (VIP)', en: 'Emperor 24K Crown' },
-    description: { bn: 'সীমিত রিয়েল-মানি স্পেশাল রাজকীয় মুকুট', en: 'Limited Real-Money VIP golden sovereign crown' },
+    description: { bn: 'ফ্রি মাইলস্টোন রিওয়ার্ড — টানা ৩ জয়ে আনলক করুন', en: 'Free VIP Milestone · Reach a 3-win streak to unlock' },
     rarity: 'legendary',
-    price: 3.99,
-    currency: 'money',
+    price: 0,
+    currency: 'milestone',
     isLimited: true,
-    limitedTag: { bn: 'লিমিটেড VIP', en: 'LIMITED $' },
+    limitedTag: { bn: 'VIP মাইলস্টোন', en: 'FREE MILESTONE' },
+    milestone: DEFAULT_VIP_MILESTONES.head_emperor_halo,
     primaryColor: '#fbbf24',
     secondaryColor: '#fffbeb',
     accentColor: '#f97316',
@@ -1102,12 +1221,13 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     id: 'racket_sovereign_gold',
     category: 'racket',
     name: { bn: 'সোভেরেইন গোল্ড ২৪কে (VIP)', en: 'Sovereign 24K Gold VIP' },
-    description: { bn: 'লিমিটেড রিয়েল-মানি স্পেশাল — সর্বোচ্চ +১০px রিচ ও +২২% পাওয়ার', en: 'Limited Real-Money Masterpiece · +10px Reach · +22% Power' },
+    description: { bn: 'ফ্রি মাইলস্টোন — গোল্ড টায়ার (1180+ ELO) · +১০px রিচ ও +২২% পাওয়ার', en: 'Free VIP Milestone · Reach Gold Tier · +10px Reach · +22% Power' },
     rarity: 'legendary',
-    price: 7.99,
-    currency: 'money',
+    price: 0,
+    currency: 'milestone',
     isLimited: true,
-    limitedTag: { bn: 'লিমিটেড VIP', en: 'LIMITED $' },
+    limitedTag: { bn: 'VIP মাইলস্টোন', en: 'FREE MILESTONE' },
+    milestone: DEFAULT_VIP_MILESTONES.racket_sovereign_gold,
     primaryColor: '#78350f',
     secondaryColor: '#facc15',
     accentColor: '#ffffff',
@@ -1120,12 +1240,13 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     id: 'racket_celestial_dragon',
     category: 'racket',
     name: { bn: 'সেলেস্টিয়াল ড্রাগন X (VIP)', en: 'Celestial Dragon X VIP' },
-    description: { bn: 'লিমিটেড রিয়েল-মানি ক্রিমসন ড্রাগন অ্যারো ব্লেড', en: 'Limited Real-Money Dragon Aero · +9px Reach · +24% Power' },
+    description: { bn: 'ফ্রি মাইলস্টোন — ১০টি র‍্যাঙ্কড PvP জয় · +৯px রিচ ও +২৪% পাওয়ার', en: 'Free VIP Milestone · Win 10 Ranked PvP · +9px Reach · +24% Power' },
     rarity: 'legendary',
-    price: 9.99,
-    currency: 'money',
+    price: 0,
+    currency: 'milestone',
     isLimited: true,
-    limitedTag: { bn: 'এক্সক্লুসিভ $', en: 'VIP DROP' },
+    limitedTag: { bn: 'VIP মাইলস্টোন', en: 'FREE MILESTONE' },
+    milestone: DEFAULT_VIP_MILESTONES.racket_celestial_dragon,
     primaryColor: '#450a0a',
     secondaryColor: '#f59e0b',
     accentColor: '#38bdf8',
@@ -1266,12 +1387,13 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     id: 'shoes_titanium_apex',
     category: 'shoes',
     name: { bn: 'টাইটানিয়াম এপেক্স বুট (VIP)', en: 'Titanium Apex Boots VIP' },
-    description: { bn: 'লিমিটেড রিয়েল-মানি স্পেশাল — +১১% স্পিড ও +২০% স্ট্যামিনা', en: 'Limited Real-Money VIP tread · +11% Speed · +20% Regen' },
+    description: { bn: 'ফ্রি মাইলস্টোন — ৫টি ম্যাচ জিতুন · +১১% স্পিড ও +২০% স্ট্যামিনা', en: 'Free VIP Milestone · Win 5 matches · +11% Speed · +20% Regen' },
     rarity: 'legendary',
-    price: 4.49,
-    currency: 'money',
+    price: 0,
+    currency: 'milestone',
     isLimited: true,
-    limitedTag: { bn: 'লিমিটেড VIP', en: 'LIMITED $' },
+    limitedTag: { bn: 'VIP মাইলস্টোন', en: 'FREE MILESTONE' },
+    milestone: DEFAULT_VIP_MILESTONES.shoes_titanium_apex,
     primaryColor: '#09090b',
     secondaryColor: '#f59e0b',
     accentColor: '#fde047',
@@ -1407,12 +1529,13 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     id: 'trail_celestial_gold',
     category: 'trail',
     name: { bn: 'সেলেস্টিয়াল স্টারডাস্ট (VIP)', en: 'Celestial 24K Stardust VIP' },
-    description: { bn: 'লিমিটেড রিয়েল-মানি স্পেশাল সোনার তারকা ট্রেইল', en: 'Limited Real-Money 24K golden stardust stream' },
+    description: { bn: 'ফ্রি মাইলস্টোন — ১৫টি পাওয়ার স্ম্যাশ করে আনলক করুন', en: 'Free VIP Milestone · Score 15 power smashes to unlock' },
     rarity: 'legendary',
-    price: 3.49,
-    currency: 'money',
+    price: 0,
+    currency: 'milestone',
     isLimited: true,
-    limitedTag: { bn: 'লিমিটেড $', en: 'LIMITED $' },
+    limitedTag: { bn: 'VIP মাইলস্টোন', en: 'FREE MILESTONE' },
+    milestone: DEFAULT_VIP_MILESTONES.trail_celestial_gold,
     primaryColor: '#facc15',
     secondaryColor: '#f59e0b',
     accentColor: '#ffffff',
@@ -1709,6 +1832,22 @@ export function normalizeButtonLayout(
   };
 }
 
+export const DEFAULT_ACTIVE_SEASON: ActiveSeasonConfig = {
+  seasonId: 'season_1',
+  number: 1,
+  name: { bn: 'সিজন ১: ফ্লাডলাইট সার্জ', en: 'Season 1: Floodlight Surge' },
+  startAt: '2026-12-01T00:00:00.000Z',
+  endAt: '2027-01-17T23:59:59.000Z',
+  resetBaseRating: 1000,
+  rewards: {
+    gold: { coins: 400, gems: 25 },
+    platinum: { coins: 800, gems: 55 },
+    diamond: { coins: 1400, gems: 100 },
+    master: { coins: 2500, gems: 180 },
+  },
+  archive: [],
+};
+
 export function createStarterProfile(
   playerId: string,
   displayName: string,
@@ -1730,6 +1869,14 @@ export function createStarterProfile(
     bestStreak: 0,
     xp: 0,
     level: 1,
+    seasonId: DEFAULT_ACTIVE_SEASON.seasonId,
+    seasonRating: 1000,
+    seasonWins: 0,
+    seasonLosses: 0,
+    seasonPeakTier: 'bronze',
+    rankedMatchesPlayed: 0,
+    rankedWins: 0,
+    claimedMilestones: [],
     equipped: createDefaultEquipped(),
     ownedItems: [...STARTER_ITEMS],
     settings: createDefaultSettings(language),
@@ -1796,6 +1943,195 @@ export function calculateLevelFromXp(xp: number): number {
   return Math.max(1, Math.min(500, Math.floor(xp / 180) + 1));
 }
 
+export const RANK_TIER_ORDER: RankTier[] = [
+  'bronze',
+  'silver',
+  'gold',
+  'platinum',
+  'diamond',
+  'master',
+];
+
+export const RANK_TIER_THRESHOLDS: Record<RankTier, number> = {
+  bronze: 0,
+  silver: 1040,
+  gold: 1180,
+  platinum: 1350,
+  diamond: 1550,
+  master: 1800,
+};
+
+export function getRankTierProgress(rating: number): {
+  tier: RankTier;
+  nextTier: RankTier | null;
+  floor: number;
+  ceil: number;
+  pct: number;
+  pointsToNext: number;
+} {
+  const safe = Math.max(100, Math.round(rating));
+  const tier = getRankTier(safe);
+  const idx = RANK_TIER_ORDER.indexOf(tier);
+  const floor = tier === 'bronze' ? 800 : RANK_TIER_THRESHOLDS[tier];
+  if (idx >= RANK_TIER_ORDER.length - 1) {
+    return { tier, nextTier: null, floor, ceil: 2200, pct: 100, pointsToNext: 0 };
+  }
+  const nextTier = RANK_TIER_ORDER[idx + 1];
+  const ceil = RANK_TIER_THRESHOLDS[nextTier];
+  const pct = Math.max(0, Math.min(100, ((safe - floor) / Math.max(1, ceil - floor)) * 100));
+  return {
+    tier,
+    nextTier,
+    floor,
+    ceil,
+    pct,
+    pointsToNext: Math.max(0, ceil - safe),
+  };
+}
+
+export function getHighestTier(a: RankTier, b: RankTier): RankTier {
+  return RANK_TIER_ORDER.indexOf(a) >= RANK_TIER_ORDER.indexOf(b) ? a : b;
+}
+
+export function getMilestoneProgress(
+  profile: Pick<
+    PlayerProfile,
+    'matchesPlayed' | 'wins' | 'rankedWins' | 'smashes' | 'bestStreak' | 'level' | 'rating'
+  >,
+  milestone: VipMilestoneSpec
+): { current: number; target: number; pct: number; met: boolean } {
+  let current = 0;
+  switch (milestone.metric) {
+    case 'matchesPlayed':
+      current = profile.matchesPlayed ?? 0;
+      break;
+    case 'wins':
+      current = profile.wins ?? 0;
+      break;
+    case 'rankedWins':
+      current = profile.rankedWins ?? profile.wins ?? 0;
+      break;
+    case 'smashes':
+      current = profile.smashes ?? 0;
+      break;
+    case 'bestStreak':
+      current = profile.bestStreak ?? 0;
+      break;
+    case 'level':
+      current = profile.level ?? 1;
+      break;
+    case 'rating':
+      current = profile.rating ?? 1000;
+      break;
+  }
+  const target = Math.max(1, Math.round(milestone.target));
+  const met = current >= target;
+  const pct = Math.max(0, Math.min(100, (current / target) * 100));
+  return { current, target, pct, met };
+}
+
+export function getItemMilestone(item: CatalogItem): VipMilestoneSpec | null {
+  if (item.milestone && typeof item.milestone.target === 'number') {
+    return item.milestone;
+  }
+  if (DEFAULT_VIP_MILESTONES[item.id]) {
+    return DEFAULT_VIP_MILESTONES[item.id];
+  }
+  if (item.isLimited || item.currency === 'milestone' || item.currency === 'money') {
+    return {
+      metric: 'wins',
+      target: 10,
+      label: { bn: '১০টি ম্যাচ জিতুন', en: 'Win 10 Matches' },
+    };
+  }
+  return null;
+}
+
+export function isMilestoneClaimable(profile: PlayerProfile, item: CatalogItem): boolean {
+  if (profile.ownedItems.includes(item.id)) return false;
+  if (item.currency !== 'milestone' && !item.isLimited) return false;
+  const m = getItemMilestone(item);
+  if (!m) return false;
+  return getMilestoneProgress(profile, m).met;
+}
+
+export function getSeasonCountdown(
+  endAtIso: string,
+  nowMs = Date.now()
+): { days: number; hours: number; minutes: number; ended: boolean; label: string } {
+  const endMs = Date.parse(endAtIso);
+  if (!Number.isFinite(endMs) || endMs <= nowMs) {
+    return { days: 0, hours: 0, minutes: 0, ended: true, label: 'Ended' };
+  }
+  const diff = endMs - nowMs;
+  const days = Math.floor(diff / 86_400_000);
+  const hours = Math.floor((diff % 86_400_000) / 3_600_000);
+  const minutes = Math.floor((diff % 3_600_000) / 60_000);
+  return {
+    days,
+    hours,
+    minutes,
+    ended: false,
+    label: `${days}d ${hours}h`,
+  };
+}
+
+export function normalizeActiveSeason(raw?: Partial<ActiveSeasonConfig> | null): ActiveSeasonConfig {
+  const base = DEFAULT_ACTIVE_SEASON;
+  if (!raw || typeof raw !== 'object') {
+    return {
+      ...base,
+      name: { ...base.name },
+      rewards: {
+        gold: { ...base.rewards.gold },
+        platinum: { ...base.rewards.platinum },
+        diamond: { ...base.rewards.diamond },
+        master: { ...base.rewards.master },
+      },
+      archive: [],
+    };
+  }
+  return {
+    seasonId:
+      typeof raw.seasonId === 'string' && /^[a-zA-Z0-9_\-]{2,48}$/.test(raw.seasonId)
+        ? raw.seasonId
+        : base.seasonId,
+    number:
+      typeof raw.number === 'number' && Number.isFinite(raw.number)
+        ? Math.max(1, Math.min(999, Math.round(raw.number)))
+        : base.number,
+    name: {
+      bn: typeof raw.name?.bn === 'string' && raw.name.bn.trim() ? raw.name.bn.trim().slice(0, 60) : base.name.bn,
+      en: typeof raw.name?.en === 'string' && raw.name.en.trim() ? raw.name.en.trim().slice(0, 60) : base.name.en,
+    },
+    startAt: typeof raw.startAt === 'string' && raw.startAt ? raw.startAt : base.startAt,
+    endAt: typeof raw.endAt === 'string' && raw.endAt ? raw.endAt : base.endAt,
+    resetBaseRating:
+      typeof raw.resetBaseRating === 'number' && Number.isFinite(raw.resetBaseRating)
+        ? Math.max(800, Math.min(1400, Math.round(raw.resetBaseRating)))
+        : base.resetBaseRating,
+    rewards: {
+      gold: {
+        coins: Number(raw.rewards?.gold?.coins ?? base.rewards.gold.coins),
+        gems: Number(raw.rewards?.gold?.gems ?? base.rewards.gold.gems),
+      },
+      platinum: {
+        coins: Number(raw.rewards?.platinum?.coins ?? base.rewards.platinum.coins),
+        gems: Number(raw.rewards?.platinum?.gems ?? base.rewards.platinum.gems),
+      },
+      diamond: {
+        coins: Number(raw.rewards?.diamond?.coins ?? base.rewards.diamond.coins),
+        gems: Number(raw.rewards?.diamond?.gems ?? base.rewards.diamond.gems),
+      },
+      master: {
+        coins: Number(raw.rewards?.master?.coins ?? base.rewards.master.coins),
+        gems: Number(raw.rewards?.master?.gems ?? base.rewards.master.gems),
+      },
+    },
+    archive: Array.isArray(raw.archive) ? raw.archive.slice(0, 12) : [],
+  };
+}
+
 export function rollCrateItem(
   crate: CrateDefinition,
   ownedItems: string[],
@@ -1812,10 +2148,17 @@ export function rollCrateItem(
   else if (roll < e) rarity = 'epic';
   else rarity = 'legendary';
 
-  // Never drop real-money-only limited VIP exclusives inside coin/gem mystery crates
-  const nonMoneyPool = items.filter((item) => !item.starter && item.currency !== 'money' && !item.isLimited);
-  const pool = nonMoneyPool.filter((item) => item.rarity === rarity);
-  const fallbackPool = nonMoneyPool.length > 0 ? nonMoneyPool : items.filter((item) => !item.starter);
+  // Never drop limited VIP milestone exclusives inside coin/gem mystery crates
+  const nonMilestonePool = items.filter(
+    (item) =>
+      !item.starter &&
+      item.currency !== 'milestone' &&
+      item.currency !== 'money' &&
+      !item.isLimited
+  );
+  const pool = nonMilestonePool.filter((item) => item.rarity === rarity);
+  const fallbackPool =
+    nonMilestonePool.length > 0 ? nonMilestonePool : items.filter((item) => !item.starter);
   const candidates = pool.length > 0 ? pool : fallbackPool;
   const unowned = candidates.filter((item) => !ownedItems.includes(item.id));
   const chosenList = unowned.length > 0 && randFn() < 0.78 ? unowned : candidates;

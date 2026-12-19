@@ -6,16 +6,23 @@ import express, { NextFunction, Request, Response } from 'express';
 import { createServer as createViteServer } from 'vite';
 import { WebSocket, WebSocketServer } from 'ws';
 import {
+  ActiveSeasonConfig,
   ButtonLayoutConfig,
   EquippedLoadout,
   GameSettings,
   LeaderboardEntry,
+  OnlinePlayerPresence,
+  PlayerPresenceStatus,
   PlayerProfile,
   calculateEloDelta,
   calculateLevelFromXp,
   createDefaultEquipped,
   createStarterProfile,
+  getHighestTier,
+  getItemMilestone,
+  getMilestoneProgress,
   getRankTier,
+  normalizeActiveSeason,
   normalizeButtonLayout,
   normalizeEquipped,
   rollCrateItem,
@@ -63,6 +70,7 @@ interface ServerDatabase {
   leaderboard: Record<string, LeaderboardEntry>; // keyed by playerId
   siteContent: SiteContentConfig;
   shopConfig: DynamicShopConfig;
+  activeSeason: ActiveSeasonConfig;
   adminAuth: AdminAuthRecord | null;
 }
 
@@ -83,6 +91,7 @@ function loadDatabase(): ServerDatabase {
         leaderboard: parsed.leaderboard ?? {},
         siteContent: normalizeSiteContent(parsed.siteContent),
         shopConfig: normalizeShopConfig(parsed.shopConfig),
+        activeSeason: normalizeActiveSeason(parsed.activeSeason),
         adminAuth:
           parsed.adminAuth &&
           typeof parsed.adminAuth.passwordHash === 'string' &&
@@ -100,6 +109,7 @@ function loadDatabase(): ServerDatabase {
     leaderboard: {},
     siteContent: cloneDefaultSiteContent(),
     shopConfig: createDefaultShopConfig(),
+    activeSeason: normalizeActiveSeason(null),
     adminAuth: null,
   };
 }
@@ -161,7 +171,48 @@ function verifySessionToken(token: string): string | null {
   }
 }
 
+function ensurePlayerSeason(profile: PlayerProfile): void {
+  const season = dbState.activeSeason;
+  if (profile.seasonId !== season.seasonId) {
+    profile.seasonId = season.seasonId;
+    profile.seasonRating = season.resetBaseRating;
+    profile.seasonWins = 0;
+    profile.seasonLosses = 0;
+    profile.seasonPeakTier = getRankTier(season.resetBaseRating);
+  } else {
+    if (typeof profile.seasonRating !== 'number' || !Number.isFinite(profile.seasonRating)) {
+      profile.seasonRating = Math.round(profile.rating || season.resetBaseRating);
+    }
+    if (typeof profile.seasonWins !== 'number' || !Number.isFinite(profile.seasonWins)) {
+      profile.seasonWins = Math.round(profile.wins || 0);
+    }
+    if (typeof profile.seasonLosses !== 'number' || !Number.isFinite(profile.seasonLosses)) {
+      profile.seasonLosses = Math.round(profile.losses || 0);
+    }
+    if (!profile.seasonPeakTier) {
+      profile.seasonPeakTier = getRankTier(profile.seasonRating);
+    }
+  }
+  if (typeof profile.rankedMatchesPlayed !== 'number' || !Number.isFinite(profile.rankedMatchesPlayed)) {
+    profile.rankedMatchesPlayed = 0;
+  }
+  if (typeof profile.rankedWins !== 'number' || !Number.isFinite(profile.rankedWins)) {
+    profile.rankedWins = 0;
+  }
+  if (!Array.isArray(profile.claimedMilestones)) {
+    profile.claimedMilestones = [];
+  }
+}
+
 function upsertLeaderboard(profile: PlayerProfile): void {
+  ensurePlayerSeason(profile);
+  const seasonRating = Math.round(profile.seasonRating ?? profile.rating);
+  const tier = getRankTier(profile.rating);
+  const seasonPeakTier = getHighestTier(
+    profile.seasonPeakTier ?? getRankTier(seasonRating),
+    getRankTier(seasonRating)
+  );
+  profile.seasonPeakTier = seasonPeakTier;
   dbState.leaderboard[profile.playerId] = {
     playerId: profile.playerId,
     displayName: profile.displayName,
@@ -172,7 +223,12 @@ function upsertLeaderboard(profile: PlayerProfile): void {
     smashes: Math.round(profile.smashes),
     bestStreak: Math.round(profile.bestStreak),
     level: Math.round(profile.level),
-    tier: getRankTier(profile.rating),
+    tier,
+    seasonId: profile.seasonId,
+    seasonRating,
+    seasonWins: Math.round(profile.seasonWins ?? 0),
+    seasonLosses: Math.round(profile.seasonLosses ?? 0),
+    seasonPeakTier,
     equipped: { ...profile.equipped },
     updatedAt: new Date().toISOString(),
   };
@@ -285,6 +341,10 @@ app.get('/api/site-content', (_req, res) => {
 
 app.get('/api/shop/catalog', (_req, res) => {
   res.json({ shopConfig: dbState.shopConfig });
+});
+
+app.get('/api/season', (_req, res) => {
+  res.json({ season: dbState.activeSeason });
 });
 
 app.post('/api/auth/register', (req, res) => {
@@ -667,8 +727,8 @@ app.post('/api/shop/buy', requireAuth, (req: AuthedRequest, res) => {
     res.status(404).json({ error: 'Item not found.' });
     return;
   }
-  if (item.currency === 'money') {
-    res.status(400).json({ error: 'Limited real-money items require checkout.' });
+  if (item.currency === 'milestone' || item.currency === 'money' || item.isLimited) {
+    res.status(400).json({ error: 'Claim VIP milestone items free from the VIP Milestones tab.' });
     return;
   }
   const p = dbState.users[req.playerId!].profile;
@@ -734,62 +794,65 @@ app.post('/api/shop/exchange-coins', requireAuth, (req: AuthedRequest, res) => {
   res.json({ profile: p, pack });
 });
 
-app.post('/api/shop/purchase-money', requireAuth, (req: AuthedRequest, res) => {
-  const { kind, offerId, equip } = req.body as {
-    kind?: unknown;
-    offerId?: unknown;
-    equip?: unknown;
-  };
-  if (typeof offerId !== 'string') {
-    res.status(400).json({ error: 'Valid offerId required.' });
+app.post('/api/shop/claim-milestone', requireAuth, (req: AuthedRequest, res) => {
+  const { itemId, equip } = req.body as { itemId?: unknown; equip?: unknown };
+  if (typeof itemId !== 'string') {
+    res.status(400).json({ error: 'Valid itemId is required.' });
+    return;
+  }
+  const item = dbState.shopConfig.items.find(
+    (i) => i.id === itemId && (i.currency === 'milestone' || i.currency === 'money' || i.isLimited)
+  );
+  if (!item) {
+    res.status(404).json({ error: 'Milestone item not found.' });
     return;
   }
   const p = dbState.users[req.playerId!].profile;
-  if (kind === 'gem_pack') {
-    const pack = dbState.shopConfig.gemPacks.find((g) => g.id === offerId);
-    if (!pack) {
-      res.status(404).json({ error: 'Gem top-up pack not found.' });
-      return;
-    }
-    p.gems += pack.gems + (pack.bonusGems ?? 0);
-    p.updatedAt = new Date().toISOString();
-    upsertLeaderboard(p);
-    persistDatabase();
-    res.json({ profile: p, pack });
+  ensurePlayerSeason(p);
+  if (p.ownedItems.includes(item.id)) {
+    res.status(400).json({ error: 'You have already unlocked this milestone item.' });
     return;
   }
-  if (kind === 'limited_item') {
-    const item = dbState.shopConfig.items.find(
-      (i) => i.id === offerId && (i.currency === 'money' || i.isLimited)
-    );
-    if (!item) {
-      res.status(404).json({ error: 'Limited item not found.' });
-      return;
-    }
-    if (!p.ownedItems.includes(item.id)) {
-      p.ownedItems.push(item.id);
-    }
-    if (equip) {
-      const slotMap: Record<
-        typeof item.category,
-        'archetypeId' | 'jerseyId' | 'headgearId' | 'racketId' | 'shoesId' | 'trailId'
-      > = {
-        archetype: 'archetypeId',
-        jersey: 'jerseyId',
-        headgear: 'headgearId',
-        racket: 'racketId',
-        shoes: 'shoesId',
-        trail: 'trailId',
-      };
-      p.equipped[slotMap[item.category]] = item.id;
-    }
-    p.updatedAt = new Date().toISOString();
-    upsertLeaderboard(p);
-    persistDatabase();
-    res.json({ profile: p, item });
+  const milestone = getItemMilestone(item);
+  if (!milestone) {
+    res.status(400).json({ error: 'This item does not have a valid milestone.' });
     return;
   }
-  res.status(400).json({ error: 'Invalid purchase kind.' });
+  const progress = getMilestoneProgress(p, milestone);
+  if (!progress.met) {
+    res.status(400).json({
+      error: `Milestone not reached yet (${progress.current}/${progress.target}).`,
+    });
+    return;
+  }
+  p.ownedItems.push(item.id);
+  if (!p.claimedMilestones!.includes(item.id)) {
+    p.claimedMilestones!.push(item.id);
+  }
+  if (equip) {
+    const slotMap: Record<
+      typeof item.category,
+      'archetypeId' | 'jerseyId' | 'headgearId' | 'racketId' | 'shoesId' | 'trailId'
+    > = {
+      archetype: 'archetypeId',
+      jersey: 'jerseyId',
+      headgear: 'headgearId',
+      racket: 'racketId',
+      shoes: 'shoesId',
+      trail: 'trailId',
+    };
+    p.equipped[slotMap[item.category]] = item.id;
+  }
+  p.updatedAt = new Date().toISOString();
+  upsertLeaderboard(p);
+  persistDatabase();
+  res.json({ profile: p, item });
+});
+
+app.post('/api/shop/purchase-money', requireAuth, (_req, res) => {
+  res.status(410).json({
+    error: 'Real-money purchases have been removed. All VIP items are now free gameplay milestones.',
+  });
 });
 
 app.post('/api/crate/open', requireAuth, (req: AuthedRequest, res) => {
@@ -838,6 +901,7 @@ app.post('/api/match/solo-result', requireAuth, (req: AuthedRequest, res) => {
     botScore?: number;
   };
   const p = dbState.users[req.playerId!].profile;
+  ensurePlayerSeason(p);
   const didWin = Boolean(won);
   const cleanSmashes = Math.max(0, Math.min(80, Math.round(Number(smashes ?? 0))));
   const coinsEarned = didWin ? 75 : 30;
@@ -875,13 +939,35 @@ app.post('/api/match/solo-result', requireAuth, (req: AuthedRequest, res) => {
 
 app.get('/api/leaderboard', (req, res) => {
   const sort = (req.query.sort as string) || 'rating';
-  const entries = Object.values(dbState.leaderboard);
-  entries.sort((a, b) => {
-    if (sort === 'wins') return b.wins - a.wins || b.rating - a.rating;
-    if (sort === 'smashes') return b.smashes - a.smashes || b.rating - a.rating;
-    return b.rating - a.rating || b.wins - a.wins;
-  });
-  res.json({ entries: entries.slice(0, 50) });
+  const scope = (req.query.scope as string) || 'alltime';
+  const activeSeasonId = dbState.activeSeason.seasonId;
+  let entries = Object.values(dbState.leaderboard);
+  if (scope === 'season') {
+    entries = entries.map((e) =>
+      e.seasonId === activeSeasonId
+        ? e
+        : {
+            ...e,
+            seasonId: activeSeasonId,
+            seasonRating: dbState.activeSeason.resetBaseRating,
+            seasonWins: 0,
+            seasonLosses: 0,
+            seasonPeakTier: getRankTier(dbState.activeSeason.resetBaseRating),
+          }
+    );
+    entries.sort((a, b) => {
+      if (sort === 'wins') return (b.seasonWins ?? 0) - (a.seasonWins ?? 0) || (b.seasonRating ?? 1000) - (a.seasonRating ?? 1000);
+      if (sort === 'smashes') return b.smashes - a.smashes || (b.seasonRating ?? 1000) - (a.seasonRating ?? 1000);
+      return (b.seasonRating ?? 1000) - (a.seasonRating ?? 1000) || (b.seasonWins ?? 0) - (a.seasonWins ?? 0);
+    });
+  } else {
+    entries.sort((a, b) => {
+      if (sort === 'wins') return b.wins - a.wins || b.rating - a.rating;
+      if (sort === 'smashes') return b.smashes - a.smashes || b.rating - a.rating;
+      return b.rating - a.rating || b.wins - a.wins;
+    });
+  }
+  res.json({ entries: entries.slice(0, 50), season: dbState.activeSeason });
 });
 
 // ---------- Hidden Admin Control Center Routes ----------
@@ -1017,6 +1103,83 @@ app.post('/api/admin/shop/reset', requireAdmin, (_req, res) => {
   res.json({ shopConfig: dbState.shopConfig });
 });
 
+app.put('/api/admin/season', requireAdmin, (req, res) => {
+  const { season } = req.body as { season?: unknown };
+  if (!season || typeof season !== 'object') {
+    res.status(400).json({ error: 'Valid season payload required.' });
+    return;
+  }
+  dbState.activeSeason = normalizeActiveSeason({
+    ...dbState.activeSeason,
+    ...(season as Partial<ActiveSeasonConfig>),
+    archive: dbState.activeSeason.archive,
+  });
+  persistDatabase();
+  res.json({ season: dbState.activeSeason });
+});
+
+app.post('/api/admin/season/rollover', requireAdmin, (req, res) => {
+  const { nextNameEn, nextNameBn, durationDays, resetBaseRating } = req.body as {
+    nextNameEn?: string;
+    nextNameBn?: string;
+    durationDays?: number;
+    resetBaseRating?: number;
+  };
+  const current = dbState.activeSeason;
+  const sorted = Object.values(dbState.leaderboard)
+    .sort((a, b) => (b.seasonRating ?? b.rating) - (a.seasonRating ?? a.rating))
+    .slice(0, 3);
+
+  const endedAt = new Date().toISOString();
+  const nextNumber = current.number + 1;
+  const nextSeasonId = `season_${nextNumber}`;
+  const days = Math.max(7, Math.min(180, Math.round(Number(durationDays ?? 30))));
+  const nextEnd = new Date(Date.now() + days * 86_400_000).toISOString();
+  const baseRating = Math.max(800, Math.min(1400, Math.round(Number(resetBaseRating ?? current.resetBaseRating ?? 1000))));
+
+  const archivedEntry = {
+    seasonId: current.seasonId,
+    name: { ...current.name },
+    endedAt,
+    championName: sorted[0]?.displayName ?? 'Club Champion',
+    championRating: sorted[0]?.seasonRating ?? sorted[0]?.rating ?? baseRating,
+    topThree: sorted.map((e) => ({
+      displayName: e.displayName,
+      rating: e.seasonRating ?? e.rating,
+      tier: getRankTier(e.seasonRating ?? e.rating),
+    })),
+  };
+
+  dbState.activeSeason = normalizeActiveSeason({
+    ...current,
+    seasonId: nextSeasonId,
+    number: nextNumber,
+    name: {
+      en: nextNameEn?.trim() || `Season ${nextNumber}: Court Rivals`,
+      bn: nextNameBn?.trim() || `সিজন ${nextNumber}: কোর্ট রাইভালস`,
+    },
+    startAt: endedAt,
+    endAt: nextEnd,
+    resetBaseRating: baseRating,
+    archive: [archivedEntry, ...(current.archive ?? [])].slice(0, 12),
+  });
+
+  let updatedCount = 0;
+  for (const rec of Object.values(dbState.users)) {
+    const p = rec.profile;
+    p.seasonId = nextSeasonId;
+    p.seasonRating = baseRating;
+    p.seasonWins = 0;
+    p.seasonLosses = 0;
+    p.seasonPeakTier = getRankTier(baseRating);
+    p.updatedAt = endedAt;
+    upsertLeaderboard(p);
+    updatedCount += 1;
+  }
+  persistDatabase();
+  res.json({ season: dbState.activeSeason, updatedCount });
+});
+
 app.get('/api/admin/players', requireAdmin, (_req, res) => {
   const players = Object.values(dbState.users)
     .map((u) => ({
@@ -1057,6 +1220,22 @@ app.patch('/api/admin/players/:playerId', requireAdmin, (req, res) => {
   p.smashes = clampInt(body.smashes, 0, 1_000_000, p.smashes);
   p.winStreak = clampInt(body.winStreak, 0, 10_000, p.winStreak);
   p.bestStreak = clampInt(body.bestStreak, 0, 10_000, p.bestStreak);
+  ensurePlayerSeason(p);
+  if (typeof body.seasonRating === 'number') {
+    p.seasonRating = clampInt(body.seasonRating, 100, 5000, p.seasonRating ?? 1000);
+  }
+  if (typeof body.seasonWins === 'number') {
+    p.seasonWins = clampInt(body.seasonWins, 0, 100_000, p.seasonWins ?? 0);
+  }
+  if (typeof body.seasonLosses === 'number') {
+    p.seasonLosses = clampInt(body.seasonLosses, 0, 100_000, p.seasonLosses ?? 0);
+  }
+  if (typeof body.rankedWins === 'number') {
+    p.rankedWins = clampInt(body.rankedWins, 0, 100_000, p.rankedWins ?? 0);
+  }
+  if (typeof body.rankedMatchesPlayed === 'number') {
+    p.rankedMatchesPlayed = clampInt(body.rankedMatchesPlayed, 0, 200_000, p.rankedMatchesPlayed ?? 0);
+  }
 
   if (Array.isArray(body.ownedItems)) {
     const cleaned = body.ownedItems
@@ -1077,6 +1256,7 @@ app.patch('/api/admin/players/:playerId', requireAdmin, (req, res) => {
 interface ConnectedClient {
   connId: string;
   ws: WebSocket;
+  isAlive: boolean;
   playerId: string;
   displayName: string;
   rating: number;
@@ -1122,6 +1302,39 @@ function getClientByConnId(connId: string | undefined): ConnectedClient | undefi
   return connId ? clients.get(connId) : undefined;
 }
 
+function getClientStatus(c: ConnectedClient): PlayerPresenceStatus {
+  if (matchmakingQueue.includes(c.connId)) return 'queue';
+  if (c.roomId) {
+    const r = rooms.get(c.roomId);
+    if (r?.status === 'playing') return 'in_match';
+    return 'in_room';
+  }
+  return 'lobby';
+}
+
+function serializeOnlinePlayers(): OnlinePlayerPresence[] {
+  const byPlayer = new Map<string, OnlinePlayerPresence>();
+  for (const c of clients.values()) {
+    const room = c.roomId ? rooms.get(c.roomId) : undefined;
+    const entry: OnlinePlayerPresence = {
+      playerId: c.playerId,
+      connId: c.connId,
+      displayName: c.displayName,
+      rating: c.rating,
+      tier: getRankTier(c.rating),
+      status: getClientStatus(c),
+      roomCode: room && !room.isPrivate ? room.code : undefined,
+      source: 'ws',
+      lastSeenAt: Date.now(),
+    };
+    const prev = byPlayer.get(c.playerId);
+    if (!prev || entry.status !== 'lobby') {
+      byPlayer.set(c.playerId, entry);
+    }
+  }
+  return Array.from(byPlayer.values()).slice(0, 60);
+}
+
 function serializeRoomSummary(room: OnlineRoom) {
   return {
     id: room.id,
@@ -1135,20 +1348,23 @@ function serializeRoomSummary(room: OnlineRoom) {
   };
 }
 
-function broadcastLobbyState(): void {
+function buildLobbyPayload() {
   const openRooms = Array.from(rooms.values())
     .filter((r) => r.status === 'waiting' && !r.isPrivate && !r.p2)
     .map(serializeRoomSummary);
-  const payload = {
+  return {
     type: 'lobby:update',
     onlineCount: clients.size,
     queueCount: matchmakingQueue.length,
     rooms: openRooms,
+    onlinePlayers: serializeOnlinePlayers(),
   };
+}
+
+function broadcastLobbyState(): void {
+  const payload = buildLobbyPayload();
   for (const c of clients.values()) {
-    if (!c.roomId) {
-      sendWs(c.ws, payload);
-    }
+    sendWs(c.ws, payload);
   }
 }
 
@@ -1214,19 +1430,29 @@ function finishOnlineMatch(room: OnlineRoom, winner: Side, forfeit = false): voi
     let updatedProfile: PlayerProfile | undefined;
     if (rec) {
       const p = rec.profile;
+      ensurePlayerSeason(p);
       p.coins += coins;
       p.gems += gems;
       p.xp += xp;
       p.level = calculateLevelFromXp(p.xp);
       p.rating = Math.max(100, Math.min(5000, p.rating + eloDelta));
+      p.seasonRating = Math.max(100, Math.min(5000, (p.seasonRating ?? 1000) + eloDelta));
+      p.seasonPeakTier = getHighestTier(
+        p.seasonPeakTier ?? 'bronze',
+        getRankTier(p.seasonRating)
+      );
       p.matchesPlayed += 1;
+      p.rankedMatchesPlayed = (p.rankedMatchesPlayed ?? 0) + 1;
       p.smashes += smashes;
       if (won) {
         p.wins += 1;
+        p.seasonWins = (p.seasonWins ?? 0) + 1;
+        p.rankedWins = (p.rankedWins ?? 0) + 1;
         p.winStreak += 1;
         p.bestStreak = Math.max(p.bestStreak, p.winStreak);
       } else {
         p.losses += 1;
+        p.seasonLosses = (p.seasonLosses ?? 0) + 1;
         p.winStreak = 0;
       }
       p.updatedAt = new Date().toISOString();
@@ -1236,7 +1462,7 @@ function finishOnlineMatch(room: OnlineRoom, winner: Side, forfeit = false): voi
       const client = getClientByConnId(slot.connId);
       if (client) client.rating = p.rating;
     }
-    return { coins, gems, xp, eloDelta, profile: updatedProfile };
+    return { coins, gems, xp, eloDelta, seasonRatingDelta: eloDelta, profile: updatedProfile };
   };
 
   const p1Rewards = applyPlayerRecord(room.p1, p1Won, p1Delta, sim?.p1.smashes ?? 0);
@@ -1386,17 +1612,25 @@ function leaveCurrentRoom(client: ConnectedClient): void {
   client.roomId = null;
   if (!room) return;
 
-  if (room.status === 'playing') {
+  const wasPlaying = room.status === 'playing';
+  if (wasPlaying) {
     const winner: Side = room.p1.connId === client.connId ? 'p2' : 'p1';
     finishOnlineMatch(room, winner, true);
   }
 
+  const preserveFinishedState = room.status === 'finished';
+
   if (room.p1.connId === client.connId) {
     if (room.p2) {
-      room.p1 = room.p2;
-      room.p2 = null;
-      room.status = 'waiting';
-      room.p1.ready = false;
+      if (preserveFinishedState) {
+        room.p1 = { ...room.p2, rematchVote: false };
+        room.p2 = null;
+      } else {
+        room.p1 = room.p2;
+        room.p2 = null;
+        room.status = 'waiting';
+        room.p1.ready = false;
+      }
       sendRoomState(room);
     } else {
       if (room.loopTimer) clearInterval(room.loopTimer);
@@ -1404,51 +1638,103 @@ function leaveCurrentRoom(client: ConnectedClient): void {
     }
   } else if (room.p2?.connId === client.connId) {
     room.p2 = null;
-    room.status = 'waiting';
-    room.p1.ready = false;
+    if (!preserveFinishedState) {
+      room.status = 'waiting';
+      room.p1.ready = false;
+    }
     sendRoomState(room);
   }
   broadcastLobbyState();
 }
 
 function tryMatchmake(): void {
-  while (matchmakingQueue.length >= 2) {
-    const id1 = matchmakingQueue.shift()!;
-    const id2 = matchmakingQueue.shift()!;
+  if (matchmakingQueue.length < 2) return;
+  const remaining: string[] = [];
+  const paired = new Set<string>();
+
+  for (let i = 0; i < matchmakingQueue.length; i++) {
+    const id1 = matchmakingQueue[i];
+    if (paired.has(id1)) continue;
     const c1 = clients.get(id1);
-    const c2 = clients.get(id2);
-    if (!c1 || !c2) {
-      if (c1) matchmakingQueue.unshift(id1);
-      if (c2) matchmakingQueue.unshift(id2);
-      continue;
+    if (!c1) continue;
+
+    let matchIdx = -1;
+    for (let j = i + 1; j < matchmakingQueue.length; j++) {
+      const id2 = matchmakingQueue[j];
+      if (paired.has(id2)) continue;
+      const c2 = clients.get(id2);
+      if (!c2) continue;
+      if (c2.playerId !== c1.playerId) {
+        matchIdx = j;
+        break;
+      }
     }
-    const room = createRoomForClient(c1, true);
-    room.p2 = {
-      connId: c2.connId,
-      playerId: c2.playerId,
-      displayName: c2.displayName,
-      rating: c2.rating,
-      equipped: { ...c2.equipped },
-      ready: true,
-      rematchVote: false,
-      input: { left: false, right: false, up: false, down: false, hitJustPressed: false, dashJustPressed: false },
-    };
-    room.p1.ready = true;
-    c2.roomId = room.id;
-    sendRoomState(room);
-    startOnlineMatch(room);
+
+    if (matchIdx >= 0) {
+      const id2 = matchmakingQueue[matchIdx];
+      const c2 = clients.get(id2)!;
+      paired.add(id1);
+      paired.add(id2);
+      const room = createRoomForClient(c1, true);
+      room.p2 = {
+        connId: c2.connId,
+        playerId: c2.playerId,
+        displayName: c2.displayName,
+        rating: c2.rating,
+        equipped: { ...c2.equipped },
+        ready: true,
+        rematchVote: false,
+        input: { left: false, right: false, up: false, down: false, hitJustPressed: false, dashJustPressed: false },
+      };
+      room.p1.ready = true;
+      c2.roomId = room.id;
+      sendRoomState(room);
+      startOnlineMatch(room);
+    } else {
+      remaining.push(id1);
+    }
   }
+
+  matchmakingQueue.length = 0;
+  matchmakingQueue.push(...remaining);
 }
 
 async function startServer(): Promise<void> {
   const server = http.createServer(app);
   const wss = new WebSocketServer({ server, path: '/ws' });
 
+  const heartbeatInterval = setInterval(() => {
+    for (const [connId, client] of clients.entries()) {
+      if (!client.isAlive) {
+        try {
+          client.ws.terminate();
+        } catch {
+          // ignore
+        }
+        leaveCurrentRoom(client);
+        clients.delete(connId);
+        broadcastLobbyState();
+        continue;
+      }
+      client.isAlive = false;
+      try {
+        client.ws.ping();
+      } catch {
+        // will be pruned next tick
+      }
+    }
+  }, 25_000);
+
+  wss.on('close', () => {
+    clearInterval(heartbeatInterval);
+  });
+
   wss.on('connection', (ws) => {
     const connId = `c_${crypto.randomBytes(6).toString('hex')}`;
     const client: ConnectedClient = {
       connId,
       ws,
+      isAlive: true,
       playerId: `anon_${connId}`,
       displayName: 'Player',
       rating: 1000,
@@ -1458,7 +1744,12 @@ async function startServer(): Promise<void> {
     clients.set(connId, client);
     broadcastLobbyState();
 
+    ws.on('pong', () => {
+      client.isAlive = true;
+    });
+
     ws.on('message', (raw) => {
+      client.isAlive = true;
       try {
         const msg = JSON.parse(raw.toString()) as {
           type?: string;
@@ -1473,6 +1764,9 @@ async function startServer(): Promise<void> {
           input?: Partial<PlayerInputState>;
           emote?: string;
           ts?: number;
+          toPlayerId?: string;
+          toConnId?: string;
+          accept?: boolean;
         };
 
         switch (msg.type) {
@@ -1481,8 +1775,10 @@ async function startServer(): Promise<void> {
             break;
 
           case 'auth': {
-            if (typeof msg.playerId === 'string' && msg.playerId.length > 0) {
-              client.playerId = msg.playerId;
+            if (typeof msg.playerId === 'string' && msg.playerId.length > 0 && msg.playerId !== 'guest_local') {
+              client.playerId = msg.playerId.slice(0, 80);
+            } else {
+              client.playerId = `guest_${connId}`;
             }
             if (typeof msg.displayName === 'string') {
               client.displayName = sanitizeDisplayName(msg.displayName);
@@ -1491,29 +1787,23 @@ async function startServer(): Promise<void> {
               client.rating = Math.max(100, Math.min(5000, Math.round(msg.rating)));
             }
             if (msg.equipped && typeof msg.equipped === 'object') {
-              client.equipped = { ...client.equipped, ...msg.equipped };
+              client.equipped = normalizeEquipped({ ...client.equipped, ...msg.equipped });
             }
+            const lobby = buildLobbyPayload();
             sendWs(ws, {
               type: 'auth:ok',
               connId,
-              onlineCount: clients.size,
-              rooms: Array.from(rooms.values())
-                .filter((r) => r.status === 'waiting' && !r.isPrivate && !r.p2)
-                .map(serializeRoomSummary),
+              onlineCount: lobby.onlineCount,
+              queueCount: lobby.queueCount,
+              rooms: lobby.rooms,
+              onlinePlayers: lobby.onlinePlayers,
             });
             broadcastLobbyState();
             break;
           }
 
           case 'lobby:list': {
-            sendWs(ws, {
-              type: 'lobby:update',
-              onlineCount: clients.size,
-              queueCount: matchmakingQueue.length,
-              rooms: Array.from(rooms.values())
-                .filter((r) => r.status === 'waiting' && !r.isPrivate && !r.p2)
-                .map(serializeRoomSummary),
-            });
+            sendWs(ws, buildLobbyPayload());
             break;
           }
 
@@ -1544,15 +1834,27 @@ async function startServer(): Promise<void> {
           }
 
           case 'room:join': {
-            leaveCurrentRoom(client);
             const code = typeof msg.code === 'string' ? msg.code.trim().toUpperCase() : '';
             const target = Array.from(rooms.values()).find(
-              (r) => (r.id === msg.roomId || (code && r.code === code)) && r.status === 'waiting' && !r.p2
+              (r) => r.id === msg.roomId || (code && r.code === code)
             );
             if (!target) {
-              sendWs(ws, { type: 'room:error', error: 'Room not found or already full.' });
+              sendWs(ws, { type: 'room:error', error: 'Room not found. Check the 6-character code.' });
               return;
             }
+            if (target.p1.connId === client.connId || target.p2?.connId === client.connId) {
+              sendRoomState(target);
+              return;
+            }
+            if (target.p1.playerId === client.playerId) {
+              sendWs(ws, { type: 'room:error', error: 'Cannot join your own room from the same account.' });
+              return;
+            }
+            if (target.status !== 'waiting' || target.p2) {
+              sendWs(ws, { type: 'room:error', error: 'That room is already full or in a match.' });
+              return;
+            }
+            leaveCurrentRoom(client);
             target.p2 = {
               connId: client.connId,
               playerId: client.playerId,
@@ -1565,6 +1867,82 @@ async function startServer(): Promise<void> {
             };
             client.roomId = target.id;
             sendRoomState(target);
+            broadcastLobbyState();
+            break;
+          }
+
+          case 'challenge:send': {
+            const target =
+              (msg.toConnId ? clients.get(msg.toConnId) : undefined) ??
+              Array.from(clients.values()).find(
+                (c) => c.playerId === msg.toPlayerId && c.connId !== client.connId
+              );
+            if (!target || target.connId === client.connId) {
+              sendWs(ws, { type: 'room:error', error: 'Player is no longer online.' });
+              return;
+            }
+            let room = client.roomId ? rooms.get(client.roomId) : undefined;
+            if (!room || room.status !== 'waiting' || room.p2) {
+              leaveCurrentRoom(client);
+              room = createRoomForClient(client, true);
+              sendRoomState(room);
+              broadcastLobbyState();
+            }
+            sendWs(target.ws, {
+              type: 'challenge:incoming',
+              invite: {
+                id: `inv_${crypto.randomBytes(5).toString('hex')}`,
+                fromPlayerId: client.playerId,
+                fromName: client.displayName,
+                fromRating: client.rating,
+                fromTier: getRankTier(client.rating),
+                toPlayerId: target.playerId,
+                roomCode: room.code,
+                roomId: room.id,
+                status: 'pending',
+                createdAt: Date.now(),
+              },
+            });
+            sendWs(ws, {
+              type: 'challenge:sent',
+              toName: target.displayName,
+              roomCode: room.code,
+            });
+            break;
+          }
+
+          case 'challenge:respond': {
+            const code = typeof msg.code === 'string' ? msg.code.trim().toUpperCase() : '';
+            const targetRoom = Array.from(rooms.values()).find(
+              (r) => r.id === msg.roomId || (code && r.code === code)
+            );
+            if (!msg.accept) {
+              const hostClient = targetRoom ? getClientByConnId(targetRoom.p1.connId) : undefined;
+              if (hostClient) {
+                sendWs(hostClient.ws, {
+                  type: 'challenge:declined',
+                  byName: client.displayName,
+                });
+              }
+              return;
+            }
+            if (!targetRoom || targetRoom.status !== 'waiting' || targetRoom.p2) {
+              sendWs(ws, { type: 'room:error', error: 'Challenge room expired or is already full.' });
+              return;
+            }
+            leaveCurrentRoom(client);
+            targetRoom.p2 = {
+              connId: client.connId,
+              playerId: client.playerId,
+              displayName: client.displayName,
+              rating: client.rating,
+              equipped: { ...client.equipped },
+              ready: false,
+              rematchVote: false,
+              input: { left: false, right: false, up: false, down: false, hitJustPressed: false, dashJustPressed: false },
+            };
+            client.roomId = targetRoom.id;
+            sendRoomState(targetRoom);
             broadcastLobbyState();
             break;
           }

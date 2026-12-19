@@ -18,15 +18,23 @@ import {
 import { Lang } from './courtRules';
 import { parseJsonSafe } from './shared/safeFetch';
 import {
+  ActiveSeasonConfig,
   ButtonLayoutConfig,
   CatalogItem,
+  DEFAULT_ACTIVE_SEASON,
   EquippedLoadout,
   GameSettings,
   LeaderboardEntry,
+  OnlinePlayerPresence,
+  PendingChallengeInvite,
+  PlayerPresenceStatus,
   PlayerProfile,
   calculateLevelFromXp,
   createStarterProfile,
   getCatalogItem,
+  getItemMilestone,
+  getMilestoneProgress,
+  normalizeActiveSeason,
   normalizeEquipped,
   rollCrateItem,
   sanitizeDisplayName,
@@ -48,15 +56,22 @@ import {
   Side,
 } from './shared/gamePhysics';
 import {
+  FirestorePublicRoom,
   auth,
+  deleteFirestoreRoom,
   fetchFirestoreLeaderboard,
   getGoogleAdminIdToken,
+  loadActiveSeasonFromFirestore,
   loadOrCreateFirestoreProfile,
   loadShopConfigFromFirestore,
   loadSiteContentFromFirestore,
   registerWithFirebasePassword,
+  removePresence,
+  respondFirestoreInvite,
+  saveActiveSeasonToFirestore,
   saveShopConfigToFirestore,
   saveSiteContentToFirestore,
+  sendFirestoreInvite,
   signInGuestWithFirebase,
   signInWithFacebook,
   signInWithFacebookAccessToken,
@@ -64,14 +79,19 @@ import {
   signInWithGoogle,
   signOutFirebase,
   subscribeFirebaseAuth,
+  subscribeIncomingInvites,
+  subscribeOnlinePresence,
+  subscribePublicRooms,
   syncFirestoreLeaderboard,
   updateFirestoreProfile,
+  upsertFirestoreRoom,
+  upsertPresence,
 } from './firebase';
 import { initFacebookSdk, loginWithFacebookSdk } from './game/facebookSdk';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { CourtRulesView } from './components/CourtRulesView';
 import { AuthModal } from './components/AuthModal';
-import { ActiveRoomState, LobbyView, OpenRoomSummary } from './components/LobbyView';
+import { ActiveRoomState, LobbyView, OpenRoomSummary, WsConnectionStatus } from './components/LobbyView';
 import { LockerView } from './components/LockerView';
 import { ShopCratesView } from './components/ShopCratesView';
 import { LeaderboardView } from './components/LeaderboardView';
@@ -93,18 +113,23 @@ const ARENA_TABS: readonly ArenaTab[] = ['lobby', 'locker', 'shop', 'leaderboard
 function parseRouteState(
   hash: string,
   autostart: boolean
-): { surface: 'rules' | 'hub' | 'admin'; tab: ArenaTab } {
-  if (autostart) return { surface: 'hub', tab: 'lobby' };
-  const clean = hash.replace(/^#\/?/, '').toLowerCase();
+): { surface: 'rules' | 'hub' | 'admin'; tab: ArenaTab; roomCode: string | null } {
+  if (autostart) return { surface: 'hub', tab: 'lobby', roomCode: null };
+  const rawHash = hash.replace(/^#\/?/, '');
+  const [pathPart, queryPart] = rawHash.split('?');
+  const clean = (pathPart || '').toLowerCase();
+  const hashParams = new URLSearchParams(queryPart || '');
+  const roomCode = (hashParams.get('room') || '').trim().toUpperCase() || null;
+
   if (clean === 'admin' || clean.startsWith('admin/')) {
-    return { surface: 'admin', tab: 'lobby' };
+    return { surface: 'admin', tab: 'lobby', roomCode: null };
   }
   if (clean === 'game' || clean.startsWith('game/')) {
     const maybeTab = clean.split('/')[1] as ArenaTab | undefined;
     const tab = maybeTab && ARENA_TABS.includes(maybeTab) ? maybeTab : 'lobby';
-    return { surface: 'hub', tab };
+    return { surface: 'hub', tab, roomCode };
   }
-  return { surface: 'rules', tab: 'lobby' };
+  return { surface: 'rules', tab: 'lobby', roomCode: null };
 }
 
 export function App() {
@@ -114,9 +139,15 @@ export function App() {
   const initialRoute = parseRouteState(window.location.hash, autostart);
   const [surface, setSurface] = useState<'rules' | 'hub' | 'admin'>(initialRoute.surface);
   const [arenaTab, setArenaTab] = useState<ArenaTab>(initialRoute.tab);
+  const pendingDeepLinkRoomRef = useRef<string | null>(
+    initialRoute.roomCode || (params.get('room') || '').trim().toUpperCase() || null
+  );
   const [lang, setLang] = useState<Lang>('bn');
   const [siteContent, setSiteContent] = useState<SiteContentConfig>(() => cloneDefaultSiteContent());
   const [shopConfig, setShopConfig] = useState<DynamicShopConfig>(() => createDefaultShopConfig());
+  const [activeSeason, setActiveSeason] = useState<ActiveSeasonConfig>(() =>
+    normalizeActiveSeason(DEFAULT_ACTIVE_SEASON)
+  );
 
   useEffect(() => {
     setDynamicCatalogItems(shopConfig.items);
@@ -125,10 +156,12 @@ export function App() {
   const loadDynamicConfigs = useCallback(async () => {
     let loadedSite = false;
     let loadedShop = false;
+    let loadedSeason = false;
     try {
-      const [siteRes, shopRes] = await Promise.all([
+      const [siteRes, shopRes, seasonRes] = await Promise.all([
         fetch('/api/site-content'),
         fetch('/api/shop/catalog'),
+        fetch('/api/season'),
       ]);
       if (siteRes.ok && (siteRes.headers.get('content-type') || '').includes('application/json')) {
         const data = (await siteRes.json()) as { siteContent?: unknown };
@@ -146,6 +179,13 @@ export function App() {
           loadedShop = true;
         }
       }
+      if (seasonRes.ok && (seasonRes.headers.get('content-type') || '').includes('application/json')) {
+        const data = (await seasonRes.json()) as { season?: Partial<ActiveSeasonConfig> };
+        if (data.season) {
+          setActiveSeason(normalizeActiveSeason(data.season));
+          loadedSeason = true;
+        }
+      }
     } catch {
       // Static host fallback below
     }
@@ -160,6 +200,10 @@ export function App() {
         setShopConfig(fsShop);
         setDynamicCatalogItems(fsShop.items);
       }
+    }
+    if (!loadedSeason) {
+      const fsSeason = await loadActiveSeasonFromFirestore();
+      if (fsSeason) setActiveSeason(fsSeason);
     }
   }, []);
 
@@ -238,9 +282,42 @@ export function App() {
     }
   }, []);
 
-  const [profile, setProfile] = useState<PlayerProfile>(() =>
-    createStarterProfile('guest_local', 'Guest Player', 'guest', 'bn')
+  const createUniqueGuestProfile = useCallback(
+    (nameOverride?: string) => {
+      let guestId = `guest_${Math.random().toString(36).slice(2, 10)}`;
+      try {
+        const stored = window.localStorage.getItem('pb_guest_id_v1');
+        if (stored && stored !== 'guest_local' && /^guest_[a-z0-9_]{4,24}$/i.test(stored)) {
+          guestId = stored;
+        } else {
+          window.localStorage.setItem('pb_guest_id_v1', guestId);
+        }
+      } catch {
+        // fallback to ephemeral unique guestId
+      }
+      const tag = guestId.slice(-4).toUpperCase();
+      const label = sanitizeDisplayName(nameOverride || `Player ${tag}`);
+      return createStarterProfile(guestId, label, 'guest', lang);
+    },
+    [lang]
   );
+
+  const [profile, setProfile] = useState<PlayerProfile>(() => {
+    let guestId = `guest_${Math.random().toString(36).slice(2, 10)}`;
+    if (typeof window !== 'undefined') {
+      try {
+        const stored = window.localStorage.getItem('pb_guest_id_v1');
+        if (stored && stored !== 'guest_local' && /^guest_[a-z0-9_]{4,24}$/i.test(stored)) {
+          guestId = stored;
+        } else {
+          window.localStorage.setItem('pb_guest_id_v1', guestId);
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
+    return createStarterProfile(guestId, `Player ${guestId.slice(-4).toUpperCase()}`, 'guest', 'bn');
+  });
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [authMode, setAuthMode] = useState<'none' | 'firebase' | 'server'>('none');
   const serverTokenRef = useRef<string>('');
@@ -252,18 +329,27 @@ export function App() {
   // Leaderboard state
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [leaderboardSort, setLeaderboardSort] = useState<'rating' | 'wins' | 'smashes'>('rating');
+  const [leaderboardScope, setLeaderboardScope] = useState<'season' | 'alltime'>('season');
   const [leaderboardLoading, setLeaderboardLoading] = useState(false);
 
-  // WebSocket Multiplayer state
+  // WebSocket & Firestore Multiplayer state
   const wsRef = useRef<WebSocket | null>(null);
+  const pendingWsQueueRef = useRef<unknown[]>([]);
+  const [wsNonce, setWsNonce] = useState(0);
   const [wsConnected, setWsConnected] = useState(false);
+  const [wsStatus, setWsStatus] = useState<WsConnectionStatus>('connecting');
   const [myConnId, setMyConnId] = useState<string | null>(null);
   const [onlineCount, setOnlineCount] = useState(1);
+  const [wsOnlinePlayers, setWsOnlinePlayers] = useState<OnlinePlayerPresence[]>([]);
+  const [fsOnlinePlayers, setFsOnlinePlayers] = useState<OnlinePlayerPresence[]>([]);
   const [queueSearching, setQueueSearching] = useState(false);
-  const [openRooms, setOpenRooms] = useState<OpenRoomSummary[]>([]);
+  const [wsOpenRooms, setWsOpenRooms] = useState<OpenRoomSummary[]>([]);
+  const [fsOpenRooms, setFsOpenRooms] = useState<FirestorePublicRoom[]>([]);
   const [currentRoom, setCurrentRoom] = useState<ActiveRoomState | null>(null);
+  const [pendingInvites, setPendingInvites] = useState<PendingChallengeInvite[]>([]);
   const [roomError, setRoomError] = useState('');
-  const [pingMs, setPingMs] = useState(24);
+  const [lobbyNotice, setLobbyNotice] = useState('');
+  const [pingMs, setPingMs] = useState<number | null>(null);
 
   // Active Match state
   const [activeMatch, setActiveMatch] = useState<{
@@ -410,15 +496,21 @@ export function App() {
 
   // Load leaderboard
   const refreshLeaderboard = useCallback(
-    async (sort = leaderboardSort) => {
+    async (sort = leaderboardSort, scope = leaderboardScope) => {
       setLeaderboardLoading(true);
       try {
         let serverData: LeaderboardEntry[] = [];
         try {
-          const serverRes = await fetch(`/api/leaderboard?sort=${sort}`);
-          const parsed = await parseJsonSafe<{ entries?: LeaderboardEntry[] }>(serverRes);
+          const serverRes = await fetch(`/api/leaderboard?sort=${sort}&scope=${scope}`);
+          const parsed = await parseJsonSafe<{
+            entries?: LeaderboardEntry[];
+            season?: Partial<ActiveSeasonConfig>;
+          }>(serverRes);
           if (parsed.ok && Array.isArray(parsed.data?.entries)) {
             serverData = parsed.data.entries;
+          }
+          if (parsed.ok && parsed.data?.season) {
+            setActiveSeason(normalizeActiveSeason(parsed.data.season));
           }
         } catch {
           // Static host fallback: continue with Firestore leaderboard
@@ -439,6 +531,15 @@ export function App() {
           }
         }
         const sorted = Array.from(merged.values()).sort((a, b) => {
+          if (scope === 'season') {
+            const aR = a.seasonRating ?? a.rating;
+            const bR = b.seasonRating ?? b.rating;
+            const aW = a.seasonWins ?? a.wins;
+            const bW = b.seasonWins ?? b.wins;
+            if (sort === 'wins') return bW - aW || bR - aR;
+            if (sort === 'smashes') return b.smashes - a.smashes || bR - aR;
+            return bR - aR || bW - aW;
+          }
           if (sort === 'wins') return b.wins - a.wins || b.rating - a.rating;
           if (sort === 'smashes') return b.smashes - a.smashes || b.rating - a.rating;
           return b.rating - a.rating || b.wins - a.wins;
@@ -448,19 +549,59 @@ export function App() {
         setLeaderboardLoading(false);
       }
     },
-    [leaderboardSort]
+    [leaderboardSort, leaderboardScope]
   );
 
   useEffect(() => {
     if (surface === 'hub' && arenaTab === 'leaderboard') {
-      void refreshLeaderboard(leaderboardSort);
+      void refreshLeaderboard(leaderboardSort, leaderboardScope);
     }
-  }, [surface, arenaTab, leaderboardSort, refreshLeaderboard]);
+  }, [surface, arenaTab, leaderboardSort, leaderboardScope, refreshLeaderboard]);
+
+  // Auto-notice helper
+  const showLobbyNotice = useCallback((msg: string) => {
+    setLobbyNotice(msg);
+    setTimeout(() => {
+      setLobbyNotice((prev) => (prev === msg ? '' : prev));
+    }, 3500);
+  }, []);
+
+  // Merge WS + Firestore online players and open rooms
+  const onlinePlayers = React.useMemo<OnlinePlayerPresence[]>(() => {
+    const map = new Map<string, OnlinePlayerPresence>();
+    for (const p of fsOnlinePlayers) map.set(p.playerId, p);
+    for (const p of wsOnlinePlayers) map.set(p.playerId, p);
+    return Array.from(map.values()).sort((a, b) => b.rating - a.rating);
+  }, [fsOnlinePlayers, wsOnlinePlayers]);
+
+  const openRooms = React.useMemo<OpenRoomSummary[]>(() => {
+    const map = new Map<string, OpenRoomSummary>();
+    for (const r of fsOpenRooms) {
+      map.set(r.code, {
+        id: r.roomId,
+        code: r.code,
+        isPrivate: r.isPrivate,
+        status: r.status,
+        hostName: r.hostName,
+        hostRating: r.hostRating,
+        hostEquipped: profile.equipped,
+        playerCount: r.playerCount,
+        source: 'firestore',
+      });
+    }
+    for (const r of wsOpenRooms) {
+      map.set(r.code, { ...r, source: 'ws' });
+    }
+    return Array.from(map.values());
+  }, [fsOpenRooms, wsOpenRooms, profile.equipped]);
+
+  const effectiveOnlineCount = Math.max(onlineCount, onlinePlayers.length, 1);
 
   // WebSocket Connection (active only inside the standalone #/game portal)
   useEffect(() => {
     if (surface !== 'hub') return;
     let closed = false;
+    let attempt = 0;
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     let pingTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -470,17 +611,27 @@ export function App() {
       window.location.hostname.endsWith('.github.io') &&
       !wsBase;
     if (isStaticPages) {
+      setWsStatus('offline');
       return;
     }
 
     const connect = () => {
       if (closed) return;
+      setWsStatus(attempt === 0 ? 'connecting' : 'reconnecting');
       const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const ws = new WebSocket(wsBase || `${proto}//${window.location.host}/ws`);
+      let ws: WebSocket;
+      try {
+        ws = new WebSocket(wsBase || `${proto}//${window.location.host}/ws`);
+      } catch {
+        setWsStatus('offline');
+        return;
+      }
       wsRef.current = ws;
 
       ws.onopen = () => {
+        attempt = 0;
         setWsConnected(true);
+        setWsStatus('connected');
         ws.send(
           JSON.stringify({
             type: 'auth',
@@ -504,6 +655,7 @@ export function App() {
             connId?: string;
             onlineCount?: number;
             rooms?: OpenRoomSummary[];
+            onlinePlayers?: OnlinePlayerPresence[];
             searching?: boolean;
             room?: ActiveRoomState;
             error?: string;
@@ -519,6 +671,9 @@ export function App() {
             side?: Side;
             emote?: string;
             ts?: number;
+            invite?: PendingChallengeInvite;
+            toName?: string;
+            byName?: string;
           };
 
           switch (msg.type) {
@@ -528,11 +683,27 @@ export function App() {
             case 'auth:ok':
               if (msg.connId) setMyConnId(msg.connId);
               if (typeof msg.onlineCount === 'number') setOnlineCount(msg.onlineCount);
-              if (msg.rooms) setOpenRooms(msg.rooms);
+              if (msg.rooms) setWsOpenRooms(msg.rooms);
+              if (msg.onlinePlayers) setWsOnlinePlayers(msg.onlinePlayers);
+              // Flush any queued actions triggered while reconnecting
+              if (pendingWsQueueRef.current.length > 0 && ws.readyState === WebSocket.OPEN) {
+                const queued = [...pendingWsQueueRef.current];
+                pendingWsQueueRef.current = [];
+                for (const qItem of queued) {
+                  ws.send(JSON.stringify(qItem));
+                }
+              }
+              // Auto-join deep-linked ?room=CODE once connected
+              if (pendingDeepLinkRoomRef.current && ws.readyState === WebSocket.OPEN) {
+                const code = pendingDeepLinkRoomRef.current;
+                pendingDeepLinkRoomRef.current = null;
+                ws.send(JSON.stringify({ type: 'room:join', code }));
+              }
               break;
             case 'lobby:update':
               if (typeof msg.onlineCount === 'number') setOnlineCount(msg.onlineCount);
-              if (msg.rooms) setOpenRooms(msg.rooms);
+              if (msg.rooms) setWsOpenRooms(msg.rooms);
+              if (msg.onlinePlayers) setWsOnlinePlayers(msg.onlinePlayers);
               break;
             case 'queue:status':
               setQueueSearching(Boolean(msg.searching));
@@ -541,13 +712,51 @@ export function App() {
               if (msg.room) {
                 setCurrentRoom(msg.room);
                 setRoomError('');
+                // Best-effort Firestore room mirror for public waiting rooms
+                if (authMode === 'firebase' && auth.currentUser?.uid === msg.room.p1.playerId) {
+                  if (!msg.room.isPrivate && msg.room.status === 'waiting') {
+                    void upsertFirestoreRoom({
+                      roomId: msg.room.id,
+                      code: msg.room.code,
+                      hostPlayerId: msg.room.p1.playerId,
+                      hostName: msg.room.p1.displayName,
+                      hostRating: msg.room.p1.rating,
+                      isPrivate: false,
+                      status: 'waiting',
+                      playerCount: msg.room.p2 ? 2 : 1,
+                    });
+                  } else {
+                    void deleteFirestoreRoom(msg.room.id);
+                  }
+                }
               }
               break;
             case 'room:left':
-              setCurrentRoom(null);
+              setCurrentRoom((prev) => {
+                if (prev && authMode === 'firebase' && auth.currentUser?.uid === prev.p1.playerId) {
+                  void deleteFirestoreRoom(prev.id);
+                }
+                return null;
+              });
               break;
             case 'room:error':
               setRoomError(msg.error || 'Room error.');
+              break;
+            case 'challenge:incoming':
+              if (msg.invite) {
+                const incoming = msg.invite;
+                setPendingInvites((prev) =>
+                  prev.some((i) => i.roomCode === incoming.roomCode && i.fromPlayerId === incoming.fromPlayerId)
+                    ? prev
+                    : [incoming, ...prev].slice(0, 4)
+                );
+              }
+              break;
+            case 'challenge:sent':
+              if (msg.toName) showLobbyNotice(`Challenge sent to ${msg.toName}`);
+              break;
+            case 'challenge:declined':
+              if (msg.byName) setRoomError(`${msg.byName} declined your challenge.`);
               break;
             case 'match:start':
               if (msg.state && msg.yourSide) {
@@ -599,6 +808,13 @@ export function App() {
                       bestStreak: msg.rewards.profile.bestStreak,
                       xp: msg.rewards.profile.xp,
                       level: msg.rewards.profile.level,
+                      seasonId: msg.rewards.profile.seasonId,
+                      seasonRating: msg.rewards.profile.seasonRating,
+                      seasonWins: msg.rewards.profile.seasonWins,
+                      seasonLosses: msg.rewards.profile.seasonLosses,
+                      seasonPeakTier: msg.rewards.profile.seasonPeakTier,
+                      rankedMatchesPlayed: msg.rewards.profile.rankedMatchesPlayed,
+                      rankedWins: msg.rewards.profile.rankedWins,
                     }).then(() => syncFirestoreLeaderboard(msg.rewards!.profile!));
                   }
                 }
@@ -610,10 +826,23 @@ export function App() {
         }
       };
 
+      ws.onerror = () => {
+        // Error will immediately trigger onclose
+      };
+
       ws.onclose = () => {
         setWsConnected(false);
         if (pingTimer) clearInterval(pingTimer);
-        if (!closed) reconnectTimer = setTimeout(connect, 2000);
+        if (!closed) {
+          attempt += 1;
+          if (attempt <= 5) {
+            setWsStatus('reconnecting');
+            const delay = Math.min(8000, 1000 * Math.pow(1.5, attempt - 1));
+            reconnectTimer = setTimeout(connect, delay);
+          } else {
+            setWsStatus('offline');
+          }
+        }
       };
     };
 
@@ -624,9 +853,60 @@ export function App() {
       if (reconnectTimer) clearTimeout(reconnectTimer);
       wsRef.current?.close();
     };
-    // Connect/disconnect when entering or leaving the #/game portal
+    // Connect/disconnect when entering/leaving #/game portal or manual reconnect
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surface]);
+  }, [surface, wsNonce]);
+
+  const reconnectWs = useCallback(() => {
+    pendingWsQueueRef.current = [];
+    setWsNonce((n) => n + 1);
+  }, []);
+
+  // Firestore real-time presence, public rooms & invites (bounded, only while in #/game hub)
+  useEffect(() => {
+    if (surface !== 'hub') return;
+    const unsubPresence = subscribeOnlinePresence(setFsOnlinePlayers);
+    const unsubRooms = authMode === 'firebase' ? subscribePublicRooms(setFsOpenRooms) : () => {};
+    const unsubInvites =
+      authMode === 'firebase'
+        ? subscribeIncomingInvites(profile.playerId, (fsInvs) => {
+            setPendingInvites((prev) => {
+              const map = new Map<string, PendingChallengeInvite>();
+              for (const i of prev) map.set(`${i.fromPlayerId}:${i.roomCode}`, i);
+              for (const i of fsInvs) map.set(`${i.fromPlayerId}:${i.roomCode}`, i);
+              return Array.from(map.values()).slice(0, 4);
+            });
+          })
+        : () => {};
+
+    return () => {
+      unsubPresence();
+      unsubRooms();
+      unsubInvites();
+    };
+  }, [surface, authMode, profile.playerId]);
+
+  // Publish player presence to Firestore on enter / status changes / exit
+  useEffect(() => {
+    if (surface !== 'hub' || authMode !== 'firebase') return;
+    const status: PlayerPresenceStatus = activeMatch
+      ? 'in_match'
+      : queueSearching
+        ? 'queue'
+        : currentRoom
+          ? 'in_room'
+          : 'lobby';
+    const roomCode = currentRoom && !currentRoom.isPrivate ? currentRoom.code : undefined;
+    void upsertPresence(profile, status, roomCode);
+  }, [surface, authMode, profile.playerId, profile.displayName, profile.rating, activeMatch, queueSearching, currentRoom]);
+
+  useEffect(() => {
+    if (surface !== 'hub' || authMode !== 'firebase') return;
+    const uid = profile.playerId;
+    return () => {
+      void removePresence(uid);
+    };
+  }, [surface, authMode, profile.playerId]);
 
   // Refresh latest player wallet & stats from server when entering Game Hub
   useEffect(() => {
@@ -665,19 +945,50 @@ export function App() {
     }
   }, [profile.playerId, profile.displayName, profile.rating, profile.equipped]);
 
-  const sendWs = useCallback((payload: unknown) => {
-    const ws = wsRef.current;
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify(payload));
-    }
-  }, []);
+  const sendWs = useCallback(
+    (payload: unknown, queueIfClosed = false) => {
+      const ws = wsRef.current;
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(payload));
+        return true;
+      }
+      if (queueIfClosed) {
+        pendingWsQueueRef.current.push(payload);
+        setRoomError(
+          lang === 'bn'
+            ? 'সার্ভারের সাথে সংযোগ হচ্ছে... সংযোগ হলেই কাজটি সম্পন্ন হবে।'
+            : 'Connecting to match server... your action will run automatically once live.'
+        );
+        if (wsStatus === 'offline') {
+          setWsNonce((n) => n + 1);
+        }
+      } else {
+        setRoomError(
+          lang === 'bn'
+            ? 'ম্যাচ সার্ভার সংযুক্ত নয়। Retry বাটনে ক্লিক করুন।'
+            : 'Not connected to the match server. Click Retry to reconnect.'
+        );
+      }
+      return false;
+    },
+    [lang, wsStatus]
+  );
 
-  // Ensure guest session on server if playing anonymously without explicit sign-in
+  // Ensure server session WITHOUT EVER overwriting a signed-in Firebase profile with a guest account!
   const ensureServerAccount = useCallback(async (): Promise<{
     token: string;
     profile: PlayerProfile;
   } | null> => {
     if (serverTokenRef.current) return { token: serverTokenRef.current, profile };
+
+    if (authMode === 'firebase' && auth.currentUser) {
+      await syncProfileToServer(profile);
+      if (serverTokenRef.current) {
+        return { token: serverTokenRef.current, profile };
+      }
+      return null;
+    }
+
     try {
       const res = await fetch('/api/auth/guest', {
         method: 'POST',
@@ -708,7 +1019,55 @@ export function App() {
     } catch {
       return null;
     }
-  }, [profile, lang]);
+  }, [authMode, profile, lang, syncProfileToServer]);
+
+  const handleChallengePlayer = useCallback(
+    (target: OnlinePlayerPresence) => {
+      setRoomError('');
+      void ensureServerAccount().then(() => {
+        sendWs(
+          { type: 'challenge:send', toPlayerId: target.playerId, toConnId: target.connId },
+          true
+        );
+        if (authMode === 'firebase' && currentRoom) {
+          void sendFirestoreInvite({
+            id: `inv_${Date.now().toString(36)}`,
+            fromPlayerId: profile.playerId,
+            fromName: profile.displayName,
+            fromRating: profile.rating,
+            toPlayerId: target.playerId,
+            roomCode: currentRoom.code,
+            roomId: currentRoom.id,
+          });
+        }
+      });
+    },
+    [authMode, currentRoom, ensureServerAccount, profile, sendWs]
+  );
+
+  const handleRespondInvite = useCallback(
+    (invite: PendingChallengeInvite, accept: boolean) => {
+      setPendingInvites((prev) => prev.filter((i) => i.id !== invite.id));
+      if (authMode === 'firebase') {
+        void respondFirestoreInvite(invite.id, accept ? 'accepted' : 'declined');
+      }
+      void ensureServerAccount().then(() => {
+        sendWs(
+          {
+            type: 'challenge:respond',
+            roomId: invite.roomId,
+            code: invite.roomCode,
+            accept,
+          },
+          accept
+        );
+        if (accept) {
+          navigateToGame('lobby');
+        }
+      });
+    },
+    [authMode, ensureServerAccount, navigateToGame, sendWs]
+  );
 
   // Auth handlers
   const handlePasswordAuth = async (
@@ -905,8 +1264,7 @@ export function App() {
     }
 
     // Seamless local guest fallback when backend server isn't attached
-    const cleanGuest = sanitizeDisplayName(guestName || 'Guest Player');
-    setProfile(createStarterProfile('guest_local', cleanGuest, 'guest', lang));
+    setProfile(createUniqueGuestProfile(guestName));
     setIsSignedIn(true);
     setAuthMode('none');
   };
@@ -918,7 +1276,7 @@ export function App() {
     serverTokenRef.current = '';
     setIsSignedIn(false);
     setAuthMode('none');
-    setProfile(createStarterProfile('guest_local', 'Guest Player', 'guest', lang));
+    setProfile(createUniqueGuestProfile());
   };
 
   // Profile / Locker / Shop / Settings mutations
@@ -1007,8 +1365,8 @@ export function App() {
       if (!item || item.id !== itemId) {
         throw new Error('Item not found.');
       }
-      if (item.currency === 'money') {
-        throw new Error('Limited real-money items require checkout.');
+      if (item.currency === 'milestone' || item.currency === 'money' || item.isLimited) {
+        throw new Error('Unlock VIP items free from the VIP Milestones tab.');
       }
       if (profile.ownedItems.includes(item.id)) {
         throw new Error('You already own this item.');
@@ -1053,28 +1411,23 @@ export function App() {
     }
   };
 
-  const handleBuyMoneyOffer = async (
-    kind: 'gem_pack' | 'limited_item',
-    offerId: string,
-    equip = true
-  ) => {
+  const handleClaimMilestone = async (itemId: string, equip = true) => {
     const session = await ensureServerAccount();
     let useLocalFallback = !session;
     if (session) {
       try {
-        const res = await fetch('/api/shop/purchase-money', {
+        const res = await fetch('/api/shop/claim-milestone', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
-          body: JSON.stringify({ kind, offerId, equip }),
+          body: JSON.stringify({ itemId, equip }),
         });
         const parsed = await parseJsonSafe<{ profile?: PlayerProfile; error?: string }>(res);
         if (parsed.ok && parsed.data?.profile) {
           setProfile(parsed.data.profile);
           if (authMode === 'firebase') {
             await updateFirestoreProfile(parsed.data.profile.playerId, {
-              coins: parsed.data.profile.coins,
-              gems: parsed.data.profile.gems,
               ownedItems: parsed.data.profile.ownedItems,
+              claimedMilestones: parsed.data.profile.claimedMilestones ?? [],
               equipped: parsed.data.profile.equipped,
             });
           }
@@ -1083,7 +1436,7 @@ export function App() {
         if (parsed.isHtml) {
           useLocalFallback = true;
         } else {
-          throw new Error(parsed.errorMessage || parsed.data?.error || 'Order failed.');
+          throw new Error(parsed.errorMessage || parsed.data?.error || 'Could not claim milestone.');
         }
       } catch (err) {
         if (err instanceof Error && !err.message.toLowerCase().includes('fetch')) {
@@ -1094,41 +1447,43 @@ export function App() {
     }
 
     if (useLocalFallback) {
-      let updated: PlayerProfile | null = null;
-      if (kind === 'gem_pack') {
-        const pack = shopConfig.gemPacks.find((g) => g.id === offerId);
-        if (!pack) throw new Error('Gem top-up pack not found.');
-        updated = {
-          ...profile,
-          gems: profile.gems + pack.gems + (pack.bonusGems ?? 0),
-        };
-      } else {
-        const item = shopConfig.items.find(
-          (i) => i.id === offerId && (i.currency === 'money' || i.isLimited)
-        );
-        if (!item) throw new Error('Limited item not found.');
-        const nextOwned = profile.ownedItems.includes(item.id)
-          ? profile.ownedItems
-          : [...profile.ownedItems, item.id];
-        const slotMap: Record<typeof item.category, keyof EquippedLoadout> = {
-          archetype: 'archetypeId',
-          jersey: 'jerseyId',
-          headgear: 'headgearId',
-          racket: 'racketId',
-          shoes: 'shoesId',
-          trail: 'trailId',
-        };
-        const nextEquipped = equip
-          ? { ...profile.equipped, [slotMap[item.category]]: item.id }
-          : profile.equipped;
-        updated = { ...profile, ownedItems: nextOwned, equipped: nextEquipped };
+      const item = shopConfig.items.find(
+        (i) => i.id === itemId && (i.currency === 'milestone' || i.currency === 'money' || i.isLimited)
+      );
+      if (!item) throw new Error('Milestone item not found.');
+      if (profile.ownedItems.includes(item.id)) {
+        throw new Error('You have already unlocked this milestone item.');
       }
+      const milestone = getItemMilestone(item);
+      if (!milestone) throw new Error('Milestone target not configured.');
+      const progress = getMilestoneProgress(profile, milestone);
+      if (!progress.met) {
+        throw new Error(`Milestone not reached yet (${progress.current}/${progress.target}).`);
+      }
+      const nextOwned = [...profile.ownedItems, item.id];
+      const nextClaimed = Array.from(new Set([...(profile.claimedMilestones ?? []), item.id]));
+      const slotMap: Record<typeof item.category, keyof EquippedLoadout> = {
+        archetype: 'archetypeId',
+        jersey: 'jerseyId',
+        headgear: 'headgearId',
+        racket: 'racketId',
+        shoes: 'shoesId',
+        trail: 'trailId',
+      };
+      const nextEquipped = equip
+        ? { ...profile.equipped, [slotMap[item.category]]: item.id }
+        : profile.equipped;
+      const updated: PlayerProfile = {
+        ...profile,
+        ownedItems: nextOwned,
+        claimedMilestones: nextClaimed,
+        equipped: nextEquipped,
+      };
       setProfile(updated);
       if (authMode === 'firebase') {
         await updateFirestoreProfile(updated.playerId, {
-          coins: updated.coins,
-          gems: updated.gems,
           ownedItems: updated.ownedItems,
+          claimedMilestones: updated.claimedMilestones,
           equipped: updated.equipped,
         });
       }
@@ -1442,6 +1797,7 @@ export function App() {
           <AdminPortalView
             siteContent={siteContent}
             shopConfig={shopConfig}
+            activeSeason={activeSeason}
             onSiteContentUpdated={(next) => {
               setSiteContent(next);
               void saveSiteContentToFirestore(next);
@@ -1450,6 +1806,10 @@ export function App() {
               setShopConfig(next);
               setDynamicCatalogItems(next.items);
               void saveShopConfigToFirestore(next);
+            }}
+            onSeasonUpdated={(next) => {
+              setActiveSeason(next);
+              void saveActiveSeasonToFirestore(next);
             }}
             onBackToWebsite={navigateToWebsite}
             onOpenGame={() => navigateToGame('lobby')}
@@ -1637,6 +1997,42 @@ export function App() {
             </div>
           </header>
 
+          {/* Incoming Direct Challenge Banner */}
+          {pendingInvites.length > 0 ? (
+            <div
+              data-testid="incoming-invite-banner"
+              className="relative z-40 shrink-0 max-w-[1600px] w-full mx-auto px-2 @3xl:px-5 pt-1.5"
+            >
+              <div className="bg-gradient-to-r from-amber-500/20 via-[#0e1d36] to-emerald-500/20 border border-amber-400/50 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 backdrop-blur-md">
+                <div className="flex items-center gap-2 text-xs min-w-0">
+                  <Swords className="w-4 h-4 text-amber-300 shrink-0" />
+                  <span className="font-bold text-white truncate">
+                    {pendingInvites[0].fromName} ({pendingInvites[0].fromRating} ELO){' '}
+                    {lang === 'bn' ? 'আপনাকে 1v1 চ্যালেঞ্জ করেছেন!' : 'challenged you to a 1v1 match!'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    data-testid="accept-invite-btn"
+                    onClick={() => handleRespondInvite(pendingInvites[0], true)}
+                    className="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black cursor-pointer"
+                  >
+                    {lang === 'bn' ? 'গ্রহণ করুন' : 'Accept'}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="decline-invite-btn"
+                    onClick={() => handleRespondInvite(pendingInvites[0], false)}
+                    className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold cursor-pointer"
+                  >
+                    {lang === 'bn' ? 'এড়িয়ে যান' : 'Decline'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
           {/* Fullscreen Landscape Tactical Workspace */}
           <main className="@container relative z-10 flex-1 min-h-0 max-w-[1600px] w-full mx-auto px-2 @3xl:px-5 py-1.5 @3xl:py-3 overflow-hidden">
             {arenaTab === 'lobby' ? (
@@ -1644,25 +2040,36 @@ export function App() {
                 lang={lang}
                 profile={profile}
                 wsConnected={wsConnected}
-                onlineCount={onlineCount}
+                wsStatus={wsStatus}
+                wsLatencyMs={pingMs}
+                onlineCount={effectiveOnlineCount}
+                onlinePlayers={onlinePlayers}
                 queueSearching={queueSearching}
                 openRooms={openRooms}
                 currentRoom={currentRoom}
                 roomError={roomError}
+                noticeMsg={lobbyNotice}
                 myConnId={myConnId}
                 onJoinQueue={() => {
-                  void ensureServerAccount().then(() => sendWs({ type: 'queue:join' }));
+                  setRoomError('');
+                  void ensureServerAccount().then(() => sendWs({ type: 'queue:join' }, true));
                 }}
                 onLeaveQueue={() => sendWs({ type: 'queue:leave' })}
                 onCreateRoom={(isPrivate) => {
-                  void ensureServerAccount().then(() => sendWs({ type: 'room:create', isPrivate }));
+                  setRoomError('');
+                  void ensureServerAccount().then(() => sendWs({ type: 'room:create', isPrivate }, true));
                 }}
                 onJoinRoomByCode={(code) => {
-                  void ensureServerAccount().then(() => sendWs({ type: 'room:join', code }));
+                  setRoomError('');
+                  void ensureServerAccount().then(() => sendWs({ type: 'room:join', code }, true));
                 }}
-                onJoinRoomById={(roomId) => {
-                  void ensureServerAccount().then(() => sendWs({ type: 'room:join', roomId }));
+                onJoinRoomById={(roomId, code) => {
+                  setRoomError('');
+                  void ensureServerAccount().then(() => sendWs({ type: 'room:join', roomId, code }, true));
                 }}
+                onChallengePlayer={handleChallengePlayer}
+                onReconnectWs={reconnectWs}
+                onRefreshLobby={() => sendWs({ type: 'lobby:list' })}
                 onLeaveRoom={() => sendWs({ type: 'room:leave' })}
                 onToggleReady={() => {
                   void requestFullscreenLandscape(document.documentElement);
@@ -1692,7 +2099,7 @@ export function App() {
                 profile={profile}
                 shopConfig={shopConfig}
                 onBuyItem={handleBuyItem}
-                onBuyMoneyOffer={handleBuyMoneyOffer}
+                onClaimMilestone={handleClaimMilestone}
                 onExchangeCoins={handleExchangeCoins}
                 onOpenCrate={handleOpenCrate}
                 onEquipItem={handleEquipItem}
@@ -1703,9 +2110,14 @@ export function App() {
                 entries={leaderboard}
                 loading={leaderboardLoading}
                 sortBy={leaderboardSort}
+                scope={leaderboardScope}
+                activeSeason={activeSeason}
+                profile={profile}
+                onlinePlayers={onlinePlayers}
                 currentPlayerId={profile.playerId}
                 onChangeSort={(s) => setLeaderboardSort(s)}
-                onRefresh={() => void refreshLeaderboard(leaderboardSort)}
+                onChangeScope={(sc) => setLeaderboardScope(sc)}
+                onRefresh={() => void refreshLeaderboard(leaderboardSort, leaderboardScope)}
               />
             ) : (
               <SettingsLayoutView
